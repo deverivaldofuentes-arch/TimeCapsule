@@ -63,6 +63,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxSZXNldFBhc3N3b3JkQ29uZmlybWF0aW9uLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/Dashboard/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGFzaGJvYXJkXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/Goals/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcR29hbHNcQ3JlYXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
@@ -91,6 +95,30 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/Journal/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSm91cm5hbFxDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/Journal/Delete.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSm91cm5hbFxEZWxldGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/Journal/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSm91cm5hbFxEZXRhaWxzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/Journal/Edit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSm91cm5hbFxFZGl0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/Journal/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSm91cm5hbFxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/Journal/_EntryForm.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSm91cm5hbFxfRW50cnlGb3JtLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/Milestones/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWlsZXN0b25lc1xDcmVhdGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
@@ -107,6 +135,26 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWlsZXN0b25lc1xFZGl0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/Profile/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZmlsZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/SharedJourneys/Accept.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkSm91cm5leXNcQWNjZXB0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/SharedJourneys/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkSm91cm5leXNcQ3JlYXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/SharedJourneys/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkSm91cm5leXNcRGV0YWlscy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/SharedJourneys/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkSm91cm5leXNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/Shared/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
@@ -115,12 +163,36 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9BdXRoTGF5b3V0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/Shared/_EmptyStatePartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9FbXB0eVN0YXRlUGFydGlhbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/Shared/_MobileBottomNav.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9Nb2JpbGVCb3R0b21OYXYuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/Shared/_SidebarNav.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9TaWRlYmFyTmF2LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/Shared/_ToastPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9Ub2FzdFBhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/Shared/_ValidationScriptsPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/TimeCapsules/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGltZUNhcHN1bGVzXENyZWF0ZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/TimeCapsules/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGltZUNhcHN1bGVzXERldGFpbHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/TimeCapsules/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGltZUNhcHN1bGVzXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/reyes/OneDrive/Documentos/CLases/TimeCapsule/TimeCapsule/Views/_ViewImports.cshtml]

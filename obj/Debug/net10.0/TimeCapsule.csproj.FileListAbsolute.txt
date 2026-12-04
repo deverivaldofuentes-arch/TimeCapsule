@@ -124,7 +124,6 @@ C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net1
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\e5dyq7mplr-{0}-6x9dgd08o5-6x9dgd08o5.gz
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\nw1nn41hv2-{0}-b9sayid5wm-b9sayid5wm.gz
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\mwx71skhxc-{0}-61n19gt1b8-61n19gt1b8.gz
-C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\ql0x0ra5ff-{0}-xtxxf3hu2r-xtxxf3hu2r.gz
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\cykdt8i0j5-{0}-bqjiyaj88i-bqjiyaj88i.gz
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\fcj9n8i0ke-{0}-c2jlpeoesf-c2jlpeoesf.gz
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\4g80j6tofz-{0}-erw9l3u2r3-erw9l3u2r3.gz
@@ -201,9 +200,10 @@ C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net1
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\ref\TimeCapsule.dll
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\TimeCapsule.sourcelink.json
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\nufa6jq6zk-{0}-fu7ejmlkzj-fu7ejmlkzj.gz
-C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\nl03vol538-{0}-i5kbebptjc-i5kbebptjc.gz
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\9mbhldbv3p-{0}-dvdz6s6izm-dvdz6s6izm.gz
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\tjbf98u8d3-{0}-p7ljp9bjq8-p7ljp9bjq8.gz
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\s3p0rswhqn-{0}-cz2no5svwe-cz2no5svwe.gz
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\mz1f4qcf9s-{0}-ninjxztkjg-ninjxztkjg.gz
+C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\ql0x0ra5ff-{0}-fab45rd70a-fab45rd70a.gz
+C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\nl03vol538-{0}-fminpou8w0-fminpou8w0.gz
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt

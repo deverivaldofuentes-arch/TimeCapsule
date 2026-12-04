@@ -1,0 +1,32 @@
+<nav class="tc-mobile-bottom-nav d-md-none" aria-label="Navegación móvil">
+    @{
+        var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    }
+    <a class="tc-mobile-nav-item @(controller == "Home" || controller == "Dashboard" ? "tc-mobile-nav-item-active" : null)" asp-area="" asp-controller="Dashboard" asp-action="Index">
+        <span aria-hidden="true">⌂</span>
+        <span>Inicio</span>
+    </a>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a class="tc-mobile-nav-item @(controller == "Goals" || controller == "Milestones" ? "tc-mobile-nav-item-active" : null)" asp-area="" asp-controller="Goals" asp-action="Index">
+            <span aria-hidden="true">◎</span>
+            <span>Objetivos</span>
+        </a>
+        <a class="tc-mobile-nav-item @(controller == "Journal" ? "tc-mobile-nav-item-active" : null)" asp-area="" asp-controller="Journal" asp-action="Index">
+            <span aria-hidden="true">◇</span>
+            <span>Diario</span>
+        </a>
+        <a class="tc-mobile-nav-item @(controller == "SharedJourneys" ? "tc-mobile-nav-item-active" : null)" asp-area="" asp-controller="SharedJourneys" asp-action="Index">
+            <span aria-hidden="true">♧</span>
+            <span>Recorridos</span>
+        </a>
+        <a class="tc-mobile-nav-item @(controller == "TimeCapsules" ? "tc-mobile-nav-item-active" : null)" asp-area="" asp-controller="TimeCapsules" asp-action="Index">
+            <span aria-hidden="true">◈</span>
+            <span>Cápsulas</span>
+        </a>
+        <a class="tc-mobile-nav-item @(controller == "Profile" ? "tc-mobile-nav-item-active" : null)" asp-area="" asp-controller="Profile" asp-action="Index">
+            <span aria-hidden="true">○</span>
+            <span>Perfil</span>
+        </a>
+    }
+</nav>

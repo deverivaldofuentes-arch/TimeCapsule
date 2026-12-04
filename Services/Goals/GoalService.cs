@@ -459,6 +459,16 @@ public sealed class GoalService : IGoalService
                 nameof(model.TargetDate));
         }
 
+        if (model.StartDate > goal.StartDate &&
+            await _db.Milestones.AnyAsync(
+                m => m.GoalId == goalId && m.DueDate < model.StartDate,
+                cancellationToken))
+        {
+            return GoalOperationResult.ValidationFailed(
+                "La fecha de inicio no puede ser posterior a la fecha límite de un hito existente.",
+                nameof(model.StartDate));
+        }
+
         if (!Enum.IsDefined(model.Status))
         {
             return GoalOperationResult.ValidationFailed(
@@ -753,8 +763,26 @@ public sealed class GoalService : IGoalService
                 }
             }
 
-            goal.Status = newStatus;
-            goal.CompletedAt = null;
+            if (goal.ProgressMode == GoalProgressMode.Automatic &&
+                goal.Status == GoalStatus.Paused &&
+                newStatus == GoalStatus.Active)
+            {
+                var totalMilestones = await _db.Milestones.CountAsync(m => m.GoalId == goalId, cancellationToken);
+                var completedMilestones = await _db.Milestones.CountAsync(
+                    m => m.GoalId == goalId && m.Status == MilestoneStatus.Completed,
+                    cancellationToken);
+
+                GoalProgressCalculator.ReactivateAutomaticGoalState(
+                    goal,
+                    completedMilestones,
+                    totalMilestones,
+                    now);
+            }
+            else
+            {
+                goal.Status = newStatus;
+                goal.CompletedAt = null;
+            }
         }
 
         goal.UpdatedAt = now;

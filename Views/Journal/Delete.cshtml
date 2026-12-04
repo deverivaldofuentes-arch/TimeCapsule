@@ -1,0 +1,16 @@
+@model JournalEntryDetailsViewModel
+@{
+    ViewData["Title"] = "Eliminar recuerdo";
+}
+
+<section class="tc-card p-4 p-md-5 mx-auto" style="max-width: 720px">
+    <p class="small tc-muted-aa mb-2">Confirmación</p>
+    <h1 class="font-editorial h2 mb-3">¿Eliminar este recuerdo?</h1>
+    <p>Esta acción eliminará permanentemente la entrada:</p>
+    <h2 class="h5 mb-4">@Model.Title</h2>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex flex-wrap gap-2">
+        <input type="hidden" name="expectedUpdatedAtTicks" value="@Model.UpdatedAt.UtcTicks" />
+        <button type="submit" class="btn btn-danger">Eliminar recuerdo</button>
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn tc-btn-outline">Cancelar</a>
+    </form>
+</section>

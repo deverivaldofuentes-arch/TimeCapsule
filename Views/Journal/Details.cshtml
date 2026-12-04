@@ -1,0 +1,56 @@
+@model JournalEntryDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<p class="mb-3"><a asp-action="Index" class="small text-decoration-none">&larr; Volver al diario</a></p>
+<article class="tc-card p-4 p-md-5">
+    <header class="mb-4">
+        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+            <p class="small tc-muted-aa mb-0">
+                @Model.EntryDateLocal.ToString("dd/MM/yyyy HH:mm") · @Model.AuthorDisplayName
+                @if (Model.IsShared)
+                {
+                    <span> · Compartido: @Model.SharedJourneyName</span>
+                }
+            </p>
+            @if (Model.CanEdit || Model.CanDelete)
+            {
+                <div class="d-flex gap-2">
+                    @if (Model.CanEdit)
+                    {
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn tc-btn-outline btn-sm">Editar</a>
+                    }
+                    @if (Model.CanDelete)
+                    {
+                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn tc-btn-outline btn-sm">Eliminar</a>
+                    }
+                </div>
+            }
+        </div>
+        <h1 class="font-editorial h2 mb-3">@Model.Title</h1>
+        @if (Model.Tags.Count > 0)
+        {
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var tag in Model.Tags)
+                {
+                    <a asp-action="Index" asp-route-tag="@tag" class="badge rounded-pill tc-badge-scope-shared text-decoration-none">@tag</a>
+                }
+            </div>
+        }
+    </header>
+    <div class="tc-reading-measure">
+        <p class="text-break" style="white-space: pre-wrap">@Model.Content</p>
+    </div>
+    @if (Model.GoalId.HasValue)
+    {
+        <p class="small tc-muted-aa mt-4">
+            Vinculado a:
+            <a asp-controller="Goals" asp-action="Details" asp-route-id="@Model.GoalId">@Model.GoalTitle</a>
+        </p>
+    }
+</article>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/goals.css" asp-append-version="true" />
+}

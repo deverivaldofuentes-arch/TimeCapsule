@@ -12,6 +12,11 @@
 </head>
 <body>
     <div class="tc-auth-shell">
+        <button type="button" class="btn tc-theme-toggle tc-auth-theme-toggle tc-touch-target d-inline-flex align-items-center gap-2"
+                data-tc-theme-toggle aria-label="Cambiar tema">
+            <span aria-hidden="true" data-tc-theme-icon>◐</span>
+            <span data-tc-theme-label>Tema claro</span>
+        </button>
         <aside class="tc-auth-aside d-none d-lg-flex" aria-label="Presentación editorial de TimeCapsule">
             <div>
                 <a class="tc-brand-mark" asp-controller="Account" asp-action="Login">
@@ -19,10 +24,10 @@
                     <span>TimeCapsule</span>
                 </a>
                 <h2 class="font-editorial tc-auth-headline mt-5 mb-3">
-                    Un archivo íntimo para tus metas, recuerdos y cartas al futuro.
+                    Tu archivo íntimo para metas, recuerdos y cartas al futuro.
                 </h2>
                 <p class="tc-muted-aa tc-reading-measure mb-0">
-                    Documenta tu crecimiento personal, comparte recorridos con quienes elijas y resguarda cápsulas temporales que solo se abren cuando llega el momento.
+                    Documenta tu crecimiento personal, comparte recorridos y resguarda cápsulas temporales que se abren cuando llega el momento.
                 </p>
             </div>
 
@@ -30,7 +35,7 @@
                 <p class="font-editorial fst-italic mb-2">
                     &ldquo;Lo que hoy escribes con calma se convierte en el testimonio más honesto para tu yo del mañana.&rdquo;
                 </p>
-                <span class="small tc-muted-aa">Privacidad por defecto &middot; Resguardo temporal en UTC</span>
+                <span class="small tc-muted-aa">Diario personal · Hitos compartidos · Cápsulas selladas en el tiempo</span>
             </div>
         </aside>
 
@@ -55,6 +60,7 @@
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/auth.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

@@ -1,0 +1,51 @@
+@model TimeCapsuleFormViewModel
+@{
+    ViewData["Title"] = "Sellar cápsula";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <p class="mb-3"><a asp-action="Index" class="small text-decoration-none">&larr; Volver a cápsulas</a></p>
+        <section class="tc-card p-4 p-md-5">
+            <h1 class="font-editorial h2 mb-2">Sellar una cápsula</h1>
+            <p class="tc-muted-aa mb-4">Solo tú podrás abrirla. El contenido permanecerá protegido hasta la fecha elegida y la cápsula no se podrá editar después de crearla.</p>
+            <p class="form-text tc-muted-aa">Las cápsulas compartidas y los archivos adjuntos están deshabilitados hasta definir sus reglas y límites.</p>
+            <div asp-validation-summary="ModelOnly" class="tc-alert-danger mb-3" role="alert"></div>
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label fw-medium"></label>
+                    <input asp-for="Title" class="form-control tc-input" />
+                    <span asp-validation-for="Title"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Content" class="form-label fw-medium"></label>
+                    <textarea asp-for="Content" rows="8" class="form-control tc-input"></textarea>
+                    <span asp-validation-for="Content"></span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label asp-for="OpeningDateLocal" class="form-label fw-medium"></label>
+                        <input asp-for="OpeningDateLocal" type="datetime-local" class="form-control tc-input" />
+                        <span asp-validation-for="OpeningDateLocal"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="GoalId" class="form-label fw-medium"></label>
+                        <select asp-for="GoalId" asp-items="Model.AvailableGoals" class="form-select tc-input">
+                            <option value="">Sin objetivo asociado</option>
+                        </select>
+                        <span asp-validation-for="GoalId"></span>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn tc-btn-primary px-4">Sellar cápsula</button>
+                    <a asp-action="Index" class="btn tc-btn-outline d-inline-flex align-items-center px-4">Cancelar</a>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

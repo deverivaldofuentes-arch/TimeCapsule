@@ -67,6 +67,7 @@ public class JournalEntryConfiguration : IEntityTypeConfiguration<JournalEntry>
         builder.Property(e => e.UpdatedAt)
             .HasColumnName("updated_at")
             .HasColumnType("timestamp with time zone")
+            .IsConcurrencyToken()
             .IsRequired();
 
         builder.HasOne(e => e.User)

@@ -69,7 +69,7 @@ wwwroot\lib\jquery\dist\jquery.slim.min.map
 wwwroot\lib\jquery\LICENSE.txt
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\wwwroot\css\site.css
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\wwwroot\favicon.ico
-C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\wwwroot\js\site.js
+C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\wwwroot\css\timecapsule-theme.css
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css
@@ -129,7 +129,7 @@ C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\wwwroot\lib\jq
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\wwwroot\lib\jquery\dist\jquery.slim.min.js
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\wwwroot\lib\jquery\dist\jquery.slim.min.map
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\wwwroot\lib\jquery\LICENSE.txt
-C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\wwwroot\css\timecapsule-theme.css
+C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\wwwroot\js\site.js
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\wwwroot\js\auth.js
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\wwwroot\css\goals.css
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\wwwroot\css\milestones.css

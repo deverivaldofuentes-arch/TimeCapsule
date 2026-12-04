@@ -1,0 +1,52 @@
+@model TimeCapsuleDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<p class="mb-3"><a asp-action="Index" class="small text-decoration-none">&larr; Volver a cápsulas</a></p>
+<article class="tc-card p-4 p-md-5">
+    <p class="small tc-muted-aa mb-2">
+        @switch (Model.Status)
+        {
+            case TimeCapsuleStatus.Sealed:
+                <span>Sellada · Disponible el @Model.OpeningDateLocal.ToString("dd/MM/yyyy HH:mm")</span>
+                break;
+            case TimeCapsuleStatus.Available:
+                <span>Disponible para abrir</span>
+                break;
+            default:
+                <span>Abierta el @Model.OpenedAtLocal?.ToString("dd/MM/yyyy HH:mm")</span>
+                break;
+        }
+    </p>
+    <h1 class="font-editorial h2 mb-3">@Model.Title</h1>
+    <p class="tc-muted-aa">Creada el @Model.CreatedAtLocal.ToString("dd/MM/yyyy HH:mm")</p>
+
+    @if (Model.Status == TimeCapsuleStatus.Sealed)
+    {
+        <div class="tc-alert-info mt-4" role="status">
+            El mensaje está protegido. Podrás abrirlo a partir del @Model.OpeningDateLocal.ToString("dd/MM/yyyy HH:mm").
+        </div>
+    }
+    else if (Model.CanOpen)
+    {
+        <div class="mt-4">
+            <p>La fecha llegó. El contenido seguirá oculto hasta que decidas abrir la cápsula.</p>
+            <form asp-action="Open" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn tc-btn-primary px-4">Abrir cápsula</button>
+            </form>
+        </div>
+    }
+    else
+    {
+        <section class="mt-4 pt-4 border-top" aria-label="Contenido de la cápsula abierta">
+            <h2 class="font-editorial h4 mb-3">Tu mensaje</h2>
+            <div class="tc-reading-measure text-break" style="white-space: pre-wrap">@Model.Content</div>
+            @if (Model.GoalTitle is not null)
+            {
+                <p class="small tc-muted-aa mt-4">Objetivo asociado: @Model.GoalTitle</p>
+            }
+        </section>
+    }
+</article>

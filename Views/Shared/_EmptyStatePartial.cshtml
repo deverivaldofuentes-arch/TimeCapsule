@@ -1,0 +1,30 @@
+@{
+    var title = ViewData["EmptyStateTitle"] as string ?? "No hay contenido para mostrar";
+    var description = ViewData["EmptyStateDescription"] as string;
+    var primaryText = ViewData["EmptyStatePrimaryText"] as string;
+    var primaryUrl = ViewData["EmptyStatePrimaryUrl"] as string;
+    var secondaryText = ViewData["EmptyStateSecondaryText"] as string;
+    var secondaryUrl = ViewData["EmptyStateSecondaryUrl"] as string;
+}
+
+<section class="tc-empty-state tc-card text-center" aria-label="@title">
+    <div class="tc-empty-state-icon" aria-hidden="true">◇</div>
+    <h2 class="font-editorial h4 mb-2">@title</h2>
+    @if (!string.IsNullOrWhiteSpace(description))
+    {
+        <p class="tc-muted-aa tc-reading-measure mx-auto mb-4">@description</p>
+    }
+    @if (!string.IsNullOrWhiteSpace(primaryText) || !string.IsNullOrWhiteSpace(secondaryText))
+    {
+        <div class="d-flex justify-content-center flex-wrap gap-2">
+            @if (!string.IsNullOrWhiteSpace(primaryText) && !string.IsNullOrWhiteSpace(primaryUrl))
+            {
+                <a href="@primaryUrl" class="btn tc-btn-primary d-inline-flex align-items-center px-4">@primaryText</a>
+            }
+            @if (!string.IsNullOrWhiteSpace(secondaryText) && !string.IsNullOrWhiteSpace(secondaryUrl))
+            {
+                <a href="@secondaryUrl" class="btn tc-btn-outline d-inline-flex align-items-center px-4">@secondaryText</a>
+            }
+        </div>
+    }
+</section>

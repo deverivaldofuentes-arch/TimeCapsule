@@ -1,27 +1,81 @@
 @{
     ViewData["Title"] = "Inicio";
+    var displayName = User.Identity?.Name ?? "tu espacio";
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="tc-card p-4 p-md-5">
-            <span class="badge rounded-pill tc-badge-auth mb-3">
-                Sesión autenticada
-            </span>
-            <h1 class="font-editorial tc-home-title mb-3">Bienvenido a TimeCapsule</h1>
-            <p class="tc-muted-aa tc-reading-measure mb-4">
-                Has iniciado sesión correctamente como <strong>@User.Identity?.Name</strong>.
-                Ya puedes gestionar tus objetivos personales y los de tus recorridos compartidos.
-            </p>
-            <div class="d-flex flex-wrap gap-2">
-                <a asp-controller="Goals" asp-action="Index" class="btn tc-btn-primary d-inline-flex align-items-center px-4">
-                    Ir a mis objetivos
-                </a>
-                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                    @Html.AntiForgeryToken()
-                    <button type="submit" class="btn tc-btn-outline px-4">Cerrar sesión</button>
-                </form>
-            </div>
+<div class="tc-dashboard">
+    <header class="tc-dashboard-header mb-4">
+        <div>
+            <p class="tc-dashboard-kicker mb-1">Tu archivo personal</p>
+            <h1 class="font-editorial tc-home-title mb-1">Hola, @displayName</h1>
+            <p class="tc-muted-aa mb-0">Resumen de tus metas, recuerdos y cápsulas.</p>
         </div>
+        <button type="button" class="btn tc-theme-toggle tc-touch-target d-inline-flex align-items-center gap-2"
+                data-tc-theme-toggle aria-label="Cambiar tema">
+            <span aria-hidden="true" data-tc-theme-icon>◐</span>
+            <span data-tc-theme-label>Tema claro</span>
+        </button>
+    </header>
+
+    <div class="tc-dashboard-grid">
+        <div class="tc-dashboard-main">
+            <section class="tc-card tc-dashboard-section" aria-labelledby="dashboard-goals-heading">
+                <div class="tc-dashboard-section-head">
+                    <h2 id="dashboard-goals-heading" class="font-editorial h4 mb-0">Objetivos en progreso</h2>
+                    <a asp-controller="Goals" asp-action="Index" class="small fw-semibold text-decoration-none">Ver todos →</a>
+                </div>
+                <div class="tc-dashboard-goal-empty">
+                    <div>
+                        <p class="fw-semibold mb-1">Aún no hay objetivos cargados</p>
+                        <p class="small tc-muted-aa mb-0">Crea un objetivo para comenzar a registrar tu progreso e hitos.</p>
+                    </div>
+                    <a asp-controller="Goals" asp-action="Create" class="btn tc-btn-primary d-inline-flex align-items-center px-3">
+                        Nuevo objetivo
+                    </a>
+                </div>
+            </section>
+
+            <section class="tc-card tc-dashboard-section" aria-labelledby="dashboard-activity-heading">
+                <h2 id="dashboard-activity-heading" class="font-editorial h5 mb-3">Próximos hitos y actividad reciente</h2>
+                <div class="tc-dashboard-activity-empty">
+                    <span class="tc-dashboard-activity-icon" aria-hidden="true">◇</span>
+                    <div>
+                        <p class="fw-semibold mb-1">Sin actividad reciente</p>
+                        <p class="small tc-muted-aa mb-0">Las próximas fechas y novedades aparecerán aquí.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <aside class="tc-dashboard-aside" aria-label="Accesos destacados">
+            <section class="tc-capsule-spotlight" aria-labelledby="dashboard-capsules-heading">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="tc-capsule-badge">Cápsulas del tiempo</span>
+                    <span class="tc-wax-badge" aria-hidden="true">◈</span>
+                </div>
+                <h2 id="dashboard-capsules-heading" class="font-editorial h5 mb-2">Una carta para abrir en el momento elegido</h2>
+                <p class="small tc-muted-aa mb-3">Este módulo estará disponible cuando el espacio de cápsulas esté configurado.</p>
+                <button type="button" class="btn tc-wax-button w-100" disabled>Sin cápsulas disponibles</button>
+            </section>
+
+            <nav class="tc-module-grid" aria-label="Accesos a módulos">
+                <span class="tc-module-card tc-module-card-disabled" aria-disabled="true">
+                    <span aria-hidden="true">◇</span>
+                    <span>Diario</span>
+                </span>
+                <a asp-controller="Goals" asp-action="Index" class="tc-module-card">
+                    <span aria-hidden="true">◎</span>
+                    <span>Objetivos</span>
+                </a>
+                <span class="tc-module-card tc-module-card-disabled" aria-disabled="true">
+                    <span aria-hidden="true">♧</span>
+                    <span>Compartidos</span>
+                </span>
+                <span class="tc-module-card tc-module-card-disabled" aria-disabled="true">
+                    <span aria-hidden="true">◈</span>
+                    <span>Cápsulas</span>
+                </span>
+            </nav>
+        </aside>
     </div>
 </div>

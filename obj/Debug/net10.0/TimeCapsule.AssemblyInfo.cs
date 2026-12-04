@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TimeCapsule")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d056bc32adacbc06e3333689319ed5fdf86dbe03")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c11459d7655503e764a544eddfd448510a956e48")]
 [assembly: System.Reflection.AssemblyProductAttribute("TimeCapsule")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TimeCapsule")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

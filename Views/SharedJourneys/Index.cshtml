@@ -1,0 +1,72 @@
+@model SharedJourneyIndexViewModel
+@{
+    ViewData["Title"] = "Recorridos compartidos";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <h1 class="font-editorial h2 mb-1">Recorridos compartidos</h1>
+        <p class="tc-muted-aa mb-0">Colabora en objetivos con las personas que invitaste.</p>
+    </div>
+    <a asp-action="Create" class="btn tc-btn-primary d-inline-flex align-items-center px-4">Crear recorrido</a>
+</div>
+
+@if (Model.Invitations.Count > 0)
+{
+    <section class="tc-card p-4 mb-4" aria-labelledby="pending-invitations-heading">
+        <h2 id="pending-invitations-heading" class="font-editorial h4 mb-3">Invitaciones pendientes</h2>
+        <div class="d-grid gap-3">
+            @foreach (var invitation in Model.Invitations)
+            {
+                <article class="border rounded-3 p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <h3 class="h6 mb-1">@invitation.JourneyName</h3>
+                        <p class="small tc-muted-aa mb-0">
+                            Invitación de @invitation.InvitedByDisplayName como @invitation.Role.
+                            Vence @invitation.ExpiresAt.ToUniversalTime().ToString("dd/MM/yyyy HH:mm 'UTC'").
+                        </p>
+                    </div>
+                </article>
+            }
+        </div>
+        <p class="form-text tc-muted-aa mt-3 mb-0">
+            Abre el enlace seguro enviado por correo para aceptar o rechazar cada invitación.
+        </p>
+    </section>
+}
+
+@if (Model.Journeys.Count == 0)
+{
+    <section class="tc-card p-4 p-md-5 text-center" aria-label="Sin recorridos compartidos">
+        <h2 class="font-editorial h4 mb-2">Aún no tienes recorridos</h2>
+        <p class="tc-muted-aa tc-reading-measure mx-auto mb-4">
+            Crea un espacio compartido o acepta una invitación para comenzar a colaborar.
+        </p>
+        <a asp-action="Create" class="btn tc-btn-primary d-inline-flex align-items-center px-4">Crear recorrido</a>
+    </section>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var journey in Model.Journeys)
+        {
+            <div class="col-12 col-md-6 col-xl-4">
+                <article class="tc-card p-4 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between gap-2 mb-2">
+                        <span class="badge rounded-pill tc-badge-scope-shared">@journey.CurrentUserRole</span>
+                        @if (journey.IsArchived)
+                        {
+                            <span class="badge rounded-pill tc-badge-status-paused">Archivado</span>
+                        }
+                    </div>
+                    <h2 class="font-editorial h4">@journey.Name</h2>
+                    <p class="tc-muted-aa">@(!string.IsNullOrWhiteSpace(journey.Description) ? journey.Description : "Sin descripción.")</p>
+                    <p class="small tc-muted-aa mt-auto mb-3">
+                        @journey.MemberCount participantes · @journey.GoalCount objetivos
+                    </p>
+                    <a asp-action="Details" asp-route-id="@journey.Id" class="btn tc-btn-outline">Ver recorrido</a>
+                </article>
+            </div>
+        }
+    </div>
+}

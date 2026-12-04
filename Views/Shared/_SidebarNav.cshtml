@@ -1,0 +1,70 @@
+<nav class="tc-sidebar-inner" aria-label="Navegación principal">
+    @{
+        var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    }
+    <a class="tc-brand-mark tc-sidebar-brand" asp-area="" asp-controller="Dashboard" asp-action="Index">
+        <span class="tc-wax-badge" aria-hidden="true">T</span>
+        <span>TimeCapsule</span>
+    </a>
+
+    <ul class="tc-sidebar-links" role="list">
+        <li>
+            <a class="tc-sidebar-link @(controller == "Home" || controller == "Dashboard" ? "tc-sidebar-link-active" : null)" asp-area="" asp-controller="Dashboard" asp-action="Index">
+                <span aria-hidden="true">⌂</span>
+                <span>Dashboard</span>
+            </a>
+        </li>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <li>
+                <a class="tc-sidebar-link @(controller == "Goals" || controller == "Milestones" ? "tc-sidebar-link-active" : null)" asp-area="" asp-controller="Goals" asp-action="Index">
+                    <span aria-hidden="true">◎</span>
+                    <span>Objetivos</span>
+                </a>
+            </li>
+            <li>
+                <a class="tc-sidebar-link @(controller == "Journal" ? "tc-sidebar-link-active" : null)" asp-area="" asp-controller="Journal" asp-action="Index">
+                    <span aria-hidden="true">◇</span>
+                    <span>Diario</span>
+                </a>
+            </li>
+            <li>
+                <a class="tc-sidebar-link @(controller == "SharedJourneys" ? "tc-sidebar-link-active" : null)" asp-area="" asp-controller="SharedJourneys" asp-action="Index">
+                    <span aria-hidden="true">♧</span>
+                    <span>Recorridos compartidos</span>
+                </a>
+            </li>
+            <li>
+                <a class="tc-sidebar-link @(controller == "TimeCapsules" ? "tc-sidebar-link-active" : null)" asp-area="" asp-controller="TimeCapsules" asp-action="Index">
+                    <span aria-hidden="true">◈</span>
+                    <span>Cápsulas</span>
+                </a>
+            </li>
+            <li>
+                <a class="tc-sidebar-link @(controller == "Profile" ? "tc-sidebar-link-active" : null)" asp-area="" asp-controller="Profile" asp-action="Index">
+                    <span aria-hidden="true">○</span>
+                    <span>Perfil</span>
+                </a>
+            </li>
+        }
+    </ul>
+
+    <div class="tc-sidebar-footer">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="tc-sidebar-profile">
+                <span class="tc-user-avatar" aria-hidden="true">@((User.Identity.Name?.FirstOrDefault() ?? 'U').ToString().ToUpperInvariant())</span>
+                <span class="tc-sidebar-profile-name">@User.Identity.Name</span>
+            </div>
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn tc-btn-outline w-100">Cerrar sesión</button>
+            </form>
+        }
+        else
+        {
+            <a class="btn tc-btn-primary w-100 mb-2" asp-controller="Account" asp-action="Login">Iniciar sesión</a>
+            <a class="btn tc-btn-outline w-100" asp-controller="Account" asp-action="Register">Crear cuenta</a>
+        }
+    </div>
+</nav>

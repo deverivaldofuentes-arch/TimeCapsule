@@ -1,0 +1,49 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Perfil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <section class="tc-card p-4 p-md-5">
+            <h1 class="font-editorial h2 mb-2">Tu perfil</h1>
+            <p class="tc-muted-aa mb-4">Administra tus datos visibles y la zona horaria usada para mostrar tus fechas.</p>
+            <div asp-validation-summary="ModelOnly" class="tc-alert-danger mb-3" role="alert"></div>
+            <form asp-action="Index" method="post">
+                @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label fw-medium"></label>
+                    <input asp-for="Email" class="form-control tc-input" readonly />
+                    <p class="form-text tc-muted-aa">El correo se administra desde la configuración de cuenta.</p>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="DisplayName" class="form-label fw-medium"></label>
+                    <input asp-for="DisplayName" class="form-control tc-input" autocomplete="nickname" />
+                    <span asp-validation-for="DisplayName"></span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6 mb-3">
+                        <label asp-for="FirstName" class="form-label fw-medium"></label>
+                        <input asp-for="FirstName" class="form-control tc-input" autocomplete="given-name" />
+                        <span asp-validation-for="FirstName"></span>
+                    </div>
+                    <div class="col-12 col-md-6 mb-3">
+                        <label asp-for="LastName" class="form-label fw-medium"></label>
+                        <input asp-for="LastName" class="form-control tc-input" autocomplete="family-name" />
+                        <span asp-validation-for="LastName"></span>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="TimeZoneId" class="form-label fw-medium"></label>
+                    <select asp-for="TimeZoneId" asp-items="Model.AvailableTimeZones" class="form-select tc-input"></select>
+                    <span asp-validation-for="TimeZoneId"></span>
+                </div>
+                <button type="submit" class="btn tc-btn-primary px-4">Guardar perfil</button>
+            </form>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,21 @@
+@model AcceptJourneyInvitationViewModel
+@{
+    ViewData["Title"] = "Invitación a recorrido";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <section class="tc-card p-4 p-md-5 text-center">
+            <h1 class="font-editorial h2 mb-2">Invitación a un recorrido</h1>
+            <p class="tc-muted-aa mb-4">Confirma que quieres aceptar o rechazar esta invitación con la cuenta actual.</p>
+            <div asp-validation-summary="ModelOnly" class="tc-alert-danger mb-3" role="alert"></div>
+            <form method="post" class="d-flex flex-wrap justify-content-center gap-2">
+                @Html.AntiForgeryToken()
+                <input asp-for="Token" type="hidden" />
+                <button asp-action="Accept" type="submit" class="btn tc-btn-primary px-4">Aceptar invitación</button>
+                <button asp-action="Reject" type="submit" class="btn tc-btn-outline px-4">Rechazar</button>
+            </form>
+            <p class="form-text tc-muted-aa mt-3 mb-0">El enlace expira 7 días después de su emisión y solo funciona para el correo invitado.</p>
+        </section>
+    </div>
+</div>

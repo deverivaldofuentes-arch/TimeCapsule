@@ -12,64 +12,62 @@
     <link rel="stylesheet" href="~/css/timecapsule-theme.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
-<body class="d-flex flex-column min-vh-100">
-    <header>
-        <nav class="navbar navbar-expand-md tc-navbar py-2" aria-label="Navegación principal">
-            <div class="container">
-                <a class="tc-brand-mark" asp-area="" asp-controller="Home" asp-action="Index">
-                    <span class="tc-wax-badge" aria-hidden="true">T</span>
-                    <span>TimeCapsule</span>
-                </a>
-                <button class="navbar-toggler tc-touch-target" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
-                        aria-controls="mainNav" aria-expanded="false" aria-label="Alternar navegación">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="mainNav">
-                    <ul class="navbar-nav me-auto mb-2 mb-md-0 ms-md-4">
-                        <li class="nav-item">
-                            <a class="nav-link tc-touch-target d-inline-flex align-items-center" asp-area="" asp-controller="Home" asp-action="Index">Inicio</a>
-                        </li>
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link tc-touch-target d-inline-flex align-items-center fw-medium" asp-area="" asp-controller="Goals" asp-action="Index">Objetivos</a>
-                            </li>
-                        }
-                        <li class="nav-item">
-                            <a class="nav-link tc-touch-target d-inline-flex align-items-center" asp-area="" asp-controller="Home" asp-action="Privacy">Privacidad</a>
-                        </li>
-                    </ul>
-                    <div class="d-flex align-items-center gap-2">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <span class="small tc-muted-aa me-2">@User.Identity.Name</span>
-                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                @Html.AntiForgeryToken()
-                                <button type="submit" class="btn tc-btn-outline btn-sm px-3">Cerrar sesión</button>
-                            </form>
-                        }
-                        else
-                        {
-                            <a class="btn tc-btn-outline btn-sm px-3 d-inline-flex align-items-center" asp-controller="Account" asp-action="Login">Iniciar sesión</a>
-                            <a class="btn tc-btn-primary btn-sm px-3 d-inline-flex align-items-center" asp-controller="Account" asp-action="Register">Crear cuenta</a>
-                        }
-                    </div>
-                </div>
-            </div>
-        </nav>
+<body class="tc-app-body">
+    <aside class="tc-sidebar d-none d-xl-flex" aria-label="Navegación de escritorio">
+        <partial name="_SidebarNav" />
+    </aside>
+
+    <header class="tc-tablet-bar d-none d-md-flex d-xl-none" aria-label="Barra superior de tablet">
+        <a class="tc-brand-mark" asp-area="" asp-controller="Home" asp-action="Index">
+            <span class="tc-wax-badge" aria-hidden="true">T</span>
+            <span>TimeCapsule</span>
+        </a>
+        <div class="d-flex align-items-center gap-2 ms-auto">
+            <button type="button" class="btn tc-theme-toggle tc-touch-target d-inline-flex align-items-center justify-content-center"
+                    data-tc-theme-toggle aria-label="Cambiar tema">
+                <span aria-hidden="true" data-tc-theme-icon>◐</span>
+            </button>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <span class="tc-user-avatar" aria-label="@User.Identity.Name">@((User.Identity.Name?.FirstOrDefault() ?? 'U').ToString().ToUpperInvariant())</span>
+            }
+            <button class="btn tc-btn-outline tc-touch-target d-inline-flex align-items-center justify-content-center"
+                    type="button" data-bs-toggle="offcanvas" data-bs-target="#tcTabletNav"
+                    aria-controls="tcTabletNav" aria-label="Abrir navegación">
+                <span class="navbar-toggler-icon" aria-hidden="true"></span>
+            </button>
+        </div>
     </header>
 
-    <main role="main" class="container py-4 py-md-5 flex-grow-1">
-        <partial name="_ToastPartial" />
-        @RenderBody()
+    <header class="tc-mobile-bar d-flex d-md-none" aria-label="Barra superior móvil">
+        <a class="tc-brand-mark" asp-area="" asp-controller="Home" asp-action="Index">
+            <span class="tc-wax-badge" aria-hidden="true">T</span>
+            <span>TimeCapsule</span>
+        </a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <span class="tc-user-avatar ms-auto" aria-label="@User.Identity.Name">@((User.Identity.Name?.FirstOrDefault() ?? 'U').ToString().ToUpperInvariant())</span>
+        }
+    </header>
+
+    <div class="offcanvas offcanvas-end tc-offcanvas d-md-block d-xl-none" tabindex="-1" id="tcTabletNav" aria-labelledby="tcTabletNavTitle">
+        <div class="offcanvas-header">
+            <h2 class="font-editorial h5 mb-0" id="tcTabletNavTitle">Navegación</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar navegación"></button>
+        </div>
+        <div class="offcanvas-body">
+            <partial name="_SidebarNav" />
+        </div>
+    </div>
+
+    <main role="main" class="tc-app-main">
+        <div class="container-fluid tc-content-container py-4 py-md-5">
+            <partial name="_ToastPartial" />
+            @RenderBody()
+        </div>
     </main>
 
-    <footer class="tc-footer py-3 mt-auto">
-        <div class="container d-flex flex-wrap justify-content-between align-items-center small tc-muted-aa">
-            <span>&copy; @DateTime.UtcNow.Year - TimeCapsule</span>
-            <a asp-area="" asp-controller="Home" asp-action="Privacy" class="text-decoration-none">Privacidad</a>
-        </div>
-    </footer>
+    <partial name="_MobileBottomNav" />
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

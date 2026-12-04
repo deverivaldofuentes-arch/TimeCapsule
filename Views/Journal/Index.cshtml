@@ -1,0 +1,85 @@
+@model JournalIndexViewModel
+@{
+    ViewData["Title"] = "Diario";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <h1 class="font-editorial h2 mb-1">Diario</h1>
+        <p class="tc-muted-aa mb-0">Tus recuerdos, ordenados en una línea temporal.</p>
+    </div>
+    <a asp-action="Create" class="btn tc-btn-primary d-inline-flex align-items-center px-4">Nuevo recuerdo</a>
+</div>
+
+<form asp-action="Index" method="get" class="tc-card p-3 p-md-4 mb-4" aria-label="Buscar recuerdos">
+    <div class="row g-3 align-items-end">
+        <div class="col-12 col-md-7">
+            <label for="search" class="form-label fw-medium">Buscar</label>
+            <input id="search" name="search" value="@Model.Search" class="form-control tc-input" placeholder="Título o contenido" />
+        </div>
+        <div class="col-12 col-md-3">
+            <label for="tag" class="form-label fw-medium">Etiqueta</label>
+            <input id="tag" name="tag" value="@Model.Tag" class="form-control tc-input" placeholder="p. ej. viajes" />
+        </div>
+        <div class="col-12 col-md-2 d-flex gap-2">
+            <button type="submit" class="btn tc-btn-primary w-100">Buscar</button>
+            <a asp-action="Index" class="btn tc-btn-outline">Limpiar</a>
+        </div>
+    </div>
+</form>
+
+@if (Model.Entries.Count == 0)
+{
+    <section class="tc-card p-4 p-md-5 text-center" aria-label="Sin recuerdos">
+        <h2 class="font-editorial h4 mb-2">Todavía no hay recuerdos</h2>
+        <p class="tc-muted-aa mb-4">Escribe una entrada para empezar tu línea temporal.</p>
+        <a asp-action="Create" class="btn tc-btn-primary">Crear primer recuerdo</a>
+    </section>
+}
+else
+{
+    <div class="d-grid gap-3">
+        @foreach (var entry in Model.Entries)
+        {
+            <article class="tc-card p-4">
+                <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+                    <p class="small tc-muted-aa mb-0">
+                        @entry.EntryDateLocal.ToString("dd/MM/yyyy HH:mm") · @entry.AuthorDisplayName
+                        @if (!string.IsNullOrWhiteSpace(entry.SharedJourneyName))
+                        {
+                            <span> · Compartido: @entry.SharedJourneyName</span>
+                        }
+                    </p>
+                    <div class="d-flex flex-wrap gap-1">
+                        @foreach (var tag in entry.Tags)
+                        {
+                            <a asp-action="Index" asp-route-tag="@tag" class="badge rounded-pill tc-badge-scope-shared text-decoration-none">@tag</a>
+                        }
+                    </div>
+                </div>
+                <h2 class="font-editorial h4 mb-2">
+                    <a asp-action="Details" asp-route-id="@entry.Id" class="text-decoration-none text-reset">@entry.Title</a>
+                </h2>
+                <p class="tc-muted-aa mb-3">@entry.Summary</p>
+                <a asp-action="Details" asp-route-id="@entry.Id" class="small fw-semibold text-decoration-none">Leer recuerdo →</a>
+            </article>
+        }
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="mt-4 d-flex justify-content-between align-items-center" aria-label="Paginación del diario">
+            <span class="small tc-muted-aa">Página @Model.Page de @Model.TotalPages (@Model.TotalCount recuerdos)</span>
+            <div class="d-flex gap-2">
+                @if (Model.Page > 1)
+                {
+                    <a asp-action="Index" asp-route-search="@Model.Search" asp-route-tag="@Model.Tag" asp-route-page="@(Model.Page - 1)" class="btn tc-btn-outline">Anterior</a>
+                }
+                @if (Model.Page < Model.TotalPages)
+                {
+                    <a asp-action="Index" asp-route-search="@Model.Search" asp-route-tag="@Model.Tag" asp-route-page="@(Model.Page + 1)" class="btn tc-btn-outline">Siguiente</a>
+                }
+            </div>
+        </nav>
+    }
+}

@@ -70,4 +70,20 @@ public static class GoalProgressCalculator
             goal.CompletedAt = null;
         }
     }
+
+    public static void ReactivateAutomaticGoalState(
+        Goal goal,
+        int completedMilestones,
+        int totalMilestones,
+        DateTimeOffset now)
+    {
+        if (goal.ProgressMode != GoalProgressMode.Automatic)
+        {
+            return;
+        }
+
+        goal.Status = GoalStatus.Active;
+        goal.CompletedAt = null;
+        RecalculateAutomaticGoalState(goal, completedMilestones, totalMilestones, now);
+    }
 }

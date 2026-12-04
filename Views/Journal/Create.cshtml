@@ -1,0 +1,28 @@
+@model JournalEntryFormViewModel
+@{
+    ViewData["Title"] = "Nuevo recuerdo";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <p class="mb-3"><a asp-action="Index" class="small text-decoration-none">&larr; Volver al diario</a></p>
+        <section class="tc-card p-4 p-md-5">
+            <h1 class="font-editorial h2 mb-2">Nuevo recuerdo</h1>
+            <p class="tc-muted-aa mb-4">La fecha se guarda en UTC y se muestra según tu zona horaria del perfil.</p>
+            <p class="form-text tc-muted-aa">La carga de archivos está temporalmente deshabilitada hasta definir límites de tamaño y formatos permitidos.</p>
+            <div asp-validation-summary="ModelOnly" class="tc-alert-danger mb-3" role="alert"></div>
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <partial name="_EntryForm" model="Model" />
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn tc-btn-primary px-4">Guardar recuerdo</button>
+                    <a asp-action="Index" class="btn tc-btn-outline d-inline-flex align-items-center px-4">Cancelar</a>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

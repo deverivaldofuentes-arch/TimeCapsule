@@ -1,0 +1,157 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+<header class="mb-4">
+    <h1 class="font-editorial h2 mb-1">Hola, @Model.DisplayName</h1>
+    <p class="tc-muted-aa mb-0">Un resumen de tus objetivos, recuerdos y próximos momentos.</p>
+</header>
+
+<section class="row g-3 mb-4" aria-label="Resumen">
+    <div class="col-6 col-lg-3">
+        <div class="tc-card p-3 p-md-4 h-100">
+            <p class="small tc-muted-aa mb-1">Objetivos activos</p>
+            <p class="font-editorial h2 mb-0">@Model.ActiveGoalCount</p>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="tc-card p-3 p-md-4 h-100">
+            <p class="small tc-muted-aa mb-1">Próximos hitos</p>
+            <p class="font-editorial h2 mb-0">@Model.UpcomingMilestoneCount</p>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a asp-controller="Journal" asp-action="Index" class="tc-card p-3 p-md-4 h-100 d-block text-decoration-none text-reset">
+            <p class="small tc-muted-aa mb-1">Diario</p>
+            <span class="fw-semibold">Ver recuerdos →</span>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a asp-controller="SharedJourneys" asp-action="Index" class="tc-card p-3 p-md-4 h-100 d-block text-decoration-none text-reset">
+            <p class="small tc-muted-aa mb-1">Recorridos</p>
+            <span class="fw-semibold">Ver espacios →</span>
+        </a>
+    </div>
+</section>
+
+<div class="row g-4">
+    <section class="col-12 col-lg-6">
+        <div class="tc-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="font-editorial h4 mb-0">Objetivos activos</h2>
+                <a asp-controller="Goals" asp-action="Index" class="small text-decoration-none">Ver todos</a>
+            </div>
+            @if (Model.Goals.Count == 0)
+            {
+                <p class="tc-muted-aa mb-0">No tienes objetivos activos.</p>
+            }
+            else
+            {
+                <div class="d-grid gap-3">
+                    @foreach (var goal in Model.Goals)
+                    {
+                        <a asp-controller="Goals" asp-action="Details" asp-route-id="@goal.Id" class="text-decoration-none text-reset">
+                            <div class="d-flex justify-content-between gap-3 mb-1">
+                                <span class="fw-medium">@goal.Title</span>
+                                <span class="small tc-muted-aa">@goal.Progress%</span>
+                            </div>
+                            <div class="progress" role="progressbar" aria-label="@goal.Title" aria-valuenow="@goal.Progress" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar" style="width: @goal.Progress%"></div>
+                            </div>
+                            @if (goal.SharedJourneyName is not null)
+                            {
+                                <span class="small tc-muted-aa">@goal.SharedJourneyName</span>
+                            }
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="col-12 col-lg-6">
+        <div class="tc-card p-4 h-100">
+            <h2 class="font-editorial h4 mb-3">Próximos hitos</h2>
+            @if (Model.UpcomingMilestones.Count == 0)
+            {
+                <p class="tc-muted-aa mb-0">No hay hitos próximos con fecha asignada.</p>
+            }
+            else
+            {
+                <ul class="list-unstyled d-grid gap-3 mb-0">
+                    @foreach (var milestone in Model.UpcomingMilestones)
+                    {
+                        <li>
+                            <a asp-controller="Goals" asp-action="Details" asp-route-id="@milestone.GoalId" class="text-decoration-none text-reset fw-medium">@milestone.Title</a>
+                            <p class="small tc-muted-aa mb-0">@milestone.GoalTitle · @milestone.DueDate.ToString("dd/MM/yyyy")</p>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </section>
+
+    <section class="col-12 col-lg-6">
+        <div class="tc-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="font-editorial h4 mb-0">Recuerdos recientes</h2>
+                <a asp-controller="Journal" asp-action="Index" class="small text-decoration-none">Ver diario</a>
+            </div>
+            @if (Model.RecentEntries.Count == 0)
+            {
+                <p class="tc-muted-aa mb-0">Todavía no hay recuerdos para mostrar.</p>
+            }
+            else
+            {
+                <ul class="list-unstyled d-grid gap-3 mb-0">
+                    @foreach (var entry in Model.RecentEntries)
+                    {
+                        <li>
+                            <a asp-controller="Journal" asp-action="Details" asp-route-id="@entry.Id" class="text-decoration-none fw-medium">@entry.Title</a>
+                            <p class="small tc-muted-aa mb-0">@entry.EntryDateLocal.ToString("dd/MM/yyyy HH:mm")</p>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </section>
+
+    <section class="col-12 col-lg-6">
+        <div class="tc-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="font-editorial h4 mb-0">Tus cápsulas</h2>
+                <a asp-controller="TimeCapsules" asp-action="Index" class="small text-decoration-none">Ver todas</a>
+            </div>
+            @if (Model.Capsules.Count == 0)
+            {
+                <p class="tc-muted-aa mb-0">Todavía no has sellado cápsulas.</p>
+            }
+            else
+            {
+                <ul class="list-unstyled d-grid gap-3 mb-0">
+                    @foreach (var capsule in Model.Capsules)
+                    {
+                        <li>
+                            <a asp-controller="TimeCapsules" asp-action="Details" asp-route-id="@capsule.Id" class="text-decoration-none fw-medium">@capsule.Title</a>
+                            <p class="small tc-muted-aa mb-0">
+                                @if (capsule.Status == TimeCapsuleStatus.Opened)
+                                {
+                                    <span>Abierta</span>
+                                }
+                                else if (capsule.Status == TimeCapsuleStatus.Available)
+                                {
+                                    <span>Disponible para abrir</span>
+                                }
+                                else
+                                {
+                                    <span>Se abre el @capsule.OpeningDateLocal.ToString("dd/MM/yyyy HH:mm")</span>
+                                }
+                            </p>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </section>
+</div>

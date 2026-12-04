@@ -8,9 +8,13 @@ using Microsoft.EntityFrameworkCore;
 using TimeCapsule.Data;
 using TimeCapsule.Models.Entities;
 using TimeCapsule.Services.Email;
+using TimeCapsule.Services.Dashboard;
 using TimeCapsule.Services.Goals;
 using TimeCapsule.Services.Identity;
+using TimeCapsule.Services.Journal;
 using TimeCapsule.Services.Milestones;
+using TimeCapsule.Services.SharedJourneys;
+using TimeCapsule.Services.TimeCapsules;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,7 +33,11 @@ builder.Services.Configure<IdentityPolicyOptions>(builder.Configuration.GetSecti
 builder.Services.AddScoped<IEmailSender, EmailSender>();
 builder.Services.AddScoped<GoalAuthorizationService>();
 builder.Services.AddScoped<IGoalService, GoalService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<IJournalService, JournalService>();
 builder.Services.AddScoped<IMilestoneService, MilestoneService>();
+builder.Services.AddScoped<ISharedJourneyService, SharedJourneyService>();
+builder.Services.AddScoped<ITimeCapsuleService, TimeCapsuleService>();
 
 var requireConfirmedAccount = builder.Configuration.GetValue<bool>("IdentityPolicy:RequireConfirmedAccount");
 
