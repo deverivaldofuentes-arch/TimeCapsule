@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - TimeCapsule</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/timecapsule-theme.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="tc-auth-shell">
+        <aside class="tc-auth-aside d-none d-lg-flex" aria-label="Presentación editorial de TimeCapsule">
+            <div>
+                <a class="tc-brand-mark" asp-controller="Account" asp-action="Login">
+                    <span class="tc-wax-badge" aria-hidden="true">T</span>
+                    <span>TimeCapsule</span>
+                </a>
+                <h2 class="font-editorial tc-auth-headline mt-5 mb-3">
+                    Un archivo íntimo para tus metas, recuerdos y cartas al futuro.
+                </h2>
+                <p class="tc-muted-aa tc-reading-measure mb-0">
+                    Documenta tu crecimiento personal, comparte recorridos con quienes elijas y resguarda cápsulas temporales que solo se abren cuando llega el momento.
+                </p>
+            </div>
+
+            <div class="tc-auth-quote">
+                <p class="font-editorial fst-italic mb-2">
+                    &ldquo;Lo que hoy escribes con calma se convierte en el testimonio más honesto para tu yo del mañana.&rdquo;
+                </p>
+                <span class="small tc-muted-aa">Privacidad por defecto &middot; Resguardo temporal en UTC</span>
+            </div>
+        </aside>
+
+        <main class="tc-auth-main" role="main">
+            <div class="d-lg-none mb-4 text-center">
+                <a class="tc-brand-mark" asp-controller="Account" asp-action="Login">
+                    <span class="tc-wax-badge" aria-hidden="true">T</span>
+                    <span>TimeCapsule</span>
+                </a>
+            </div>
+
+            <section class="tc-card tc-auth-card" aria-labelledby="auth-page-title">
+                @RenderBody()
+            </section>
+
+            <footer class="mt-4 text-center small tc-muted-aa">
+                &copy; @DateTime.UtcNow.Year TimeCapsule &middot;
+                <a asp-controller="Home" asp-action="Privacy" class="text-decoration-none">Privacidad</a>
+            </footer>
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/auth.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

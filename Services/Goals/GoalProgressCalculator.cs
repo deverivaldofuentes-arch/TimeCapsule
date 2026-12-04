@@ -1,0 +1,73 @@
+using TimeCapsule.Models.Entities;
+using TimeCapsule.Models.Enums;
+
+namespace TimeCapsule.Services.Goals;
+
+/// <summary>
+/// Centraliza el cálculo de progreso híbrido y las reglas de coherencia entre Goal y Milestone.
+/// </summary>
+public static class GoalProgressCalculator
+{
+    public static DateTimeOffset UtcNowMicrosecond()
+    {
+        var utc = DateTimeOffset.UtcNow;
+        var truncatedTicks = utc.UtcTicks - (utc.UtcTicks % 10);
+        return new DateTimeOffset(truncatedTicks, TimeSpan.Zero);
+    }
+
+    public static int CalculateAutomaticProgress(int completedMilestones, int totalMilestones)
+    {
+        if (totalMilestones <= 0 || completedMilestones <= 0)
+        {
+            return 0;
+        }
+
+        if (completedMilestones >= totalMilestones)
+        {
+            return 100;
+        }
+
+        return (int)Math.Round(
+            completedMilestones * 100.0 / totalMilestones,
+            MidpointRounding.AwayFromZero);
+    }
+
+    /// <summary>
+    /// Recalcula progreso, estado y CompletedAt para un objetivo en modo Automatic.
+    /// No reactiva objetivos en pausa; reactiva objetivos completados cuando dejan de tener todos sus hitos completados.
+    /// </summary>
+    public static void RecalculateAutomaticGoalState(
+        Goal goal,
+        int completedMilestones,
+        int totalMilestones,
+        DateTimeOffset now)
+    {
+        if (goal.ProgressMode != GoalProgressMode.Automatic)
+        {
+            return;
+        }
+
+        var calculatedProgress = CalculateAutomaticProgress(completedMilestones, totalMilestones);
+        goal.Progress = calculatedProgress;
+        goal.UpdatedAt = now;
+
+        var allMilestonesCompleted = totalMilestones > 0 && completedMilestones == totalMilestones;
+
+        if (goal.Status == GoalStatus.Paused)
+        {
+            goal.CompletedAt = null;
+            return;
+        }
+
+        if (allMilestonesCompleted)
+        {
+            goal.Status = GoalStatus.Completed;
+            goal.CompletedAt ??= now;
+        }
+        else
+        {
+            goal.Status = GoalStatus.Active;
+            goal.CompletedAt = null;
+        }
+    }
+}

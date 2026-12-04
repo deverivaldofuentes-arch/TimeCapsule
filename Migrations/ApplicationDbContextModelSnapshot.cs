@@ -428,6 +428,14 @@ namespace TimeCapsule.Migrations
                         .HasDefaultValue(0)
                         .HasColumnName("progress");
 
+                    b.Property<string>("ProgressMode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Manual")
+                        .HasColumnName("progress_mode");
+
                     b.Property<int?>("SharedJourneyId")
                         .HasColumnType("integer")
                         .HasColumnName("shared_journey_id");
@@ -455,6 +463,7 @@ namespace TimeCapsule.Migrations
                         .HasColumnName("title");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
+                        .IsConcurrencyToken()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
 
@@ -471,6 +480,10 @@ namespace TimeCapsule.Migrations
                     b.ToTable("goals", null, t =>
                         {
                             t.HasCheckConstraint("ck_goals_completed_at_consistency", "(status = 'Completed' AND completed_at IS NOT NULL) OR (status <> 'Completed' AND completed_at IS NULL)");
+
+                            t.HasCheckConstraint("ck_goals_completed_progress_100", "status <> 'Completed' OR progress = 100");
+
+                            t.HasCheckConstraint("ck_goals_progress_mode", "progress_mode IN ('Manual', 'Automatic')");
 
                             t.HasCheckConstraint("ck_goals_progress_range", "progress >= 0 AND progress <= 100");
 
@@ -722,6 +735,7 @@ namespace TimeCapsule.Migrations
                         .HasColumnName("title");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
+                        .IsConcurrencyToken()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
 

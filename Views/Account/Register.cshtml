@@ -1,0 +1,70 @@
+@model RegisterViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Crear cuenta";
+}
+
+<h1 id="auth-page-title" class="font-editorial h3 mb-2">Crear cuenta</h1>
+<p class="tc-muted-aa small mb-4">Comienza tu archivo personal en TimeCapsule.</p>
+
+@if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+{
+    <div asp-validation-summary="ModelOnly" class="tc-alert-danger mb-3" role="alert"></div>
+}
+
+<form asp-action="Register" method="post" data-tc-auth-form novalidate>
+    @Html.AntiForgeryToken()
+    <input asp-for="ReturnUrl" type="hidden" />
+
+    <div class="mb-3">
+        <label asp-for="DisplayName" class="form-label fw-medium"></label>
+        <input asp-for="DisplayName" class="form-control tc-input" autocomplete="name" placeholder="Tu nombre o seudónimo" />
+        <span asp-validation-for="DisplayName"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label fw-medium"></label>
+        <input asp-for="Email" class="form-control tc-input" autocomplete="email" inputmode="email" placeholder="nombre@ejemplo.com" />
+        <span asp-validation-for="Email"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label fw-medium"></label>
+        <div class="input-group">
+            <input asp-for="Password" id="register-password" class="form-control tc-input" autocomplete="new-password" aria-describedby="password-requirements" />
+            <button type="button" class="btn tc-toggle-password" data-tc-toggle-password="register-password" aria-pressed="false">
+                Mostrar
+            </button>
+        </div>
+        <div id="password-requirements" class="form-text small tc-muted-aa">
+            Mínimo 8 caracteres, incluyendo mayúscula, minúscula, número y símbolo.
+        </div>
+        <span asp-validation-for="Password"></span>
+    </div>
+
+    <div class="mb-4">
+        <label asp-for="ConfirmPassword" class="form-label fw-medium"></label>
+        <div class="input-group">
+            <input asp-for="ConfirmPassword" id="register-confirm-password" class="form-control tc-input" autocomplete="new-password" />
+            <button type="button" class="btn tc-toggle-password" data-tc-toggle-password="register-confirm-password" aria-pressed="false">
+                Mostrar
+            </button>
+        </div>
+        <span asp-validation-for="ConfirmPassword"></span>
+    </div>
+
+    <button type="submit" class="btn tc-btn-primary w-100 mb-3" data-tc-loading-text="Creando cuenta...">
+        Crear cuenta
+    </button>
+</form>
+
+<hr class="tc-divider my-3" />
+
+<p class="text-center small tc-muted-aa mb-0">
+    ¿Ya tienes cuenta?
+    <a asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl" class="fw-semibold text-decoration-none">Iniciar sesión</a>
+</p>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

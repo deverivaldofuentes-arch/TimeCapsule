@@ -1,0 +1,41 @@
+.tc-milestone-item {
+  background-color: var(--tc-surface-inset);
+  border: 1px solid var(--tc-border);
+  border-radius: 12px;
+  padding: 1rem 1.15rem;
+}
+
+.tc-milestone-completed {
+  background-color: var(--tc-success-soft);
+  border-color: #C5D4BF;
+}
+
+.tc-milestone-status-pending {
+  background-color: var(--tc-surface-card);
+  color: var(--tc-text-muted-aa);
+  border: 1px solid var(--tc-border-strong);
+}
+
+.tc-milestone-status-inprogress {
+  background-color: #F3E8DA;
+  color: #74512F;
+  border: 1px solid #DFC9AE;
+}
+
+.tc-milestone-status-completed {
+  background-color: var(--tc-success-soft);
+  color: var(--tc-success-text);
+  border: 1px solid #C5D4BF;
+}
+
+.tc-mode-badge-manual {
+  background-color: var(--tc-surface-subtle);
+  color: var(--tc-text-primary);
+  border: 1px solid var(--tc-border-strong);
+}
+
+.tc-mode-badge-automatic {
+  background-color: #E8EEF2;
+  color: #3D5466;
+  border: 1px solid #C8D6E0;
+}

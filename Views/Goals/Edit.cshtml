@@ -1,0 +1,110 @@
+@model EditGoalViewModel
+@{
+    ViewData["Title"] = $"Editar: {Model.Title}";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/goals.css" asp-append-version="true" />
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="mb-3">
+            <a asp-action="Details" asp-route-id="@Model.Id" class="small text-decoration-none">&larr; Volver al detalle</a>
+        </div>
+
+        <div class="tc-card p-4 p-md-5">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h1 class="font-editorial h2 mb-0">Editar objetivo</h1>
+                @if (Model.IsShared)
+                {
+                    <span class="badge rounded-pill tc-badge-scope-shared">Compartido: @Model.SharedJourneyName</span>
+                }
+                else
+                {
+                    <span class="badge rounded-pill tc-badge-scope-personal">Personal</span>
+                }
+            </div>
+
+            <p class="tc-muted-aa small mb-4">
+                El alcance (personal o compartido) y el propietario permanecen protegidos para resguardar la integridad del espacio.
+            </p>
+
+            @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+            {
+                <div asp-validation-summary="ModelOnly" class="tc-alert-danger mb-3" role="alert"></div>
+            }
+
+            <form asp-action="Edit" asp-route-id="@Model.Id" method="post" data-tc-goal-form novalidate>
+                @Html.AntiForgeryToken()
+                <input asp-for="Id" type="hidden" />
+                <input asp-for="ExpectedUpdatedAtTicks" type="hidden" />
+
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label fw-medium"></label>
+                    <input asp-for="Title" class="form-control tc-input" />
+                    <span asp-validation-for="Title"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label fw-medium"></label>
+                    <textarea asp-for="Description" rows="4" class="form-control tc-input"></textarea>
+                    <span asp-validation-for="Description"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="StartDate" class="form-label fw-medium"></label>
+                        <input asp-for="StartDate" type="date" class="form-control tc-input" />
+                        <span asp-validation-for="StartDate"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="TargetDate" class="form-label fw-medium"></label>
+                        <input asp-for="TargetDate" type="date" class="form-control tc-input" />
+                        <span asp-validation-for="TargetDate"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label asp-for="Status" class="form-label fw-medium"></label>
+                        <select asp-for="Status" class="form-select tc-input">
+                            <option value="@GoalStatus.Active">Activo</option>
+                            <option value="@GoalStatus.Paused">Pausado</option>
+                            <option value="@GoalStatus.Completed">Completado</option>
+                        </select>
+                        <span asp-validation-for="Status"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="ProgressMode" class="form-label fw-medium"></label>
+                        <select asp-for="ProgressMode" id="ProgressMode" class="form-select tc-input">
+                            <option value="@GoalProgressMode.Manual">Manual</option>
+                            <option value="@GoalProgressMode.Automatic">Automático (por hitos)</option>
+                        </select>
+                        <span asp-validation-for="ProgressMode"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Progress" class="form-label fw-medium"></label>
+                        <input asp-for="Progress" id="edit-goal-progress-input" type="number" min="0" max="100" class="form-control tc-input tc-tabular" />
+                        <span asp-validation-for="Progress"></span>
+                    </div>
+                    <div class="col-12">
+                        <div id="edit-goal-progress-help" class="form-text small tc-muted-aa"></div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn tc-btn-primary px-4" data-tc-loading-text="Guardando cambios...">
+                        Guardar cambios
+                    </button>
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn tc-btn-outline d-inline-flex align-items-center px-4">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/goals.js" asp-append-version="true"></script>
+}

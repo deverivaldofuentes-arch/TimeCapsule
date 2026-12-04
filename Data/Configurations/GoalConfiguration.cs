@@ -24,11 +24,17 @@ public class GoalConfiguration : IEntityTypeConfiguration<Goal>
                 "ck_goals_status",
                 "status IN ('Active', 'Paused', 'Completed')");
             table.HasCheckConstraint(
+                "ck_goals_progress_mode",
+                "progress_mode IN ('Manual', 'Automatic')");
+            table.HasCheckConstraint(
                 "ck_goals_target_date_after_start",
                 "target_date IS NULL OR target_date >= start_date");
             table.HasCheckConstraint(
                 "ck_goals_completed_at_consistency",
                 "(status = 'Completed' AND completed_at IS NOT NULL) OR (status <> 'Completed' AND completed_at IS NULL)");
+            table.HasCheckConstraint(
+                "ck_goals_completed_progress_100",
+                "status <> 'Completed' OR progress = 100");
             table.HasCheckConstraint(
                 "ck_goals_updated_after_created",
                 "updated_at >= created_at");
@@ -75,6 +81,14 @@ public class GoalConfiguration : IEntityTypeConfiguration<Goal>
             .HasSentinel((GoalStatus)0)
             .IsRequired();
 
+        builder.Property(g => g.ProgressMode)
+            .HasColumnName("progress_mode")
+            .HasConversion<string>()
+            .HasMaxLength(20)
+            .HasDefaultValue(GoalProgressMode.Manual)
+            .HasSentinel((GoalProgressMode)0)
+            .IsRequired();
+
         builder.Property(g => g.Progress)
             .HasColumnName("progress")
             .HasColumnType("integer")
@@ -89,6 +103,7 @@ public class GoalConfiguration : IEntityTypeConfiguration<Goal>
         builder.Property(g => g.UpdatedAt)
             .HasColumnName("updated_at")
             .HasColumnType("timestamp with time zone")
+            .IsConcurrencyToken()
             .IsRequired();
 
         builder.Property(g => g.CompletedAt)

@@ -1,0 +1,204 @@
+@model GoalListViewModel
+@{
+    ViewData["Title"] = "Objetivos";
+
+    string StatusBadgeClass(GoalStatus status) => status switch
+    {
+        GoalStatus.Active => "tc-badge-status-active",
+        GoalStatus.Paused => "tc-badge-status-paused",
+        GoalStatus.Completed => "tc-badge-status-completed",
+        _ => "tc-badge-status-active"
+    };
+
+    string StatusLabel(GoalStatus status) => status switch
+    {
+        GoalStatus.Active => "Activo",
+        GoalStatus.Paused => "Pausado",
+        GoalStatus.Completed => "Completado",
+        _ => status.ToString()
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/goals.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/milestones.css" asp-append-version="true" />
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <h1 class="font-editorial h2 mb-1">Objetivos</h1>
+        <p class="tc-muted-aa mb-0">Organiza tus metas personales y colabora en recorridos compartidos.</p>
+    </div>
+    <a asp-action="Create" class="btn tc-btn-primary d-inline-flex align-items-center px-4">
+        Nuevo objetivo
+    </a>
+</div>
+
+<form asp-action="Index" method="get" class="tc-goal-filter-bar p-3 p-md-4 mb-4" aria-label="Filtros de objetivos">
+    <div class="row g-3 align-items-end">
+        <div class="col-12 col-md-4">
+            <label for="Search" class="form-label small fw-medium mb-1">Buscar por título</label>
+            <input id="Search" name="Search" value="@Model.Filter.Search" class="form-control tc-input" placeholder="Ej. Aprender piano, ahorrar..." />
+        </div>
+        <div class="col-6 col-md-2">
+            <label for="Status" class="form-label small fw-medium mb-1">Estado</label>
+            <select id="Status" name="Status" class="form-select tc-input">
+                <option value="">Todos</option>
+                <option value="@GoalStatus.Active" selected="@(Model.Filter.Status == GoalStatus.Active)">Activo</option>
+                <option value="@GoalStatus.Paused" selected="@(Model.Filter.Status == GoalStatus.Paused)">Pausado</option>
+                <option value="@GoalStatus.Completed" selected="@(Model.Filter.Status == GoalStatus.Completed)">Completado</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label for="Scope" class="form-label small fw-medium mb-1">Tipo</label>
+            <select id="Scope" name="Scope" class="form-select tc-input">
+                <option value="@GoalScopeFilter.All" selected="@(Model.Filter.Scope == GoalScopeFilter.All)">Todos</option>
+                <option value="@GoalScopeFilter.Personal" selected="@(Model.Filter.Scope == GoalScopeFilter.Personal)">Personales</option>
+                <option value="@GoalScopeFilter.Shared" selected="@(Model.Filter.Scope == GoalScopeFilter.Shared)">Compartidos</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-2">
+            <label for="Sort" class="form-label small fw-medium mb-1">Ordenar por</label>
+            <select id="Sort" name="Sort" class="form-select tc-input">
+                <option value="@GoalSortOption.CreatedDesc" selected="@(Model.Filter.Sort == GoalSortOption.CreatedDesc)">Más recientes</option>
+                <option value="@GoalSortOption.CreatedAsc" selected="@(Model.Filter.Sort == GoalSortOption.CreatedAsc)">Más antiguos</option>
+                <option value="@GoalSortOption.TargetDateAsc" selected="@(Model.Filter.Sort == GoalSortOption.TargetDateAsc)">Fecha objetivo</option>
+                <option value="@GoalSortOption.ProgressDesc" selected="@(Model.Filter.Sort == GoalSortOption.ProgressDesc)">Mayor progreso</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-2 d-flex gap-2">
+            <button type="submit" class="btn tc-btn-primary w-100">Aplicar</button>
+            <a asp-action="Index" class="btn tc-btn-outline d-inline-flex align-items-center justify-content-center px-3" title="Limpiar filtros">Limpiar</a>
+        </div>
+    </div>
+</form>
+
+@if (Model.Items.Count == 0)
+{
+    <section class="tc-card p-4 p-md-5 text-center" aria-label="Estado vacío de objetivos">
+        <h2 class="font-editorial h4 mb-2">Todavía no hay objetivos para mostrar</h2>
+        <p class="tc-muted-aa tc-reading-measure mx-auto mb-4">
+            @if (!string.IsNullOrWhiteSpace(Model.Filter.Search) || Model.Filter.Status.HasValue || Model.Filter.Scope != GoalScopeFilter.All)
+            {
+                <span>No encontramos objetivos que coincidan con los filtros aplicados. Prueba limpiando la búsqueda o creando uno nuevo.</span>
+            }
+            else
+            {
+                <span>Define tu primer objetivo personal o vinculado a un recorrido compartido para empezar a registrar tu avance.</span>
+            }
+        </p>
+        <div class="d-flex justify-content-center flex-wrap gap-2">
+            <a asp-action="Create" class="btn tc-btn-primary d-inline-flex align-items-center px-4">Crear primer objetivo</a>
+            @if (!string.IsNullOrWhiteSpace(Model.Filter.Search) || Model.Filter.Status.HasValue || Model.Filter.Scope != GoalScopeFilter.All)
+            {
+                <a asp-action="Index" class="btn tc-btn-outline d-inline-flex align-items-center px-4">Ver todos</a>
+            }
+        </div>
+    </section>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var goal in Model.Items)
+        {
+            <div class="col-12 col-md-6 col-xl-4">
+                <article class="tc-goal-card p-4 h-100 d-flex flex-column">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        @if (goal.IsShared)
+                        {
+                            <span class="badge rounded-pill tc-badge-scope-shared">
+                                Compartido@(string.IsNullOrWhiteSpace(goal.SharedJourneyName) ? "" : $": {goal.SharedJourneyName}")
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge rounded-pill tc-badge-scope-personal">Personal</span>
+                        }
+                        <span class="badge rounded-pill @StatusBadgeClass(goal.Status)">@StatusLabel(goal.Status)</span>
+                    </div>
+
+                    <h2 class="font-editorial h5 mb-2">
+                        <a asp-action="Details" asp-route-id="@goal.Id" class="text-decoration-none text-reset">
+                            @goal.Title
+                        </a>
+                    </h2>
+
+                    @if (!string.IsNullOrWhiteSpace(goal.DescriptionSummary))
+                    {
+                        <p class="small tc-muted-aa mb-3">@goal.DescriptionSummary</p>
+                    }
+                    else
+                    {
+                        <p class="small tc-muted-aa fst-italic mb-3">Sin descripción adicional.</p>
+                    }
+
+                    <div class="mt-auto">
+                        <div class="d-flex justify-content-between align-items-center small mb-1">
+                            <span class="fw-medium">
+                                Progreso
+                                <span class="badge rounded-pill ms-1 @(goal.ProgressMode == GoalProgressMode.Automatic ? "tc-mode-badge-automatic" : "tc-mode-badge-manual")">
+                                    @(goal.ProgressMode == GoalProgressMode.Automatic ? "Automático" : "Manual")
+                                </span>
+                            </span>
+                            <span class="fw-semibold tc-tabular">@goal.Progress%</span>
+                        </div>
+                        <div class="tc-progress-track mb-3" role="progressbar" aria-valuenow="@goal.Progress" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso de @goal.Title">
+                            <div class="tc-progress-fill" data-tc-progress-bar="@goal.Progress"></div>
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-between gap-2 small tc-muted-aa mb-3 tc-tabular">
+                            <span>Inicio: @goal.StartDate.ToString("dd/MM/yyyy")</span>
+                            <span>@(goal.TargetDate.HasValue ? $"Meta: {goal.TargetDate.Value:dd/MM/yyyy}" : "Sin fecha límite")</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-2 tc-goal-card-footer">
+                            <span class="small tc-muted-aa tc-tabular">
+                                Hitos: @goal.CompletedMilestoneCount/@goal.MilestoneCount
+                            </span>
+                            <div class="d-flex gap-2">
+                                <a asp-action="Details" asp-route-id="@goal.Id" class="btn tc-btn-outline btn-sm px-3 d-inline-flex align-items-center">Ver</a>
+                                @if (goal.CanEdit)
+                                {
+                                    <a asp-action="Edit" asp-route-id="@goal.Id" class="btn tc-btn-outline btn-sm px-3 d-inline-flex align-items-center">Editar</a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="mt-4 d-flex justify-content-between align-items-center flex-wrap gap-2" aria-label="Paginación de objetivos">
+            <span class="small tc-muted-aa tc-tabular">
+                Página @Model.Filter.Page de @Model.TotalPages (@Model.TotalCount objetivos)
+            </span>
+            <ul class="pagination mb-0 gap-1">
+                <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
+                    <a class="page-link tc-touch-target d-inline-flex align-items-center px-3"
+                       asp-action="Index"
+                       asp-route-Search="@Model.Filter.Search"
+                       asp-route-Status="@Model.Filter.Status"
+                       asp-route-Scope="@Model.Filter.Scope"
+                       asp-route-Sort="@Model.Filter.Sort"
+                       asp-route-Page="@(Model.Filter.Page - 1)">Anterior</a>
+                </li>
+                <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
+                    <a class="page-link tc-touch-target d-inline-flex align-items-center px-3"
+                       asp-action="Index"
+                       asp-route-Search="@Model.Filter.Search"
+                       asp-route-Status="@Model.Filter.Status"
+                       asp-route-Scope="@Model.Filter.Scope"
+                       asp-route-Sort="@Model.Filter.Sort"
+                       asp-route-Page="@(Model.Filter.Page + 1)">Siguiente</a>
+                </li>
+            </ul>
+        </nav>
+    }
+}
+
+@section Scripts {
+    <script src="~/js/goals.js" asp-append-version="true"></script>
+}

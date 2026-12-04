@@ -23,6 +23,8 @@ public class Goal
 
     public GoalStatus Status { get; set; } = GoalStatus.Active;
 
+    public GoalProgressMode ProgressMode { get; set; } = GoalProgressMode.Manual;
+
     public int Progress { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }

@@ -1,0 +1,79 @@
+@model DeleteGoalViewModel
+@{
+    ViewData["Title"] = $"Retirar: {Model.Title}";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/goals.css" asp-append-version="true" />
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="mb-3">
+            <a asp-action="Details" asp-route-id="@Model.Id" class="small text-decoration-none">&larr; Volver al detalle</a>
+        </div>
+
+        <div class="tc-card p-4 p-md-5">
+            <h1 class="font-editorial h2 mb-2">Retirar objetivo</h1>
+            <p class="tc-muted-aa mb-4">
+                Objetivo: <strong>@Model.Title</strong>
+                @if (Model.IsShared)
+                {
+                    <span class="badge rounded-pill tc-badge-scope-shared ms-2">Compartido: @Model.SharedJourneyName</span>
+                }
+            </p>
+
+            @if (Model.HasDependencies)
+            {
+                <div class="tc-alert-danger mb-4" role="alert">
+                    <strong>Eliminación bloqueada por integridad referencial:</strong>
+                    este objetivo tiene registros asociados que no deben eliminarse accidentalmente:
+                    <ul class="mt-2 mb-0 tc-tabular">
+                        <li>Hitos asociados: @Model.MilestoneCount</li>
+                        <li>Entradas de diario asociadas: @Model.JournalEntryCount</li>
+                        <li>Cápsulas temporales asociadas: @Model.TimeCapsuleCount</li>
+                    </ul>
+                </div>
+
+                <p class="small tc-muted-aa mb-4">
+                    Si deseas retirarlo de tu foco activo sin perder sus registros asociados, puedes cambiar su estado a <strong>Pausado</strong>.
+                </p>
+
+                <div class="d-flex flex-wrap gap-2">
+                    @if (Model.Status == GoalStatus.Active)
+                    {
+                        <form asp-action="ChangeStatus" method="post" data-tc-goal-form>
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <input type="hidden" name="newStatus" value="@GoalStatus.Paused" />
+                            <button type="submit" class="btn tc-btn-primary px-4" data-tc-loading-text="Pausando...">
+                                Pausar objetivo en su lugar
+                            </button>
+                        </form>
+                    }
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn tc-btn-outline d-inline-flex align-items-center px-4">Volver al detalle</a>
+                </div>
+            }
+            else
+            {
+                <div class="tc-alert-info mb-4" role="status">
+                    Este objetivo no tiene hitos, entradas de diario ni cápsulas asociadas. Su eliminación física es permanente y no puede deshacerse.
+                </div>
+
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-tc-goal-form>
+                    @Html.AntiForgeryToken()
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn tc-btn-danger px-4" data-tc-loading-text="Eliminando...">
+                            Confirmar eliminación permanente
+                        </button>
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn tc-btn-outline d-inline-flex align-items-center px-4">Cancelar</a>
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/goals.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,30 @@
+@model ConfirmEmailViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = string.IsNullOrWhiteSpace(Model.Title) ? "Confirmación de correo" : Model.Title;
+}
+
+<h1 id="auth-page-title" class="font-editorial h3 mb-3">@ViewData["Title"]</h1>
+
+@if (Model.Succeeded)
+{
+    <div class="tc-alert-success mb-4" role="status">
+        @Model.StatusMessage
+    </div>
+}
+else if (Model.PendingConfirmationNotice)
+{
+    <div class="tc-alert-info mb-4" role="status">
+        @Model.StatusMessage
+    </div>
+}
+else
+{
+    <div class="tc-alert-danger mb-4" role="alert">
+        @Model.StatusMessage
+    </div>
+}
+
+<a asp-action="Login" class="btn tc-btn-primary w-100 d-inline-flex align-items-center justify-content-center">
+    Ir a iniciar sesión
+</a>

@@ -1,0 +1,22 @@
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Acceso denegado";
+}
+
+<h1 id="auth-page-title" class="font-editorial h3 mb-3">Acceso no autorizado</h1>
+
+<div class="tc-alert-danger mb-4" role="alert">
+    No cuentas con los permisos necesarios para consultar este recurso o ejecutar esta acción.
+</div>
+
+<div class="d-grid gap-2">
+    <a asp-controller="Home" asp-action="Index" class="btn tc-btn-primary d-inline-flex align-items-center justify-content-center">
+        Volver al inicio
+    </a>
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <a asp-controller="Account" asp-action="Login" class="btn tc-btn-outline d-inline-flex align-items-center justify-content-center">
+            Iniciar sesión
+        </a>
+    }
+</div>

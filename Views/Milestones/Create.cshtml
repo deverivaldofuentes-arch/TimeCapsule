@@ -1,0 +1,80 @@
+@model CreateMilestoneViewModel
+@{
+    ViewData["Title"] = "Nuevo hito";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/goals.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/milestones.css" asp-append-version="true" />
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="mb-3">
+            <a asp-controller="Goals" asp-action="Details" asp-route-id="@Model.GoalId" class="small text-decoration-none">
+                &larr; Volver a @Model.GoalTitle
+            </a>
+        </div>
+
+        <div class="tc-card p-4 p-md-5">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <h1 class="font-editorial h2 mb-0">Agregar hito</h1>
+                <span class="badge rounded-pill @(Model.GoalProgressMode == GoalProgressMode.Automatic ? "tc-mode-badge-automatic" : "tc-mode-badge-manual")">
+                    Objetivo @(Model.GoalProgressMode == GoalProgressMode.Automatic ? "Automático" : "Manual")
+                </span>
+            </div>
+            <p class="tc-muted-aa small mb-4">
+                Objetivo: <strong>@Model.GoalTitle</strong>.
+                @if (Model.GoalProgressMode == GoalProgressMode.Automatic)
+                {
+                    <span>Al crear este hito, el porcentaje del objetivo se recalculará automáticamente.</span>
+                }
+            </p>
+
+            @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+            {
+                <div asp-validation-summary="ModelOnly" class="tc-alert-danger mb-3" role="alert"></div>
+            }
+
+            <form asp-action="Create" method="post" data-tc-milestone-form novalidate>
+                @Html.AntiForgeryToken()
+                <input asp-for="GoalId" type="hidden" />
+
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label fw-medium"></label>
+                    <input asp-for="Title" class="form-control tc-input" placeholder="Ej. Completar las primeras 4 semanas de entrenamiento" />
+                    <span asp-validation-for="Title"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label fw-medium"></label>
+                    <textarea asp-for="Description" rows="3" class="form-control tc-input" placeholder="Detalles o criterios para considerar este hito completado..."></textarea>
+                    <span asp-validation-for="Description"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="DueDate" class="form-label fw-medium"></label>
+                    <input asp-for="DueDate" type="date" class="form-control tc-input" />
+                    <div class="form-text small tc-muted-aa">
+                        Si se define, no puede ser anterior al inicio del objetivo (@Model.GoalStartDate.ToString("dd/MM/yyyy")).
+                    </div>
+                    <span asp-validation-for="DueDate"></span>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn tc-btn-primary px-4" data-tc-loading-text="Guardando hito...">
+                        Guardar hito
+                    </button>
+                    <a asp-controller="Goals" asp-action="Details" asp-route-id="@Model.GoalId" class="btn tc-btn-outline d-inline-flex align-items-center px-4">
+                        Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/milestones.js" asp-append-version="true"></script>
+}

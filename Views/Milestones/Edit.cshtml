@@ -1,0 +1,69 @@
+@model EditMilestoneViewModel
+@{
+    ViewData["Title"] = $"Editar hito: {Model.Title}";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/goals.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/milestones.css" asp-append-version="true" />
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="mb-3">
+            <a asp-action="Details" asp-route-id="@Model.Id" class="small text-decoration-none">&larr; Volver al hito</a>
+        </div>
+
+        <div class="tc-card p-4 p-md-5">
+            <h1 class="font-editorial h2 mb-2">Editar hito</h1>
+            <p class="tc-muted-aa small mb-4">
+                Objetivo asociado: <strong>@Model.GoalTitle</strong>. La pertenencia al objetivo padre no puede reasignarse.
+            </p>
+
+            @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+            {
+                <div asp-validation-summary="ModelOnly" class="tc-alert-danger mb-3" role="alert"></div>
+            }
+
+            <form asp-action="Edit" asp-route-id="@Model.Id" method="post" data-tc-milestone-form novalidate>
+                @Html.AntiForgeryToken()
+                <input asp-for="Id" type="hidden" />
+                <input asp-for="GoalId" type="hidden" />
+                <input asp-for="ExpectedUpdatedAtTicks" type="hidden" />
+
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label fw-medium"></label>
+                    <input asp-for="Title" class="form-control tc-input" />
+                    <span asp-validation-for="Title"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label fw-medium"></label>
+                    <textarea asp-for="Description" rows="3" class="form-control tc-input"></textarea>
+                    <span asp-validation-for="Description"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="DueDate" class="form-label fw-medium"></label>
+                    <input asp-for="DueDate" type="date" class="form-control tc-input" />
+                    <div class="form-text small tc-muted-aa">
+                        Fecha de inicio del objetivo: @Model.GoalStartDate.ToString("dd/MM/yyyy").
+                    </div>
+                    <span asp-validation-for="DueDate"></span>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn tc-btn-primary px-4" data-tc-loading-text="Guardando cambios...">
+                        Guardar cambios
+                    </button>
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn tc-btn-outline d-inline-flex align-items-center px-4">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/milestones.js" asp-append-version="true"></script>
+}

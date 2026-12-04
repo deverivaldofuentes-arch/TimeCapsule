@@ -72,6 +72,7 @@ public class MilestoneConfiguration : IEntityTypeConfiguration<Milestone>
         builder.Property(m => m.UpdatedAt)
             .HasColumnName("updated_at")
             .HasColumnType("timestamp with time zone")
+            .IsConcurrencyToken()
             .IsRequired();
 
         builder.HasOne(m => m.Goal)

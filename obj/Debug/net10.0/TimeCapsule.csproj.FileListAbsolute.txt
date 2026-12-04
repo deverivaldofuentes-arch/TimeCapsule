@@ -199,3 +199,11 @@ C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net1
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\TimeCapsule.pdb
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\TimeCapsule.genruntimeconfig.cache
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\ref\TimeCapsule.dll
+C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\TimeCapsule.sourcelink.json
+C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\nufa6jq6zk-{0}-fu7ejmlkzj-fu7ejmlkzj.gz
+C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\nl03vol538-{0}-i5kbebptjc-i5kbebptjc.gz
+C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\9mbhldbv3p-{0}-dvdz6s6izm-dvdz6s6izm.gz
+C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\tjbf98u8d3-{0}-p7ljp9bjq8-p7ljp9bjq8.gz
+C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\s3p0rswhqn-{0}-cz2no5svwe-cz2no5svwe.gz
+C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\mz1f4qcf9s-{0}-ninjxztkjg-ninjxztkjg.gz
+C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
