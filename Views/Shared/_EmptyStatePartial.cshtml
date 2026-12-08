@@ -5,25 +5,34 @@
     var primaryUrl = ViewData["EmptyStatePrimaryUrl"] as string;
     var secondaryText = ViewData["EmptyStateSecondaryText"] as string;
     var secondaryUrl = ViewData["EmptyStateSecondaryUrl"] as string;
+    var iconName = ViewData["EmptyStateIcon"] as string ?? "book-open";
 }
 
-<section class="tc-empty-state tc-card text-center" aria-label="@title">
-    <div class="tc-empty-state-icon" aria-hidden="true">◇</div>
-    <h2 class="font-editorial h4 mb-2">@title</h2>
+<section class="tc-empty-state tc-card tc-card-lg text-center" aria-label="@title">
+    <div class="tc-empty-state-icon" aria-hidden="true">
+        <partial name="_TcIcon" model='iconName' />
+    </div>
+    <h2 class="font-editorial h3 fw-bold mb-2">@title</h2>
     @if (!string.IsNullOrWhiteSpace(description))
     {
-        <p class="tc-muted-aa tc-reading-measure mx-auto mb-4">@description</p>
+        <p class="tc-muted-aa tc-reading-measure mx-auto mb-4 small">@description</p>
     }
     @if (!string.IsNullOrWhiteSpace(primaryText) || !string.IsNullOrWhiteSpace(secondaryText))
     {
         <div class="d-flex justify-content-center flex-wrap gap-2">
             @if (!string.IsNullOrWhiteSpace(primaryText) && !string.IsNullOrWhiteSpace(primaryUrl))
             {
-                <a href="@primaryUrl" class="btn tc-btn-primary d-inline-flex align-items-center px-4">@primaryText</a>
+                <a href="@primaryUrl" class="btn tc-btn-primary">
+                    <partial name="_TcIcon" model='"pencil"' />
+                    <span>@primaryText</span>
+                </a>
             }
             @if (!string.IsNullOrWhiteSpace(secondaryText) && !string.IsNullOrWhiteSpace(secondaryUrl))
             {
-                <a href="@secondaryUrl" class="btn tc-btn-outline d-inline-flex align-items-center px-4">@secondaryText</a>
+                <a href="@secondaryUrl" class="btn tc-btn-outline">
+                    <partial name="_TcIcon" model='"hourglass"' />
+                    <span>@secondaryText</span>
+                </a>
             }
         </div>
     }

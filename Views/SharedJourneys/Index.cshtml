@@ -1,35 +1,55 @@
 @model SharedJourneyIndexViewModel
 @{
     ViewData["Title"] = "Recorridos compartidos";
+    ViewData["MobileHeaderTitle"] = "Compartidos";
+
+    string RoleLabel(SharedJourneyRole role) => role switch
+    {
+        SharedJourneyRole.Owner => "Propietario",
+        SharedJourneyRole.Editor => "Editor",
+        SharedJourneyRole.Reader => "Lector",
+        _ => role.ToString()
+    };
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+<header class="tc-page-header">
     <div>
-        <h1 class="font-editorial h2 mb-1">Recorridos compartidos</h1>
-        <p class="tc-muted-aa mb-0">Colabora en objetivos con las personas que invitaste.</p>
+        <h1 class="tc-page-title">Shared Journeys</h1>
+        <p class="tc-page-subtitle">Espacios colaborativos para construir metas y guardar recuerdos en compañía.</p>
     </div>
-    <a asp-action="Create" class="btn tc-btn-primary d-inline-flex align-items-center px-4">Crear recorrido</a>
-</div>
+    <div class="tc-page-actions">
+        <a asp-action="Create" class="btn tc-btn-primary">
+            <partial name="_TcIcon" model='"plus"' />
+            <span>Crear espacio compartido</span>
+        </a>
+    </div>
+</header>
 
 @if (Model.Invitations.Count > 0)
 {
-    <section class="tc-card p-4 mb-4" aria-labelledby="pending-invitations-heading">
-        <h2 id="pending-invitations-heading" class="font-editorial h4 mb-3">Invitaciones pendientes</h2>
-        <div class="d-grid gap-3">
+    <section class="tc-shared-banner mb-4 d-grid gap-3" aria-labelledby="pending-invitations-heading">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h2 id="pending-invitations-heading" class="font-editorial fw-bold h5 mb-0">Invitaciones pendientes</h2>
+            <span class="tc-pill tc-pill-neutral tc-tabular">@Model.Invitations.Count pendiente@(Model.Invitations.Count == 1 ? "" : "s")</span>
+        </div>
+        <div class="d-grid gap-2">
             @foreach (var invitation in Model.Invitations)
             {
-                <article class="border rounded-3 p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
-                    <div>
-                        <h3 class="h6 mb-1">@invitation.JourneyName</h3>
-                        <p class="small tc-muted-aa mb-0">
-                            Invitación de @invitation.InvitedByDisplayName como @invitation.Role.
-                            Vence @invitation.ExpiresAt.ToUniversalTime().ToString("dd/MM/yyyy HH:mm 'UTC'").
-                        </p>
+                var invInit = string.IsNullOrWhiteSpace(invitation.InvitedByDisplayName) ? "TC" : invitation.InvitedByDisplayName[..Math.Min(2, invitation.InvitedByDisplayName.Length)].ToUpperInvariant();
+                <article class="tc-card p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="tc-member-avatar" style="width: 40px; height: 40px;" aria-hidden="true">@invInit</span>
+                        <div>
+                            <h3 class="fw-semibold mb-1" style="font-size: 0.9375rem;">@invitation.JourneyName</h3>
+                            <p class="small tc-muted-aa mb-0">
+                                Invitación de @invitation.InvitedByDisplayName como @RoleLabel(invitation.Role) · Vence @invitation.ExpiresAt.ToUniversalTime().ToString("dd/MM/yyyy HH:mm 'UTC'")
+                            </p>
+                        </div>
                     </div>
                 </article>
             }
         </div>
-        <p class="form-text tc-muted-aa mt-3 mb-0">
+        <p class="small tc-muted-aa mb-0">
             Abre el enlace seguro enviado por correo para aceptar o rechazar cada invitación.
         </p>
     </section>
@@ -37,34 +57,49 @@
 
 @if (Model.Journeys.Count == 0)
 {
-    <section class="tc-card p-4 p-md-5 text-center" aria-label="Sin recorridos compartidos">
-        <h2 class="font-editorial h4 mb-2">Aún no tienes recorridos</h2>
-        <p class="tc-muted-aa tc-reading-measure mx-auto mb-4">
-            Crea un espacio compartido o acepta una invitación para comenzar a colaborar.
-        </p>
-        <a asp-action="Create" class="btn tc-btn-primary d-inline-flex align-items-center px-4">Crear recorrido</a>
-    </section>
+    ViewData["EmptyStateTitle"] = "Aún no tienes recorridos";
+    ViewData["EmptyStateDescription"] = "Crea un espacio compartido o acepta una invitación para comenzar a colaborar en metas y recuerdos.";
+    ViewData["EmptyStatePrimaryText"] = "Crear espacio compartido";
+    ViewData["EmptyStatePrimaryUrl"] = Url.Action("Create");
+    ViewData["EmptyStateSecondaryText"] = null;
+    ViewData["EmptyStateIcon"] = "users";
+    <partial name="_EmptyStatePartial" />
 }
 else
 {
-    <div class="row g-4">
+    <div class="row g-3">
         @foreach (var journey in Model.Journeys)
         {
             <div class="col-12 col-md-6 col-xl-4">
-                <article class="tc-card p-4 h-100 d-flex flex-column">
-                    <div class="d-flex justify-content-between gap-2 mb-2">
-                        <span class="badge rounded-pill tc-badge-scope-shared">@journey.CurrentUserRole</span>
-                        @if (journey.IsArchived)
-                        {
-                            <span class="badge rounded-pill tc-badge-status-paused">Archivado</span>
-                        }
+                <article class="tc-card tc-card-interactive p-4 h-100 d-flex flex-column gap-3">
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="tc-pill tc-pill-shared">
+                                <partial name="_TcIcon" model='"users"' />
+                                <span>@RoleLabel(journey.CurrentUserRole)</span>
+                            </span>
+                            @if (journey.IsArchived)
+                            {
+                                <span class="tc-pill tc-pill-subtle">Archivado</span>
+                            }
+                        </div>
+                        <span class="small tc-muted-aa tc-tabular">@journey.MemberCount participantes · @journey.GoalCount metas</span>
                     </div>
-                    <h2 class="font-editorial h4">@journey.Name</h2>
-                    <p class="tc-muted-aa">@(!string.IsNullOrWhiteSpace(journey.Description) ? journey.Description : "Sin descripción.")</p>
-                    <p class="small tc-muted-aa mt-auto mb-3">
-                        @journey.MemberCount participantes · @journey.GoalCount objetivos
-                    </p>
-                    <a asp-action="Details" asp-route-id="@journey.Id" class="btn tc-btn-outline">Ver recorrido</a>
+
+                    <div>
+                        <h2 class="font-editorial fw-bold mb-1" style="font-size: 1.25rem;">@journey.Name</h2>
+                        <p class="small tc-muted-aa mb-0">@(!string.IsNullOrWhiteSpace(journey.Description) ? journey.Description : "Sin descripción.")</p>
+                    </div>
+
+                    <hr class="tc-divider mt-auto mb-0" />
+
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                        <span class="small tc-muted-aa tc-tabular">@journey.MemberCount miembro@(journey.MemberCount == 1 ? "" : "s")</span>
+                        <a asp-action="Details" asp-route-id="@journey.Id" class="btn tc-btn-outline btn-sm">
+                            <partial name="_TcIcon" model='"arrow-right"' />
+                            <span>Abrir espacio</span>
+                        </a>
+                    </div>
                 </article>
             </div>
         }

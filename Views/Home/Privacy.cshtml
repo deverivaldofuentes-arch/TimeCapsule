@@ -1,6 +1,35 @@
-﻿@{
-    ViewData["Title"] = "Privacy Policy";
+@{
+    ViewData["Title"] = "Privacidad";
+    ViewData["MobileHeaderTitle"] = "Privacidad";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<header class="tc-page-header">
+    <div>
+        <h1 class="tc-page-title">Privacidad y resguardo</h1>
+        <p class="tc-page-subtitle">Tus recuerdos, objetivos y cápsulas están protegidos y son privados por defecto.</p>
+    </div>
+</header>
+
+<article class="tc-reader-sheet d-grid gap-3">
+    <span class="tc-pill tc-pill-shared" style="width: fit-content;">
+        <partial name="_TcIcon" model='"shield"' />
+        <span>Privacidad por defecto</span>
+    </span>
+    <h2 class="font-editorial fw-bold h3 mb-0">Cómo protegemos tu archivo personal</h2>
+    <hr class="tc-divider my-1" />
+    <div class="font-editorial tc-reading-measure d-grid gap-3">
+        <p class="mb-0">
+            Cada entrada de diario, objetivo personal y cápsula del tiempo pertenece exclusivamente a tu cuenta, salvo cuando decides compartir un recorrido con personas invitadas explícitamente.
+        </p>
+        <p class="mb-0">
+            Las cápsulas selladas permanecen bloqueadas en el servidor hasta alcanzar su fecha y hora de apertura, sin exponer su contenido de forma anticipada.
+        </p>
+    </div>
+    <hr class="tc-divider my-1" />
+    <div>
+        <a asp-controller="Dashboard" asp-action="Index" class="btn tc-btn-outline">
+            <partial name="_TcIcon" model='"arrow-left"' />
+            <span>Volver al inicio</span>
+        </a>
+    </div>
+</article>

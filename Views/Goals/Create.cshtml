@@ -1,59 +1,68 @@
 @model CreateGoalViewModel
 @{
     ViewData["Title"] = "Crear objetivo";
+    ViewData["MobileHeaderTitle"] = "Nuevo objetivo";
 }
 
 @section Styles {
     <link rel="stylesheet" href="~/css/goals.css" asp-append-version="true" />
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="mb-3">
-            <a asp-action="Index" class="small text-decoration-none">&larr; Volver a objetivos</a>
-        </div>
+<div class="mb-3">
+    <a asp-action="Index" class="small fw-semibold text-decoration-none d-inline-flex align-items-center gap-1">
+        <partial name="_TcIcon" model='"arrow-left"' />
+        <span>Volver a objetivos</span>
+    </a>
+</div>
 
-        <div class="tc-card p-4 p-md-5">
-            <h1 class="font-editorial h2 mb-2">Nuevo objetivo</h1>
-            <p class="tc-muted-aa small mb-4">
-                El progreso iniciará en 0% y en estado activo. Puedes asociarlo a tu espacio personal o a un recorrido compartido autorizado.
-            </p>
+<header class="tc-page-header">
+    <div>
+        <h1 class="tc-page-title">Crear nuevo objetivo</h1>
+        <p class="tc-page-subtitle">Define el propósito, la fecha estimada y el modo de seguimiento.</p>
+    </div>
+</header>
 
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <div class="tc-card p-4">
             @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
             {
-                <div asp-validation-summary="ModelOnly" class="tc-alert-danger mb-3" role="alert"></div>
+                <div class="tc-alert-danger mb-3 d-flex align-items-start gap-2" role="alert">
+                    <span class="mt-1" aria-hidden="true"><partial name="_TcIcon" model='"circle-alert"' /></span>
+                    <div asp-validation-summary="ModelOnly" class="flex-grow-1"></div>
+                </div>
             }
 
             <form asp-action="Create" method="post" data-tc-goal-form novalidate>
                 @Html.AntiForgeryToken()
 
                 <div class="mb-3">
-                    <label asp-for="Title" class="form-label fw-medium"></label>
-                    <input asp-for="Title" class="form-control tc-input" placeholder="Ej. Completar mi primer medio maratón" />
+                    <label asp-for="Title" class="form-label fw-semibold small">Título del objetivo *</label>
+                    <input asp-for="Title" class="form-control tc-input" placeholder="Ej. Escribir 50 páginas de mi novela antes de otoño" />
                     <span asp-validation-for="Title"></span>
                 </div>
 
                 <div class="mb-3">
-                    <label asp-for="Description" class="form-label fw-medium"></label>
+                    <label asp-for="Description" class="form-label fw-semibold small">Intención y por qué importa</label>
                     <textarea asp-for="Description" rows="4" class="form-control tc-input" placeholder="Describe qué quieres lograr y por qué es importante para ti..."></textarea>
                     <span asp-validation-for="Description"></span>
                 </div>
 
-                <div class="row g-3 mb-4">
+                <div class="row g-3 mb-3">
                     <div class="col-md-6">
-                        <label asp-for="StartDate" class="form-label fw-medium"></label>
+                        <label asp-for="StartDate" class="form-label fw-semibold small">Fecha de inicio *</label>
                         <input asp-for="StartDate" type="date" class="form-control tc-input" />
                         <span asp-validation-for="StartDate"></span>
                     </div>
                     <div class="col-md-6">
-                        <label asp-for="TargetDate" class="form-label fw-medium"></label>
+                        <label asp-for="TargetDate" class="form-label fw-semibold small">Fecha objetivo</label>
                         <input asp-for="TargetDate" type="date" class="form-control tc-input" />
                         <span asp-validation-for="TargetDate"></span>
                     </div>
                 </div>
 
                 <div class="mb-4">
-                    <label asp-for="ProgressMode" class="form-label fw-medium"></label>
+                    <label asp-for="ProgressMode" class="form-label fw-semibold small">Modo de progreso *</label>
                     <select asp-for="ProgressMode" class="form-select tc-input">
                         <option value="@GoalProgressMode.Manual">Manual — Tú actualizas el porcentaje (0–100%)</option>
                         <option value="@GoalProgressMode.Automatic">Automático — Calculado según hitos completados</option>
@@ -65,15 +74,15 @@
                 </div>
 
                 <fieldset class="mb-4">
-                    <legend class="form-label fw-medium fs-6">Alcance del objetivo</legend>
+                    <legend class="form-label fw-semibold small">Alcance del objetivo</legend>
                     <div class="d-flex flex-wrap gap-3">
                         <div class="form-check">
-                            <input class="form-check-input" type="radio" name="IsShared" id="scope-personal" value="false" checked="@(!Model.IsShared)" />
-                            <label class="form-check-label" for="scope-personal">Objetivo personal (privado)</label>
+                            <input class="form-check-input tc-checkbox" type="radio" name="IsShared" id="scope-personal" value="false" checked="@(!Model.IsShared)" />
+                            <label class="form-check-label small" for="scope-personal">Objetivo personal (privado)</label>
                         </div>
                         <div class="form-check">
-                            <input class="form-check-input" type="radio" name="IsShared" id="scope-shared" value="true" checked="@(Model.IsShared)" disabled="@(Model.AvailableJourneys.Count == 0)" />
-                            <label class="form-check-label" for="scope-shared">
+                            <input class="form-check-input tc-checkbox" type="radio" name="IsShared" id="scope-shared" value="true" checked="@(Model.IsShared)" disabled="@(Model.AvailableJourneys.Count == 0)" />
+                            <label class="form-check-label small" for="scope-shared">
                                 Objetivo compartido en un recorrido
                             </label>
                         </div>
@@ -87,22 +96,43 @@
                 </fieldset>
 
                 <div id="shared-journey-selector" class="mb-4 @(Model.IsShared ? "" : "d-none")">
-                    <label asp-for="SharedJourneyId" class="form-label fw-medium"></label>
+                    <label asp-for="SharedJourneyId" class="form-label fw-semibold small"></label>
                     <select asp-for="SharedJourneyId" asp-items="Model.AvailableJourneys" class="form-select tc-input">
                         <option value="">Selecciona un recorrido compartido...</option>
                     </select>
                     <span asp-validation-for="SharedJourneyId"></span>
                 </div>
 
-                <div class="d-flex flex-wrap gap-2">
-                    <button type="submit" class="btn tc-btn-primary px-4" data-tc-loading-text="Creando objetivo...">
-                        Guardar objetivo
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                    <a asp-action="Index" class="btn tc-btn-outline">Cancelar</a>
+                    <button type="submit" class="btn tc-btn-primary" data-tc-loading-text="Creando objetivo...">
+                        <partial name="_TcIcon" model='"check"' />
+                        <span>Guardar objetivo</span>
                     </button>
-                    <a asp-action="Index" class="btn tc-btn-outline d-inline-flex align-items-center px-4">Cancelar</a>
                 </div>
             </form>
         </div>
     </div>
+
+    <aside class="col-12 col-lg-4">
+        <div class="tc-card p-4 d-grid gap-3">
+            <span class="tc-pill tc-pill-goals align-self-start" style="width: fit-content;">
+                <partial name="_TcIcon" model='"target"' />
+                <span>Hitos del objetivo</span>
+            </span>
+            <h2 class="font-editorial fw-bold h5 mb-0">Divide tu propósito en pasos</h2>
+            <p class="small tc-muted-aa mb-0">
+                Una vez guardado el objetivo podrás agregar hitos concretos y vincular entradas de tu Journal para documentar el proceso.
+            </p>
+            <hr class="tc-divider my-0" />
+            <div class="tc-surface-inset p-3 d-grid gap-2">
+                <div class="small fw-semibold">Cálculo de avance</div>
+                <p class="small tc-muted-aa mb-0">
+                    En modo <strong>Automático</strong>, el porcentaje se recalcula automáticamente al completar cada hito.
+                </p>
+            </div>
+        </div>
+    </aside>
 </div>
 
 @section Scripts {

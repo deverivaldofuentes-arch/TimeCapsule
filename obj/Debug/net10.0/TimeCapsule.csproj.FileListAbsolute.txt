@@ -205,5 +205,5 @@ C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net1
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\s3p0rswhqn-{0}-cz2no5svwe-cz2no5svwe.gz
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\mz1f4qcf9s-{0}-ninjxztkjg-ninjxztkjg.gz
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\ql0x0ra5ff-{0}-fab45rd70a-fab45rd70a.gz
-C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\nl03vol538-{0}-fminpou8w0-fminpou8w0.gz
+C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\compressed\nl03vol538-{0}-c8ip7dn5oy-c8ip7dn5oy.gz
 C:\Users\reyes\OneDrive\Documentos\CLases\TimeCapsule\TimeCapsule\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt

@@ -1,52 +1,227 @@
 @model TimeCapsuleDetailsViewModel
 @{
     ViewData["Title"] = Model.Title;
+    ViewData["MobileHeaderTitle"] = Model.Status switch
+    {
+        TimeCapsuleStatus.Sealed => "Cápsula sellada",
+        TimeCapsuleStatus.Available => "Lista para abrir",
+        _ => "Cápsula abierta"
+    };
+
+    var remaining = Model.OpeningDateLocal.UtcDateTime - DateTime.UtcNow;
+    if (remaining < TimeSpan.Zero)
+    {
+        remaining = TimeSpan.Zero;
+    }
 }
 
-<p class="mb-3"><a asp-action="Index" class="small text-decoration-none">&larr; Volver a cápsulas</a></p>
-<article class="tc-card p-4 p-md-5">
-    <p class="small tc-muted-aa mb-2">
-        @switch (Model.Status)
-        {
-            case TimeCapsuleStatus.Sealed:
-                <span>Sellada · Disponible el @Model.OpeningDateLocal.ToString("dd/MM/yyyy HH:mm")</span>
-                break;
-            case TimeCapsuleStatus.Available:
-                <span>Disponible para abrir</span>
-                break;
-            default:
-                <span>Abierta el @Model.OpenedAtLocal?.ToString("dd/MM/yyyy HH:mm")</span>
-                break;
-        }
-    </p>
-    <h1 class="font-editorial h2 mb-3">@Model.Title</h1>
-    <p class="tc-muted-aa">Creada el @Model.CreatedAtLocal.ToString("dd/MM/yyyy HH:mm")</p>
+<div class="mb-3">
+    <a asp-action="Index" class="small fw-semibold text-decoration-none d-inline-flex align-items-center gap-1">
+        <partial name="_TcIcon" model='"arrow-left"' />
+        <span>Volver a cápsulas</span>
+    </a>
+</div>
 
+@if (Model.Status == TimeCapsuleStatus.Sealed)
+{
+    <header class="tc-page-header">
+        <div>
+            <h1 class="tc-page-title">Cápsula sellada</h1>
+            <p class="tc-page-subtitle">Resguardada en tu archivo temporal · Solo lectura de portada hasta la fecha de apertura.</p>
+        </div>
+    </header>
+
+    <article class="tc-capsule-envelope-master d-grid gap-4 text-center"
+             data-tc-unlock-utc="@Model.OpeningDateLocal.UtcDateTime.ToString("O")">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="tc-pill tc-pill-sealed">
+                <partial name="_TcIcon" model='"lock"' />
+                <span>Contenido sellado y protegido</span>
+            </span>
+            <span class="small fw-semibold tc-muted-aa text-uppercase tc-tabular" style="font-size: 0.6875rem;">
+                Sellada el @Model.CreatedAtLocal.ToString("dd MMM yyyy")
+            </span>
+        </div>
+
+        <div class="py-2">
+            <span class="tc-wax-seal-lg tc-tabular" aria-hidden="true">@Model.OpeningDateLocal.Year</span>
+        </div>
+
+        <div class="d-grid gap-2">
+            <h2 class="font-editorial fw-bold mb-0" style="font-size: 1.75rem;">@Model.Title</h2>
+            <p class="font-editorial tc-muted-aa mx-auto mb-0 tc-tabular" style="max-width: 56ch;">
+                El mensaje está protegido. Podrás abrirlo a partir del @Model.OpeningDateLocal.ToString("dd/MM/yyyy HH:mm").
+            </p>
+        </div>
+
+        <div class="d-flex justify-content-center flex-wrap gap-3 tc-tabular" aria-label="Cuenta regresiva para la apertura">
+            <div class="tc-countdown-tile">
+                <div class="tc-countdown-val" data-tc-cd-days>@((int)remaining.TotalDays)</div>
+                <div class="tc-countdown-unit">Días</div>
+            </div>
+            <div class="tc-countdown-tile">
+                <div class="tc-countdown-val" data-tc-cd-hours>@remaining.Hours.ToString("00")</div>
+                <div class="tc-countdown-unit">Horas</div>
+            </div>
+            <div class="tc-countdown-tile">
+                <div class="tc-countdown-val" data-tc-cd-mins>@remaining.Minutes.ToString("00")</div>
+                <div class="tc-countdown-unit">Minutos</div>
+            </div>
+        </div>
+
+        <hr class="tc-divider my-0" />
+
+        <div class="tc-card p-3 d-flex flex-wrap justify-content-around align-items-center gap-3 small fw-medium">
+            <span class="d-inline-flex align-items-center gap-2">
+                <span style="color: var(--tc-wax-seal);" aria-hidden="true"><partial name="_TcIcon" model='"file-text"' /></span>
+                <span>1 carta guardada</span>
+            </span>
+            <span class="d-inline-flex align-items-center gap-2">
+                <span style="color: var(--tc-wax-seal);" aria-hidden="true"><partial name="_TcIcon" model='"lock"' /></span>
+                <span>Contenido oculto hasta el desbloqueo</span>
+            </span>
+            <span class="d-inline-flex align-items-center gap-2">
+                <span style="color: var(--tc-wax-seal);" aria-hidden="true"><partial name="_TcIcon" model='"calendar"' /></span>
+                <span class="tc-tabular">Abre el @Model.OpeningDateLocal.ToString("dd/MM/yyyy")</span>
+            </span>
+        </div>
+
+        <div>
+            <a asp-action="Index" class="btn tc-btn-outline">
+                <partial name="_TcIcon" model='"arrow-left"' />
+                <span>Volver a mis cápsulas</span>
+            </a>
+        </div>
+    </article>
+}
+else if (Model.CanOpen)
+{
+    <header class="tc-page-header">
+        <div>
+            <h1 class="tc-page-title">Cápsula lista para abrir</h1>
+            <p class="tc-page-subtitle">El tiempo acordado llegó · El sello ya puede romperse.</p>
+        </div>
+    </header>
+
+    <article class="tc-capsule-ready-master d-grid gap-4 text-center">
+        <div>
+            <span class="tc-pill tc-pill-ready tc-tabular">
+                <partial name="_TcIcon" model='"sparkles"' />
+                <span>Lista para abrir hoy · @Model.OpeningDateLocal.ToString("dd MMM yyyy")</span>
+            </span>
+        </div>
+
+        <div>
+            <span class="tc-wax-seal-lg" style="font-size: 1.125rem;" aria-hidden="true">ABRIR</span>
+        </div>
+
+        <div class="d-grid gap-2">
+            <h2 class="font-editorial fw-bold mb-0" style="font-size: 1.875rem;">@Model.Title</h2>
+            <p class="font-editorial tc-muted-aa mx-auto mb-0 tc-tabular" style="max-width: 56ch;">
+                La fecha llegó. Guardaste este recuerdo el @Model.CreatedAtLocal.ToString("dd/MM/yyyy HH:mm") y su contenido seguirá oculto hasta que decidas abrirlo.
+            </p>
+        </div>
+
+        <div class="d-flex justify-content-center flex-wrap gap-2">
+            <span class="tc-pill tc-pill-neutral">
+                <partial name="_TcIcon" model='"file-text"' />
+                <span>1 carta personal</span>
+            </span>
+            <span class="tc-pill tc-pill-neutral tc-tabular">
+                <partial name="_TcIcon" model='"calendar"' />
+                <span>Disponible desde @Model.OpeningDateLocal.ToString("dd/MM/yyyy")</span>
+            </span>
+        </div>
+
+        <form asp-action="Open" asp-route-id="@Model.Id" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn tc-wax-button px-4">
+                <partial name="_TcIcon" model='"lock-open"' />
+                <span>Romper sello · Abrir cápsula</span>
+            </button>
+        </form>
+    </article>
+}
+else
+{
+    <header class="tc-page-header">
+        <div>
+            <h1 class="tc-page-title">Cápsula desbloqueada</h1>
+            <p class="tc-page-subtitle tc-tabular">
+                Escrita el @Model.CreatedAtLocal.ToString("dd/MM/yyyy HH:mm") · Abierta el @Model.OpenedAtLocal?.ToString("dd/MM/yyyy HH:mm")
+            </p>
+        </div>
+    </header>
+
+    <article class="tc-capsule-unlocked-master d-grid gap-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="tc-pill tc-pill-unlocked">
+                <partial name="_TcIcon" model='"lock-open"' />
+                <span>Desbloqueada</span>
+            </span>
+            <span class="small fw-semibold tc-muted-aa text-uppercase tc-tabular" style="font-size: 0.6875rem;">
+                @Model.CreatedAtLocal.ToString("dd MMM yyyy") &rarr; @(Model.OpenedAtLocal?.ToString("dd MMM yyyy") ?? Model.OpeningDateLocal.ToString("dd MMM yyyy"))
+            </span>
+        </div>
+
+        <h2 class="font-editorial fw-bold mb-0" style="font-size: 1.75rem;">@Model.Title</h2>
+
+        <hr class="tc-divider my-1" />
+
+        <div class="font-editorial tc-reading-measure text-break" style="font-size: 1rem; white-space: pre-wrap;">@Model.Content</div>
+
+        @if (Model.GoalTitle is not null)
+        {
+            <div class="pt-2">
+                <span class="tc-pill tc-pill-goals">
+                    <partial name="_TcIcon" model='"target"' />
+                    <span>Objetivo asociado: @Model.GoalTitle</span>
+                </span>
+            </div>
+        }
+
+        <hr class="tc-divider my-1" />
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <button type="button" class="btn tc-btn-outline" onclick="window.print()">
+                <partial name="_TcIcon" model='"download"' />
+                <span>Imprimir recuerdo</span>
+            </button>
+            <a asp-controller="Journal" asp-action="Create" class="btn tc-btn-primary">
+                <partial name="_TcIcon" model='"pencil"' />
+                <span>Responder en Journal</span>
+            </a>
+        </div>
+    </article>
+}
+
+@section Scripts {
     @if (Model.Status == TimeCapsuleStatus.Sealed)
     {
-        <div class="tc-alert-info mt-4" role="status">
-            El mensaje está protegido. Podrás abrirlo a partir del @Model.OpeningDateLocal.ToString("dd/MM/yyyy HH:mm").
-        </div>
+        <script>
+            (function () {
+                var box = document.querySelector('[data-tc-unlock-utc]');
+                if (!box) return;
+                var unlockAt = Date.parse(box.getAttribute('data-tc-unlock-utc'));
+                if (!Number.isFinite(unlockAt)) return;
+
+                var daysEl = box.querySelector('[data-tc-cd-days]');
+                var hoursEl = box.querySelector('[data-tc-cd-hours]');
+                var minsEl = box.querySelector('[data-tc-cd-mins]');
+
+                var tick = function () {
+                    var diff = Math.max(0, unlockAt - Date.now());
+                    var totalMins = Math.floor(diff / 60000);
+                    var days = Math.floor(totalMins / (60 * 24));
+                    var hours = Math.floor((totalMins % (60 * 24)) / 60);
+                    var mins = totalMins % 60;
+                    if (daysEl) daysEl.textContent = String(days);
+                    if (hoursEl) hoursEl.textContent = String(hours).padStart(2, '0');
+                    if (minsEl) minsEl.textContent = String(mins).padStart(2, '0');
+                };
+                tick();
+                setInterval(tick, 30000);
+            })();
+        </script>
     }
-    else if (Model.CanOpen)
-    {
-        <div class="mt-4">
-            <p>La fecha llegó. El contenido seguirá oculto hasta que decidas abrir la cápsula.</p>
-            <form asp-action="Open" asp-route-id="@Model.Id" method="post">
-                @Html.AntiForgeryToken()
-                <button type="submit" class="btn tc-btn-primary px-4">Abrir cápsula</button>
-            </form>
-        </div>
-    }
-    else
-    {
-        <section class="mt-4 pt-4 border-top" aria-label="Contenido de la cápsula abierta">
-            <h2 class="font-editorial h4 mb-3">Tu mensaje</h2>
-            <div class="tc-reading-measure text-break" style="white-space: pre-wrap">@Model.Content</div>
-            @if (Model.GoalTitle is not null)
-            {
-                <p class="small tc-muted-aa mt-4">Objetivo asociado: @Model.GoalTitle</p>
-            }
-        </section>
-    }
-</article>
+}

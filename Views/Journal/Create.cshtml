@@ -1,28 +1,86 @@
 @model JournalEntryFormViewModel
 @{
     ViewData["Title"] = "Nuevo recuerdo";
+    ViewData["MobileHeaderTitle"] = "Nueva entrada";
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-9">
-        <p class="mb-3"><a asp-action="Index" class="small text-decoration-none">&larr; Volver al diario</a></p>
-        <section class="tc-card p-4 p-md-5">
-            <h1 class="font-editorial h2 mb-2">Nuevo recuerdo</h1>
-            <p class="tc-muted-aa mb-4">La fecha se guarda en UTC y se muestra según tu zona horaria del perfil.</p>
-            <p class="form-text tc-muted-aa">La carga de archivos está temporalmente deshabilitada hasta definir límites de tamaño y formatos permitidos.</p>
-            <div asp-validation-summary="ModelOnly" class="tc-alert-danger mb-3" role="alert"></div>
-            <form asp-action="Create" method="post">
-                @Html.AntiForgeryToken()
-                <partial name="_EntryForm" model="Model" />
-                <div class="d-flex flex-wrap gap-2 mt-4">
-                    <button type="submit" class="btn tc-btn-primary px-4">Guardar recuerdo</button>
-                    <a asp-action="Index" class="btn tc-btn-outline d-inline-flex align-items-center px-4">Cancelar</a>
-                </div>
-            </form>
-        </section>
-    </div>
+<div class="mb-3">
+    <a asp-action="Index" class="small fw-semibold text-decoration-none d-inline-flex align-items-center gap-1">
+        <partial name="_TcIcon" model='"arrow-left"' />
+        <span>Volver al diario</span>
+    </a>
 </div>
+
+<header class="tc-page-header">
+    <div>
+        <h1 class="tc-page-title">Nueva entrada de diario</h1>
+        <p class="tc-page-subtitle">La fecha se guarda en UTC y se muestra según tu zona horaria del perfil.</p>
+    </div>
+</header>
+
+@if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+{
+    <div class="tc-alert-danger mb-3 d-flex align-items-start gap-2" role="alert">
+        <span class="mt-1" aria-hidden="true"><partial name="_TcIcon" model='"circle-alert"' /></span>
+        <div asp-validation-summary="ModelOnly" class="flex-grow-1"></div>
+    </div>
+}
+
+<form asp-action="Create" method="post" data-tc-draft-key="tc_draft_new">
+    @Html.AntiForgeryToken()
+    <partial name="_EntryForm" model="Model" />
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var form = document.querySelector('form[data-tc-draft-key]');
+            var titleEl = document.getElementById('Title');
+            var bodyEl = document.getElementById('Content');
+            var statusEl = document.getElementById('tc-draft-status');
+            if (!form || !titleEl || !bodyEl) return;
+            var key = form.getAttribute('data-tc-draft-key');
+
+            try {
+                var saved = localStorage.getItem(key);
+                if (saved && !titleEl.value && !bodyEl.value) {
+                    var parsed = JSON.parse(saved);
+                    if (parsed.title) titleEl.value = parsed.title;
+                    if (parsed.content) bodyEl.value = parsed.content;
+                    if (statusEl) statusEl.textContent = 'Borrador local recuperado';
+                }
+            } catch (e) {}
+
+            var saveDraft = function () {
+                try {
+                    localStorage.setItem(key, JSON.stringify({ title: titleEl.value, content: bodyEl.value }));
+                    if (statusEl) statusEl.textContent = 'Borrador respaldado localmente';
+                } catch (e) {}
+            };
+            setInterval(saveDraft, 10000);
+            form.addEventListener('submit', function () {
+                try { localStorage.removeItem(key); } catch (e) {}
+            });
+
+            document.querySelectorAll('[data-tc-md-wrap]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var tok = btn.getAttribute('data-tc-md-wrap');
+                    var start = bodyEl.selectionStart || 0;
+                    var end = bodyEl.selectionEnd || 0;
+                    var sel = bodyEl.value.slice(start, end) || 'texto';
+                    bodyEl.setRangeText(tok + sel + tok, start, end, 'select');
+                    bodyEl.focus();
+                });
+            });
+            document.querySelectorAll('[data-tc-md-prefix]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var pref = btn.getAttribute('data-tc-md-prefix');
+                    var start = bodyEl.selectionStart || 0;
+                    bodyEl.setRangeText(pref, start, start, 'end');
+                    bodyEl.focus();
+                });
+            });
+        })();
+    </script>
 }

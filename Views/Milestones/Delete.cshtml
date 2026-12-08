@@ -1,6 +1,7 @@
 @model DeleteMilestoneViewModel
 @{
     ViewData["Title"] = $"Eliminar hito: {Model.Title}";
+    ViewData["MobileHeaderTitle"] = "Eliminar hito";
 }
 
 @section Styles {
@@ -11,11 +12,14 @@
 <div class="row justify-content-center">
     <div class="col-lg-7">
         <div class="mb-3">
-            <a asp-action="Details" asp-route-id="@Model.Id" class="small text-decoration-none">&larr; Volver al hito</a>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="small fw-semibold text-decoration-none d-inline-flex align-items-center gap-1">
+                <partial name="_TcIcon" model='"arrow-left"' />
+                <span>Volver al hito</span>
+            </a>
         </div>
 
         <div class="tc-card p-4 p-md-5">
-            <h1 class="font-editorial h2 mb-2">Eliminar hito</h1>
+            <h1 class="font-editorial fw-bold h3 mb-2">Eliminar hito</h1>
             <p class="tc-muted-aa mb-4">
                 Hito: <strong>@Model.Title</strong> (Objetivo: <strong>@Model.GoalTitle</strong>).
             </p>
@@ -26,7 +30,7 @@
                     <strong>Eliminación bloqueada por integridad referencial:</strong>
                     este hito tiene @Model.EvidenceCount evidencia(s) adjunta(s) y no puede eliminarse sin retirar sus archivos primero.
                 </div>
-                <a asp-action="Details" asp-route-id="@Model.Id" class="btn tc-btn-outline d-inline-flex align-items-center px-4">Volver al detalle</a>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn tc-btn-outline">Volver al detalle</a>
             }
             else
             {
@@ -45,10 +49,11 @@
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="expectedUpdatedAtTicks" value="@Model.ExpectedUpdatedAtTicks" />
                     <div class="d-flex flex-wrap gap-2">
-                        <button type="submit" class="btn tc-btn-danger px-4" data-tc-loading-text="Eliminando...">
-                            Confirmar eliminación
+                        <button type="submit" class="btn tc-btn-danger" data-tc-loading-text="Eliminando...">
+                            <partial name="_TcIcon" model='"trash-2"' />
+                            <span>Confirmar eliminación</span>
                         </button>
-                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn tc-btn-outline d-inline-flex align-items-center px-4">Cancelar</a>
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn tc-btn-outline">Cancelar</a>
                     </div>
                 </form>
             }

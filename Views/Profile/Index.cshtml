@@ -1,49 +1,192 @@
 @model ProfileViewModel
 @{
     ViewData["Title"] = "Perfil";
+    ViewData["MobileHeaderTitle"] = "Perfil";
+
+    var trimmed = (Model.DisplayName ?? Model.Email ?? "TC").Trim();
+    var parts = trimmed.Split(new[] { ' ', '.', '_', '-' }, StringSplitOptions.RemoveEmptyEntries);
+    var initials = parts.Length >= 2
+        ? $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}"
+        : (trimmed.Length >= 2 ? trimmed[..2].ToUpperInvariant() : "TC");
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <section class="tc-card p-4 p-md-5">
-            <h1 class="font-editorial h2 mb-2">Tu perfil</h1>
-            <p class="tc-muted-aa mb-4">Administra tus datos visibles y la zona horaria usada para mostrar tus fechas.</p>
-            <div asp-validation-summary="ModelOnly" class="tc-alert-danger mb-3" role="alert"></div>
-            <form asp-action="Index" method="post">
+<header class="tc-page-header">
+    <div>
+        <h1 class="tc-page-title">Perfil y cuenta</h1>
+        <p class="tc-page-subtitle">Administra tu identidad editorial, apariencia de lectura y zona horaria.</p>
+    </div>
+</header>
+
+<div class="row g-4">
+    <aside class="col-12 col-lg-3">
+        <nav class="tc-subnav-card" aria-label="Secciones del perfil">
+            <button type="button" class="tc-subnav-link tc-subnav-link-active" data-tc-profile-tab="profile">
+                <partial name="_TcIcon" model='"user"' />
+                <span>Perfil y edición</span>
+            </button>
+            <button type="button" class="tc-subnav-link" data-tc-profile-tab="prefs">
+                <partial name="_TcIcon" model='"sliders-horizontal"' />
+                <span>Preferencias y tema</span>
+            </button>
+            <button type="button" class="tc-subnav-link" data-tc-profile-tab="privacy">
+                <partial name="_TcIcon" model='"shield"' />
+                <span>Privacidad y seguridad</span>
+            </button>
+        </nav>
+    </aside>
+
+    <div class="col-12 col-lg-9 d-grid gap-4">
+        <section id="tc-prof-panel-profile" class="tc-card p-4 p-md-5">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="tc-user-avatar tc-user-avatar-lg" aria-hidden="true">@initials</span>
+                    <div>
+                        <h2 class="font-editorial fw-bold h4 mb-1">@(string.IsNullOrWhiteSpace(Model.DisplayName) ? Model.Email : Model.DisplayName)</h2>
+                        <p class="small tc-muted-aa mb-0">@Model.Email</p>
+                    </div>
+                </div>
+                <span class="tc-pill tc-pill-journal">Cuenta personal</span>
+            </div>
+
+            <hr class="tc-divider mb-4" />
+
+            @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+            {
+                <div class="tc-alert-danger mb-3 d-flex align-items-start gap-2" role="alert">
+                    <span class="mt-1" aria-hidden="true"><partial name="_TcIcon" model='"circle-alert"' /></span>
+                    <div asp-validation-summary="ModelOnly" class="flex-grow-1"></div>
+                </div>
+            }
+
+            <form asp-action="Index" method="post" class="d-grid gap-3">
                 @Html.AntiForgeryToken()
-                <div class="mb-3">
-                    <label asp-for="Email" class="form-label fw-medium"></label>
-                    <input asp-for="Email" class="form-control tc-input" readonly />
-                    <p class="form-text tc-muted-aa">El correo se administra desde la configuración de cuenta.</p>
-                </div>
-                <div class="mb-3">
-                    <label asp-for="DisplayName" class="form-label fw-medium"></label>
-                    <input asp-for="DisplayName" class="form-control tc-input" autocomplete="nickname" />
-                    <span asp-validation-for="DisplayName"></span>
-                </div>
+
                 <div class="row g-3">
-                    <div class="col-12 col-md-6 mb-3">
-                        <label asp-for="FirstName" class="form-label fw-medium"></label>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="DisplayName" class="form-label fw-semibold small">Nombre visible *</label>
+                        <input asp-for="DisplayName" class="form-control tc-input" autocomplete="nickname" />
+                        <span asp-validation-for="DisplayName"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="Email" class="form-label fw-semibold small">Correo electrónico verificado</label>
+                        <input asp-for="Email" class="form-control tc-input" readonly />
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label asp-for="FirstName" class="form-label fw-semibold small"></label>
                         <input asp-for="FirstName" class="form-control tc-input" autocomplete="given-name" />
                         <span asp-validation-for="FirstName"></span>
                     </div>
-                    <div class="col-12 col-md-6 mb-3">
-                        <label asp-for="LastName" class="form-label fw-medium"></label>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="LastName" class="form-label fw-semibold small"></label>
                         <input asp-for="LastName" class="form-control tc-input" autocomplete="family-name" />
                         <span asp-validation-for="LastName"></span>
                     </div>
                 </div>
-                <div class="mb-4">
-                    <label asp-for="TimeZoneId" class="form-label fw-medium"></label>
+
+                <div>
+                    <label asp-for="TimeZoneId" class="form-label fw-semibold small">Zona horaria para cápsulas y diario *</label>
                     <select asp-for="TimeZoneId" asp-items="Model.AvailableTimeZones" class="form-select tc-input"></select>
                     <span asp-validation-for="TimeZoneId"></span>
                 </div>
-                <button type="submit" class="btn tc-btn-primary px-4">Guardar perfil</button>
+
+                <div class="d-flex flex-wrap justify-content-end gap-2 pt-2">
+                    <button type="submit" class="btn tc-btn-primary">
+                        <partial name="_TcIcon" model='"check"' />
+                        <span>Guardar cambios</span>
+                    </button>
+                </div>
             </form>
+        </section>
+
+        <section id="tc-prof-panel-prefs" class="tc-card p-4 p-md-5 d-none">
+            <h2 class="font-editorial fw-bold h4 mb-2">Apariencia y lectura</h2>
+            <p class="small tc-muted-aa mb-4">Elige el tono de papel para tus sesiones de escritura y lectura.</p>
+
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <button type="button" class="tc-theme-option" data-tc-set-theme="light">
+                        <span>Papel cálido (Claro)</span>
+                        <span aria-hidden="true"><partial name="_TcIcon" model='"circle-check"' /></span>
+                    </button>
+                </div>
+                <div class="col-12 col-md-6">
+                    <button type="button" class="tc-theme-option" data-tc-set-theme="dark">
+                        <span>Estudio nocturno (Oscuro)</span>
+                        <span aria-hidden="true"><partial name="_TcIcon" model='"circle-check"' /></span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="tc-prof-panel-privacy" class="tc-card p-4 p-md-5 d-none d-grid gap-3">
+            <h2 class="font-editorial fw-bold h4 mb-0">Protección de cuenta y archivo</h2>
+            <p class="small tc-muted-aa mb-0">Tus memorias, objetivos personales y cápsulas son privados por defecto.</p>
+
+            <div class="tc-surface-inset p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span class="small fw-semibold">Autenticación ASP.NET Core Identity</span>
+                <span class="tc-pill tc-pill-unlocked">
+                    <partial name="_TcIcon" model='"circle-check"' />
+                    <span>Activa</span>
+                </span>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2">
+                <a asp-controller="Home" asp-action="Privacy" class="btn tc-btn-outline">
+                    <partial name="_TcIcon" model='"shield"' />
+                    <span>Ver política de privacidad</span>
+                </a>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="d-md-none">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn tc-btn-outline">
+                        <partial name="_TcIcon" model='"log-out"' />
+                        <span>Cerrar sesión</span>
+                    </button>
+                </form>
+            </div>
         </section>
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var tabs = document.querySelectorAll('[data-tc-profile-tab]');
+            var panels = {
+                profile: document.getElementById('tc-prof-panel-profile'),
+                prefs: document.getElementById('tc-prof-panel-prefs'),
+                privacy: document.getElementById('tc-prof-panel-privacy')
+            };
+            tabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    var target = tab.getAttribute('data-tc-profile-tab');
+                    tabs.forEach(function (t) {
+                        t.classList.toggle('tc-subnav-link-active', t === tab);
+                    });
+                    Object.keys(panels).forEach(function (k) {
+                        if (panels[k]) panels[k].classList.toggle('d-none', k !== target);
+                    });
+                });
+            });
+
+            var syncThemeCards = function () {
+                var current = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light';
+                document.querySelectorAll('[data-tc-set-theme]').forEach(function (btn) {
+                    btn.classList.toggle('tc-theme-option-active', btn.getAttribute('data-tc-set-theme') === current);
+                });
+            };
+            syncThemeCards();
+            document.querySelectorAll('[data-tc-set-theme]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var next = btn.getAttribute('data-tc-set-theme');
+                    localStorage.setItem('tc-theme', next);
+                    document.documentElement.setAttribute('data-bs-theme', next);
+                    syncThemeCards();
+                });
+            });
+        })();
+    </script>
 }

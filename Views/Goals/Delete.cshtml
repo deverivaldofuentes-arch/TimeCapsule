@@ -1,6 +1,7 @@
 @model DeleteGoalViewModel
 @{
     ViewData["Title"] = $"Retirar: {Model.Title}";
+    ViewData["MobileHeaderTitle"] = "Retirar objetivo";
 }
 
 @section Styles {
@@ -10,16 +11,19 @@
 <div class="row justify-content-center">
     <div class="col-lg-7">
         <div class="mb-3">
-            <a asp-action="Details" asp-route-id="@Model.Id" class="small text-decoration-none">&larr; Volver al detalle</a>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="small fw-semibold text-decoration-none d-inline-flex align-items-center gap-1">
+                <partial name="_TcIcon" model='"arrow-left"' />
+                <span>Volver al detalle</span>
+            </a>
         </div>
 
         <div class="tc-card p-4 p-md-5">
-            <h1 class="font-editorial h2 mb-2">Retirar objetivo</h1>
+            <h1 class="font-editorial fw-bold h3 mb-2">Retirar objetivo</h1>
             <p class="tc-muted-aa mb-4">
                 Objetivo: <strong>@Model.Title</strong>
                 @if (Model.IsShared)
                 {
-                    <span class="badge rounded-pill tc-badge-scope-shared ms-2">Compartido: @Model.SharedJourneyName</span>
+                    <span class="tc-pill tc-pill-shared ms-2">Compartido: @Model.SharedJourneyName</span>
                 }
             </p>
 
@@ -46,12 +50,12 @@
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@Model.Id" />
                             <input type="hidden" name="newStatus" value="@GoalStatus.Paused" />
-                            <button type="submit" class="btn tc-btn-primary px-4" data-tc-loading-text="Pausando...">
+                            <button type="submit" class="btn tc-btn-primary" data-tc-loading-text="Pausando...">
                                 Pausar objetivo en su lugar
                             </button>
                         </form>
                     }
-                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn tc-btn-outline d-inline-flex align-items-center px-4">Volver al detalle</a>
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn tc-btn-outline">Volver al detalle</a>
                 </div>
             }
             else
@@ -63,10 +67,11 @@
                 <form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-tc-goal-form>
                     @Html.AntiForgeryToken()
                     <div class="d-flex flex-wrap gap-2">
-                        <button type="submit" class="btn tc-btn-danger px-4" data-tc-loading-text="Eliminando...">
-                            Confirmar eliminación permanente
+                        <button type="submit" class="btn tc-btn-danger" data-tc-loading-text="Eliminando...">
+                            <partial name="_TcIcon" model='"trash-2"' />
+                            <span>Confirmar eliminación permanente</span>
                         </button>
-                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn tc-btn-outline d-inline-flex align-items-center px-4">Cancelar</a>
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn tc-btn-outline">Cancelar</a>
                     </div>
                 </form>
             }

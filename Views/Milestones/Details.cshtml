@@ -1,6 +1,7 @@
 @model MilestoneDetailsViewModel
 @{
     ViewData["Title"] = Model.Title;
+    ViewData["MobileHeaderTitle"] = "Detalle de hito";
 
     string StatusLabel(MilestoneStatus status) => status switch
     {
@@ -12,10 +13,10 @@
 
     string BadgeClass(MilestoneStatus status) => status switch
     {
-        MilestoneStatus.Pending => "tc-milestone-status-pending",
-        MilestoneStatus.InProgress => "tc-milestone-status-inprogress",
-        MilestoneStatus.Completed => "tc-milestone-status-completed",
-        _ => "tc-milestone-status-pending"
+        MilestoneStatus.Pending => "tc-pill-neutral",
+        MilestoneStatus.InProgress => "tc-pill-journal",
+        MilestoneStatus.Completed => "tc-pill-unlocked",
+        _ => "tc-pill-neutral"
     };
 }
 
@@ -24,49 +25,61 @@
     <link rel="stylesheet" href="~/css/milestones.css" asp-append-version="true" />
 }
 
-<div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-    <a asp-controller="Goals" asp-action="Details" asp-route-id="@Model.GoalId" class="small text-decoration-none">
-        &larr; Volver al objetivo: @Model.GoalTitle
+<div class="mb-3">
+    <a asp-controller="Goals" asp-action="Details" asp-route-id="@Model.GoalId" class="small fw-semibold text-decoration-none d-inline-flex align-items-center gap-1">
+        <partial name="_TcIcon" model='"arrow-left"' />
+        <span>Volver al objetivo: @Model.GoalTitle</span>
     </a>
-    <div class="d-flex gap-2">
+</div>
+
+<header class="tc-page-header">
+    <div>
+        <h1 class="tc-page-title">@Model.Title</h1>
+        <p class="tc-page-subtitle">Objetivo padre: @Model.GoalTitle</p>
+    </div>
+    <div class="tc-page-actions">
         @if (Model.CanEdit)
         {
-            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn tc-btn-outline btn-sm px-3 d-inline-flex align-items-center">Editar hito</a>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn tc-btn-outline">
+                <partial name="_TcIcon" model='"pencil"' />
+                <span>Editar hito</span>
+            </a>
         }
         @if (Model.CanDelete)
         {
-            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn tc-btn-danger btn-sm px-3 d-inline-flex align-items-center">Eliminar</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn tc-btn-danger">
+                <partial name="_TcIcon" model='"trash-2"' />
+                <span>Eliminar</span>
+            </a>
         }
     </div>
-</div>
+</header>
 
 <div class="row g-4">
     <div class="col-lg-8">
-        <article class="tc-card p-4 p-md-5">
+        <article class="tc-card p-4">
             <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                <span class="badge rounded-pill @BadgeClass(Model.Status)">@StatusLabel(Model.Status)</span>
+                <span class="tc-pill @BadgeClass(Model.Status)">@StatusLabel(Model.Status)</span>
                 @if (Model.GoalIsShared)
                 {
-                    <span class="badge rounded-pill tc-badge-scope-shared">Compartido: @Model.SharedJourneyName</span>
+                    <span class="tc-pill tc-pill-shared">Compartido: @Model.SharedJourneyName</span>
                 }
                 else
                 {
-                    <span class="badge rounded-pill tc-badge-scope-personal">Personal</span>
+                    <span class="tc-pill tc-pill-goals">Personal</span>
                 }
-                <span class="badge rounded-pill @(Model.GoalProgressMode == GoalProgressMode.Automatic ? "tc-mode-badge-automatic" : "tc-mode-badge-manual")">
+                <span class="tc-pill tc-pill-subtle">
                     Objetivo @(Model.GoalProgressMode == GoalProgressMode.Automatic ? $"Automático ({Model.GoalProgress}%)" : $"Manual ({Model.GoalProgress}%)")
                 </span>
             </div>
 
-            <h1 class="font-editorial h2 mb-3">@Model.Title</h1>
-
             @if (!string.IsNullOrWhiteSpace(Model.Description))
             {
-                <p class="tc-reading-measure mb-4">@Model.Description</p>
+                <p class="font-editorial tc-reading-measure mb-4">@Model.Description</p>
             }
             else
             {
-                <p class="tc-muted-aa fst-italic mb-4">Sin descripción adicional.</p>
+                <p class="small tc-muted-aa fst-italic mb-4">Sin descripción adicional.</p>
             }
 
             <div class="tc-goal-meta-grid small tc-tabular">
@@ -101,7 +114,7 @@
         @if (Model.CanEdit)
         {
             <section class="tc-card p-4" aria-labelledby="milestone-status-panel">
-                <h2 id="milestone-status-panel" class="font-editorial h5 mb-3">Estado del hito</h2>
+                <h2 id="milestone-status-panel" class="font-editorial fw-bold h5 mb-3">Estado del hito</h2>
                 <div class="d-grid gap-2">
                     @if (Model.Status != MilestoneStatus.Completed)
                     {

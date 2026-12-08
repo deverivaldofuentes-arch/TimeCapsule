@@ -1,58 +1,114 @@
 @model JournalEntryFormViewModel
-
-<div class="mb-3">
-    <label asp-for="Title" class="form-label fw-medium"></label>
-    <input asp-for="Title" class="form-control tc-input" />
-    <span asp-validation-for="Title"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="Content" class="form-label fw-medium"></label>
-    <textarea asp-for="Content" rows="8" class="form-control tc-input"></textarea>
-    <span asp-validation-for="Content"></span>
-</div>
-<div class="row g-3 mb-3">
-    <div class="col-12 col-md-6">
-        <label asp-for="EntryDateLocal" class="form-label fw-medium"></label>
-        <input asp-for="EntryDateLocal" type="datetime-local" class="form-control tc-input" />
-        <span asp-validation-for="EntryDateLocal"></span>
-    </div>
-    @if (ViewData["IsEdit"] as bool? == true)
-    {
-        <div class="col-12 col-md-6">
-            <label class="form-label fw-medium">Alcance</label>
-            <p class="form-control-plaintext">@(Model.IsShared ? "Compartido" : "Personal")</p>
-        </div>
-    }
-    else
-    {
-        <div class="col-12 col-md-6">
-            <label asp-for="IsShared" class="form-label fw-medium"></label>
-            <select asp-for="IsShared" class="form-select tc-input">
-                <option value="false">Personal (privado)</option>
-                <option value="true">Compartido</option>
-            </select>
-        </div>
-    }
-</div>
-@if (ViewData["IsEdit"] as bool? != true)
-{
-    <div class="mb-3">
-        <label asp-for="SharedJourneyId" class="form-label fw-medium"></label>
-        <select asp-for="SharedJourneyId" asp-items="Model.AvailableJourneys" class="form-select tc-input">
-            <option value="">Selecciona un recorrido si el recuerdo es compartido</option>
-        </select>
-        <span asp-validation-for="SharedJourneyId"></span>
-    </div>
+@{
+    var isEdit = ViewData["IsEdit"] as bool? == true;
+    var submitText = isEdit ? "Guardar cambios" : "Guardar entrada";
+    var cancelAction = isEdit ? "Details" : "Index";
 }
-<div class="mb-3">
-        <label asp-for="GoalId" class="form-label fw-medium"></label>
-        <select asp-for="GoalId" asp-items="Model.AvailableGoals" class="form-select tc-input">
-            <option value="">Sin objetivo asociado</option>
-        </select>
-        <span asp-validation-for="GoalId"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="TagNames" class="form-label fw-medium"></label>
-    <input asp-for="TagNames" class="form-control tc-input" placeholder="viajes, familia, aprendizajes" />
-    <span asp-validation-for="TagNames"></span>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <div class="tc-card p-4 p-md-5 d-grid gap-3">
+            <div class="tc-editor-toolbar">
+                <div class="d-flex flex-wrap align-items-center gap-2 small fw-semibold tc-muted-aa">
+                    <button type="button" class="btn btn-sm tc-btn-ghost py-1 px-2" data-tc-md-wrap="**" title="Negrita">B</button>
+                    <button type="button" class="btn btn-sm tc-btn-ghost py-1 px-2 fst-italic" data-tc-md-wrap="_" title="Cursiva">I</button>
+                    <button type="button" class="btn btn-sm tc-btn-ghost py-1 px-2" data-tc-md-prefix="> " title="Cita">Cita</button>
+                    <button type="button" class="btn btn-sm tc-btn-ghost py-1 px-2" data-tc-md-prefix="- " title="Lista">Lista</button>
+                </div>
+                <span class="tc-pill tc-pill-journal tc-tabular">
+                    <partial name="_TcIcon" model='"calendar"' />
+                    <span>@Model.EntryDateLocal.ToString("ddd, dd MMM yyyy")</span>
+                </span>
+            </div>
+
+            <div>
+                <label asp-for="Title" class="visually-hidden"></label>
+                <input asp-for="Title" class="tc-editor-title-input" placeholder="Título de tu recuerdo..." />
+                <span asp-validation-for="Title"></span>
+            </div>
+
+            <hr class="tc-divider my-0" />
+
+            <div>
+                <label asp-for="Content" class="visually-hidden"></label>
+                <textarea asp-for="Content" rows="12" class="tc-editor-body-input" placeholder="Escribe con calma lo que hoy quieres preservar en tu memoria..."></textarea>
+                <span asp-validation-for="Content"></span>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top small tc-muted-aa">
+                <span id="tc-draft-status">Borrador listo para guardar</span>
+                <span>La carga de archivos está deshabilitada temporalmente</span>
+            </div>
+        </div>
+    </div>
+
+    <aside class="col-12 col-lg-4">
+        <div class="tc-card p-4 d-grid gap-3">
+            <h2 class="font-editorial fw-bold h5 mb-0">Detalles del recuerdo</h2>
+
+            <div>
+                <label asp-for="EntryDateLocal" class="form-label fw-semibold small"></label>
+                <input asp-for="EntryDateLocal" type="datetime-local" class="form-control tc-input" />
+                <span asp-validation-for="EntryDateLocal"></span>
+            </div>
+
+            <div>
+                <label asp-for="TagNames" class="form-label fw-semibold small">Etiquetas</label>
+                <input asp-for="TagNames" class="form-control tc-input" placeholder="viajes, gratitud, familia" />
+                <span asp-validation-for="TagNames"></span>
+            </div>
+
+            <div>
+                <label asp-for="GoalId" class="form-label fw-semibold small">Vincular con objetivo</label>
+                <select asp-for="GoalId" asp-items="Model.AvailableGoals" class="form-select tc-input">
+                    <option value="">Sin objetivo asociado</option>
+                </select>
+                <span asp-validation-for="GoalId"></span>
+            </div>
+
+            @if (isEdit)
+            {
+                <div>
+                    <label class="form-label fw-semibold small">Privacidad</label>
+                    <p class="form-control-plaintext small tc-muted-aa mb-0">
+                        @(Model.IsShared ? "Compartido en recorrido" : "Solo para mí (Privado)")
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div>
+                    <label asp-for="IsShared" class="form-label fw-semibold small">Privacidad</label>
+                    <select asp-for="IsShared" class="form-select tc-input">
+                        <option value="false">Solo para mí (Privado)</option>
+                        <option value="true">Compartido en un recorrido</option>
+                    </select>
+                </div>
+                <div>
+                    <label asp-for="SharedJourneyId" class="form-label fw-semibold small"></label>
+                    <select asp-for="SharedJourneyId" asp-items="Model.AvailableJourneys" class="form-select tc-input">
+                        <option value="">Selecciona un recorrido si es compartido</option>
+                    </select>
+                    <span asp-validation-for="SharedJourneyId"></span>
+                </div>
+            }
+
+            <hr class="tc-divider my-0" />
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn tc-btn-primary w-100">
+                    <partial name="_TcIcon" model='"check"' />
+                    <span>@submitText</span>
+                </button>
+                @if (isEdit)
+                {
+                    <a asp-action="@cancelAction" asp-route-id="@Model.Id" class="btn tc-btn-outline w-100">Cancelar</a>
+                }
+                else
+                {
+                    <a asp-action="@cancelAction" class="btn tc-btn-outline w-100">Cancelar</a>
+                }
+            </div>
+        </div>
+    </aside>
 </div>

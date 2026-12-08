@@ -1,85 +1,201 @@
 @model JournalIndexViewModel
 @{
     ViewData["Title"] = "Diario";
+    ViewData["MobileHeaderTitle"] = "Diario";
+    var distinctTags = Model.Entries
+        .SelectMany(e => e.Tags)
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .Take(5)
+        .ToList();
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+<header class="tc-page-header">
     <div>
-        <h1 class="font-editorial h2 mb-1">Diario</h1>
-        <p class="tc-muted-aa mb-0">Tus recuerdos, ordenados en una línea temporal.</p>
+        <h1 class="tc-page-title">Tu Diario Personal</h1>
+        <p class="tc-page-subtitle tc-tabular">@Model.TotalCount entrada@(Model.TotalCount == 1 ? "" : "s") guardada@(Model.TotalCount == 1 ? "" : "s") · Línea temporal cronológica.</p>
     </div>
-    <a asp-action="Create" class="btn tc-btn-primary d-inline-flex align-items-center px-4">Nuevo recuerdo</a>
-</div>
+    <div class="tc-page-actions">
+        <a asp-action="Create" class="btn tc-btn-primary">
+            <partial name="_TcIcon" model='"pencil"' />
+            <span>Escribir recuerdo</span>
+        </a>
+    </div>
+</header>
 
-<form asp-action="Index" method="get" class="tc-card p-3 p-md-4 mb-4" aria-label="Buscar recuerdos">
-    <div class="row g-3 align-items-end">
-        <div class="col-12 col-md-7">
-            <label for="search" class="form-label fw-medium">Buscar</label>
-            <input id="search" name="search" value="@Model.Search" class="form-control tc-input" placeholder="Título o contenido" />
-        </div>
-        <div class="col-12 col-md-3">
-            <label for="tag" class="form-label fw-medium">Etiqueta</label>
-            <input id="tag" name="tag" value="@Model.Tag" class="form-control tc-input" placeholder="p. ej. viajes" />
-        </div>
-        <div class="col-12 col-md-2 d-flex gap-2">
-            <button type="submit" class="btn tc-btn-primary w-100">Buscar</button>
-            <a asp-action="Index" class="btn tc-btn-outline">Limpiar</a>
+<section class="tc-card p-3 p-md-4 mb-4" aria-label="Herramientas y búsqueda del diario">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <button type="button" class="tc-pill tc-pill-journal" data-tc-journal-view="timeline" aria-pressed="true">
+                <partial name="_TcIcon" model='"calendar"' />
+                <span>Línea temporal</span>
+            </button>
+            <button type="button" class="tc-pill tc-pill-neutral" data-tc-journal-view="cards" aria-pressed="false">
+                <partial name="_TcIcon" model='"layout-dashboard"' />
+                <span>Tarjetas</span>
+            </button>
+            @foreach (var tagItem in distinctTags)
+            {
+                var isSelected = string.Equals(Model.Tag, tagItem, StringComparison.OrdinalIgnoreCase);
+                <a asp-action="Index" asp-route-tag="@(isSelected ? null : tagItem)" asp-route-search="@Model.Search"
+                   class="tc-pill @(isSelected ? "tc-pill-journal" : "tc-pill-neutral")">
+                    <partial name="_TcIcon" model='"tag"' />
+                    <span>#@tagItem</span>
+                </a>
+            }
         </div>
     </div>
-</form>
+
+    <form asp-action="Index" method="get" aria-label="Buscar recuerdos">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-7">
+                <label for="search" class="form-label small fw-semibold mb-1">Buscar en tus recuerdos</label>
+                <input id="search" name="search" value="@Model.Search" class="form-control tc-input" placeholder="Buscar por título o contenido..." />
+            </div>
+            <div class="col-12 col-md-3">
+                <label for="tag" class="form-label small fw-semibold mb-1">Etiqueta</label>
+                <input id="tag" name="tag" value="@Model.Tag" class="form-control tc-input" placeholder="p. ej. gratitud, viajes" />
+            </div>
+            <div class="col-12 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn tc-btn-primary w-100">
+                    <partial name="_TcIcon" model='"search"' />
+                    <span>Buscar</span>
+                </button>
+                <a asp-action="Index" class="btn tc-btn-outline px-3">Limpiar</a>
+            </div>
+        </div>
+    </form>
+</section>
 
 @if (Model.Entries.Count == 0)
 {
-    <section class="tc-card p-4 p-md-5 text-center" aria-label="Sin recuerdos">
-        <h2 class="font-editorial h4 mb-2">Todavía no hay recuerdos</h2>
-        <p class="tc-muted-aa mb-4">Escribe una entrada para empezar tu línea temporal.</p>
-        <a asp-action="Create" class="btn tc-btn-primary">Crear primer recuerdo</a>
-    </section>
+    ViewData["EmptyStateTitle"] = "Todavía no hay recuerdos";
+    ViewData["EmptyStateDescription"] = "Escribe una entrada para empezar tu línea temporal personal.";
+    ViewData["EmptyStatePrimaryText"] = "Crear primer recuerdo";
+    ViewData["EmptyStatePrimaryUrl"] = Url.Action("Create");
+    ViewData["EmptyStateSecondaryText"] = (!string.IsNullOrWhiteSpace(Model.Search) || !string.IsNullOrWhiteSpace(Model.Tag)) ? "Ver todos" : null;
+    ViewData["EmptyStateSecondaryUrl"] = Url.Action("Index");
+    ViewData["EmptyStateIcon"] = "book-open";
+    <partial name="_EmptyStatePartial" />
 }
 else
 {
-    <div class="d-grid gap-3">
+    <div id="tc-journal-timeline" class="d-grid gap-3">
+        @for (var i = 0; i < Model.Entries.Count; i++)
+        {
+            var entry = Model.Entries[i];
+            var isLast = i == Model.Entries.Count - 1;
+            <div class="tc-timeline-item">
+                <div class="tc-timeline-date tc-tabular" aria-hidden="true">
+                    <span class="tc-timeline-day">@entry.EntryDateLocal.ToString("dd")</span>
+                    <span class="tc-timeline-month">@entry.EntryDateLocal.ToString("MMM yyyy")</span>
+                    @if (!isLast)
+                    {
+                        <span class="tc-timeline-line"></span>
+                    }
+                </div>
+
+                <article class="tc-card tc-card-interactive p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            @foreach (var tag in entry.Tags)
+                            {
+                                <a asp-action="Index" asp-route-tag="@tag" class="tc-pill tc-pill-journal">
+                                    <partial name="_TcIcon" model='"tag"' />
+                                    <span>#@tag</span>
+                                </a>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(entry.SharedJourneyName))
+                            {
+                                <span class="tc-pill tc-pill-shared">
+                                    <partial name="_TcIcon" model='"users"' />
+                                    <span>@entry.SharedJourneyName</span>
+                                </span>
+                            }
+                        </div>
+                        <span class="small tc-muted-aa tc-tabular">
+                            @entry.EntryDateLocal.ToString("dd/MM/yyyy HH:mm") · @entry.AuthorDisplayName
+                        </span>
+                    </div>
+
+                    <h2 class="font-editorial fw-bold mb-2" style="font-size: 1.25rem;">
+                        <a asp-action="Details" asp-route-id="@entry.Id" class="text-decoration-none text-reset">@entry.Title</a>
+                    </h2>
+                    <p class="font-editorial small tc-muted-aa mb-3">@entry.Summary</p>
+                    <a asp-action="Details" asp-route-id="@entry.Id" class="small fw-semibold text-decoration-none d-inline-flex align-items-center gap-1">
+                        <span>Leer recuerdo</span>
+                        <partial name="_TcIcon" model='"arrow-right"' />
+                    </a>
+                </article>
+            </div>
+        }
+    </div>
+
+    <div id="tc-journal-cards" class="row g-3 d-none">
         @foreach (var entry in Model.Entries)
         {
-            <article class="tc-card p-4">
-                <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
-                    <p class="small tc-muted-aa mb-0">
-                        @entry.EntryDateLocal.ToString("dd/MM/yyyy HH:mm") · @entry.AuthorDisplayName
-                        @if (!string.IsNullOrWhiteSpace(entry.SharedJourneyName))
+            <div class="col-12 col-md-6 col-xl-4">
+                <article class="tc-card tc-card-interactive p-4 h-100 d-flex flex-column gap-2">
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                        <span class="small fw-semibold text-uppercase tc-tabular" style="font-size: 0.6875rem; color: var(--tc-accent-interactive);">
+                            @entry.EntryDateLocal.ToString("dd 'de' MMMM, yyyy")
+                        </span>
+                        @if (entry.Tags.Count > 0)
                         {
-                            <span> · Compartido: @entry.SharedJourneyName</span>
-                        }
-                    </p>
-                    <div class="d-flex flex-wrap gap-1">
-                        @foreach (var tag in entry.Tags)
-                        {
-                            <a asp-action="Index" asp-route-tag="@tag" class="badge rounded-pill tc-badge-scope-shared text-decoration-none">@tag</a>
+                            <a asp-action="Index" asp-route-tag="@entry.Tags[0]" class="tc-pill tc-pill-journal">#@entry.Tags[0]</a>
                         }
                     </div>
-                </div>
-                <h2 class="font-editorial h4 mb-2">
-                    <a asp-action="Details" asp-route-id="@entry.Id" class="text-decoration-none text-reset">@entry.Title</a>
-                </h2>
-                <p class="tc-muted-aa mb-3">@entry.Summary</p>
-                <a asp-action="Details" asp-route-id="@entry.Id" class="small fw-semibold text-decoration-none">Leer recuerdo →</a>
-            </article>
+                    <h2 class="font-editorial fw-bold mb-1" style="font-size: 1.125rem;">
+                        <a asp-action="Details" asp-route-id="@entry.Id" class="text-decoration-none text-reset">@entry.Title</a>
+                    </h2>
+                    <p class="font-editorial small tc-muted-aa mb-3">@entry.Summary</p>
+                    <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+                        <span class="small tc-muted-aa">@entry.AuthorDisplayName</span>
+                        <a asp-action="Details" asp-route-id="@entry.Id" class="small fw-semibold text-decoration-none">Leer →</a>
+                    </div>
+                </article>
+            </div>
         }
     </div>
 
     @if (Model.TotalPages > 1)
     {
-        <nav class="mt-4 d-flex justify-content-between align-items-center" aria-label="Paginación del diario">
-            <span class="small tc-muted-aa">Página @Model.Page de @Model.TotalPages (@Model.TotalCount recuerdos)</span>
+        <nav class="mt-4 d-flex justify-content-between align-items-center flex-wrap gap-2" aria-label="Paginación del diario">
+            <span class="small tc-muted-aa tc-tabular">Página @Model.Page de @Model.TotalPages (@Model.TotalCount recuerdos)</span>
             <div class="d-flex gap-2">
                 @if (Model.Page > 1)
                 {
-                    <a asp-action="Index" asp-route-search="@Model.Search" asp-route-tag="@Model.Tag" asp-route-page="@(Model.Page - 1)" class="btn tc-btn-outline">Anterior</a>
+                    <a asp-action="Index" asp-route-search="@Model.Search" asp-route-tag="@Model.Tag" asp-route-page="@(Model.Page - 1)" class="btn tc-btn-outline btn-sm">Anterior</a>
                 }
                 @if (Model.Page < Model.TotalPages)
                 {
-                    <a asp-action="Index" asp-route-search="@Model.Search" asp-route-tag="@Model.Tag" asp-route-page="@(Model.Page + 1)" class="btn tc-btn-outline">Siguiente</a>
+                    <a asp-action="Index" asp-route-search="@Model.Search" asp-route-tag="@Model.Tag" asp-route-page="@(Model.Page + 1)" class="btn tc-btn-outline btn-sm">Siguiente</a>
                 }
             </div>
         </nav>
     }
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            var timeline = document.getElementById('tc-journal-timeline');
+            var cards = document.getElementById('tc-journal-cards');
+            var btns = document.querySelectorAll('[data-tc-journal-view]');
+            if (!timeline || !cards || !btns.length) return;
+            btns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var mode = btn.getAttribute('data-tc-journal-view');
+                    var isTimeline = mode === 'timeline';
+                    timeline.classList.toggle('d-none', !isTimeline);
+                    cards.classList.toggle('d-none', isTimeline);
+                    btns.forEach(function (b) {
+                        var active = b === btn;
+                        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                        b.classList.toggle('tc-pill-journal', active);
+                        b.classList.toggle('tc-pill-neutral', !active);
+                    });
+                });
+            });
+        })();
+    </script>
 }

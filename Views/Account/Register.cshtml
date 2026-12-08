@@ -2,14 +2,19 @@
 @{
     Layout = "_AuthLayout";
     ViewData["Title"] = "Crear cuenta";
+    ViewData["AuthQuote"] = "«Cada gran historia empieza con una página en blanco y una fecha marcada en el calendario.»";
+    ViewData["AuthQuoteCap"] = "Registro con verificación por correo · Sin anuncios · Tu legado es tuyo";
 }
 
-<h1 id="auth-page-title" class="font-editorial h3 mb-2">Crea tu espacio personal</h1>
-<p class="tc-muted-aa small mb-4">Registra recuerdos, objetivos y cartas que esperarán el momento adecuado.</p>
+<h1 id="auth-page-title" class="font-editorial fw-bold mb-1" style="font-size: 1.625rem;">Crea tu TimeCapsule</h1>
+<p class="tc-muted-aa small mb-4">Comienza un archivo íntimo de experiencias, metas y cápsulas futuras.</p>
 
 @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
 {
-    <div asp-validation-summary="ModelOnly" class="tc-alert-danger mb-3" role="alert"></div>
+    <div class="tc-alert-danger mb-3 d-flex align-items-start gap-2" role="alert">
+        <span class="mt-1" aria-hidden="true"><partial name="_TcIcon" model='"circle-alert"' /></span>
+        <div asp-validation-summary="ModelOnly" class="flex-grow-1"></div>
+    </div>
 }
 
 <form asp-action="Register" method="post" data-tc-auth-form novalidate>
@@ -17,19 +22,19 @@
     <input asp-for="ReturnUrl" type="hidden" />
 
     <div class="mb-3">
-        <label asp-for="DisplayName" class="form-label fw-medium"></label>
+        <label asp-for="DisplayName" class="form-label fw-semibold small">Nombre completo *</label>
         <input asp-for="DisplayName" class="form-control tc-input" autocomplete="name" placeholder="Tu nombre o seudónimo" />
         <span asp-validation-for="DisplayName"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="Email" class="form-label fw-medium"></label>
+        <label asp-for="Email" class="form-label fw-semibold small">Correo electrónico *</label>
         <input asp-for="Email" class="form-control tc-input" autocomplete="email" inputmode="email" placeholder="nombre@ejemplo.com" />
         <span asp-validation-for="Email"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="Password" class="form-label fw-medium"></label>
+        <label asp-for="Password" class="form-label fw-semibold small">Contraseña *</label>
         <div class="input-group">
             <input asp-for="Password" id="register-password" class="form-control tc-input" autocomplete="new-password" aria-describedby="password-requirements" />
             <button type="button" class="btn tc-toggle-password" data-tc-toggle-password="register-password" aria-pressed="false">
@@ -43,7 +48,7 @@
     </div>
 
     <div class="mb-4">
-        <label asp-for="ConfirmPassword" class="form-label fw-medium"></label>
+        <label asp-for="ConfirmPassword" class="form-label fw-semibold small">Confirmar contraseña *</label>
         <div class="input-group">
             <input asp-for="ConfirmPassword" id="register-confirm-password" class="form-control tc-input" autocomplete="new-password" />
             <button type="button" class="btn tc-toggle-password" data-tc-toggle-password="register-confirm-password" aria-pressed="false">
@@ -54,7 +59,8 @@
     </div>
 
     <button type="submit" class="btn tc-btn-primary w-100 mb-3" data-tc-loading-text="Creando cuenta...">
-        Crear cuenta
+        <partial name="_TcIcon" model='"sparkles"' />
+        <span>Crear mi cuenta</span>
     </button>
 </form>
 

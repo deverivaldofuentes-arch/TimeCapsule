@@ -1,3 +1,26 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var sectionPill = controller switch
+    {
+        "Dashboard" or "Home" => "Inicio",
+        "Journal" => "Diario",
+        "Goals" or "Milestones" => "Objetivos",
+        "SharedJourneys" => "Compartidos",
+        "TimeCapsules" => "Cápsulas",
+        "Profile" => "Perfil",
+        _ => "TimeCapsule"
+    };
+    var displayName = User.Identity?.Name ?? "Usuario";
+    var trimmed = displayName.Trim();
+    var atIdx = trimmed.IndexOf('@');
+    var nameForInitials = atIdx > 0 ? trimmed[..atIdx] : trimmed;
+    var parts = nameForInitials.Split(new[] { ' ', '.', '_', '-' }, StringSplitOptions.RemoveEmptyEntries);
+    var initials = parts.Length >= 2
+        ? $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}"
+        : (nameForInitials.Length >= 2
+            ? nameForInitials[..2].ToUpperInvariant()
+            : (nameForInitials.Length == 1 ? nameForInitials.ToUpperInvariant() : "TC"));
+}
 <!DOCTYPE html>
 <html lang="es" data-bs-theme="light">
 <head>
@@ -5,6 +28,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - TimeCapsule</title>
     <script type="importmap"></script>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('tc-theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var theme = (saved === 'dark' || saved === 'light') ? saved : (prefersDark ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-bs-theme', theme);
+            } catch (e) {}
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
@@ -18,50 +51,68 @@
     </aside>
 
     <header class="tc-tablet-bar d-none d-md-flex d-xl-none" aria-label="Barra superior de tablet">
-        <a class="tc-brand-mark" asp-area="" asp-controller="Home" asp-action="Index">
-            <span class="tc-wax-badge" aria-hidden="true">T</span>
-            <span>TimeCapsule</span>
-        </a>
+        <div class="d-flex align-items-center gap-3">
+            <button class="btn tc-icon-btn"
+                    type="button" data-bs-toggle="offcanvas" data-bs-target="#tcTabletNav"
+                    aria-controls="tcTabletNav" aria-label="Abrir navegación">
+                <partial name="_TcIcon" model='"menu"' />
+            </button>
+            <a class="tc-brand-mark" asp-area="" asp-controller="Dashboard" asp-action="Index">
+                <span class="tc-brand-title fs-5">TimeCapsule</span>
+            </a>
+        </div>
         <div class="d-flex align-items-center gap-2 ms-auto">
-            <button type="button" class="btn tc-theme-toggle tc-touch-target d-inline-flex align-items-center justify-content-center"
+            <span class="tc-pill tc-pill-journal">@sectionPill</span>
+            <button type="button" class="btn tc-icon-btn"
                     data-tc-theme-toggle aria-label="Cambiar tema">
                 <span aria-hidden="true" data-tc-theme-icon>◐</span>
             </button>
             @if (User.Identity?.IsAuthenticated == true)
             {
-                <span class="tc-user-avatar" aria-label="@User.Identity.Name">@((User.Identity.Name?.FirstOrDefault() ?? 'U').ToString().ToUpperInvariant())</span>
+                <a asp-controller="Profile" asp-action="Index" class="tc-user-avatar" aria-label="Perfil de @displayName">@initials</a>
             }
-            <button class="btn tc-btn-outline tc-touch-target d-inline-flex align-items-center justify-content-center"
-                    type="button" data-bs-toggle="offcanvas" data-bs-target="#tcTabletNav"
-                    aria-controls="tcTabletNav" aria-label="Abrir navegación">
-                <span class="navbar-toggler-icon" aria-hidden="true"></span>
-            </button>
         </div>
     </header>
 
     <header class="tc-mobile-bar d-flex d-md-none" aria-label="Barra superior móvil">
-        <a class="tc-brand-mark" asp-area="" asp-controller="Home" asp-action="Index">
-            <span class="tc-wax-badge" aria-hidden="true">T</span>
-            <span>TimeCapsule</span>
+        <a class="tc-brand-mark" asp-area="" asp-controller="Dashboard" asp-action="Index">
+            <span style="color: var(--tc-accent-interactive); font-size: 18px;" aria-hidden="true">
+                <partial name="_TcIcon" model='"hourglass"' />
+            </span>
+            <span class="tc-brand-title">@(ViewData["MobileHeaderTitle"] as string ?? "TimeCapsule")</span>
         </a>
-        @if (User.Identity?.IsAuthenticated == true)
-        {
-            <span class="tc-user-avatar ms-auto" aria-label="@User.Identity.Name">@((User.Identity.Name?.FirstOrDefault() ?? 'U').ToString().ToUpperInvariant())</span>
-        }
+        <div class="d-flex align-items-center gap-2 ms-auto">
+            <button type="button" class="btn tc-icon-btn" style="width: 38px; height: 38px;"
+                    data-tc-theme-toggle aria-label="Cambiar tema">
+                <span aria-hidden="true" data-tc-theme-icon>◐</span>
+            </button>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Profile" asp-action="Index" class="tc-user-avatar" aria-label="Perfil de @displayName">@initials</a>
+            }
+        </div>
     </header>
 
-    <div class="offcanvas offcanvas-end tc-offcanvas d-md-block d-xl-none" tabindex="-1" id="tcTabletNav" aria-labelledby="tcTabletNavTitle">
-        <div class="offcanvas-header">
-            <h2 class="font-editorial h5 mb-0" id="tcTabletNavTitle">Navegación</h2>
+    <div class="offcanvas offcanvas-start tc-offcanvas d-md-block d-xl-none" tabindex="-1" id="tcTabletNav" aria-labelledby="tcTabletNavTitle">
+        <div class="offcanvas-header border-bottom">
+            <div class="tc-brand-mark" id="tcTabletNavTitle">
+                <span class="tc-brand-seal" aria-hidden="true">
+                    <partial name="_TcIcon" model='"hourglass"' />
+                </span>
+                <span class="d-flex flex-column">
+                    <span class="tc-brand-title">TimeCapsule</span>
+                    <span class="tc-brand-tag">DIARIO &amp; LEGADO</span>
+                </span>
+            </div>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar navegación"></button>
         </div>
-        <div class="offcanvas-body">
+        <div class="offcanvas-body d-flex flex-column">
             <partial name="_SidebarNav" />
         </div>
     </div>
 
     <main role="main" class="tc-app-main">
-        <div class="container-fluid tc-content-container py-4 py-md-5">
+        <div class="tc-content-container">
             <partial name="_ToastPartial" />
             @RenderBody()
         </div>

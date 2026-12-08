@@ -1,21 +1,37 @@
 @model AcceptJourneyInvitationViewModel
 @{
     ViewData["Title"] = "Invitación a recorrido";
+    ViewData["MobileHeaderTitle"] = "Invitación";
 }
 
 <div class="row justify-content-center">
     <div class="col-lg-7">
-        <section class="tc-card p-4 p-md-5 text-center">
-            <h1 class="font-editorial h2 mb-2">Invitación a un recorrido</h1>
-            <p class="tc-muted-aa mb-4">Confirma que quieres aceptar o rechazar esta invitación con la cuenta actual.</p>
-            <div asp-validation-summary="ModelOnly" class="tc-alert-danger mb-3" role="alert"></div>
+        <section class="tc-card tc-card-lg p-4 p-md-5 text-center">
+            <div class="tc-empty-state-icon" style="background-color: var(--tc-pillar-shared-soft); color: var(--tc-info);" aria-hidden="true">
+                <partial name="_TcIcon" model='"users"' />
+            </div>
+            <h1 class="font-editorial fw-bold h3 mb-2">Invitación a un recorrido</h1>
+            <p class="tc-muted-aa small mb-4">Confirma que quieres aceptar o rechazar esta invitación con tu cuenta actual.</p>
+
+            @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+            {
+                <div class="tc-alert-danger mb-3 text-start" asp-validation-summary="ModelOnly" role="alert"></div>
+            }
+
             <form method="post" class="d-flex flex-wrap justify-content-center gap-2">
                 @Html.AntiForgeryToken()
                 <input asp-for="Token" type="hidden" />
-                <button asp-action="Accept" type="submit" class="btn tc-btn-primary px-4">Aceptar invitación</button>
-                <button asp-action="Reject" type="submit" class="btn tc-btn-outline px-4">Rechazar</button>
+                <button asp-action="Accept" type="submit" class="btn tc-btn-primary">
+                    <partial name="_TcIcon" model='"check"' />
+                    <span>Aceptar invitación</span>
+                </button>
+                <button asp-action="Reject" type="submit" class="btn tc-btn-outline">
+                    <span>Rechazar</span>
+                </button>
             </form>
-            <p class="form-text tc-muted-aa mt-3 mb-0">El enlace expira 7 días después de su emisión y solo funciona para el correo invitado.</p>
+            <p class="form-text small tc-muted-aa mt-3 mb-0">
+                El enlace expira 7 días después de su emisión y solo funciona para el correo invitado.
+            </p>
         </section>
     </div>
 </div>

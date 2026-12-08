@@ -1,33 +1,54 @@
 @model CreateSharedJourneyViewModel
 @{
     ViewData["Title"] = "Crear recorrido";
+    ViewData["MobileHeaderTitle"] = "Crear espacio";
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <p class="mb-3"><a asp-action="Index" class="small text-decoration-none">&larr; Volver a recorridos</a></p>
-        <section class="tc-card p-4 p-md-5">
-            <h1 class="font-editorial h2 mb-2">Crear recorrido compartido</h1>
-            <p class="tc-muted-aa mb-4">Al crear el recorrido, serás su propietario y podrás invitar participantes.</p>
-
-            <div asp-validation-summary="ModelOnly" class="tc-alert-danger mb-3" role="alert"></div>
-            <form asp-action="Create" method="post">
-                @Html.AntiForgeryToken()
-                <div class="mb-3">
-                    <label asp-for="Name" class="form-label fw-medium"></label>
-                    <input asp-for="Name" class="form-control tc-input" />
-                    <span asp-validation-for="Name"></span>
-                </div>
-                <div class="mb-4">
-                    <label asp-for="Description" class="form-label fw-medium"></label>
-                    <textarea asp-for="Description" rows="4" class="form-control tc-input"></textarea>
-                    <span asp-validation-for="Description"></span>
-                </div>
-                <div class="d-flex flex-wrap gap-2">
-                    <button type="submit" class="btn tc-btn-primary px-4">Crear recorrido</button>
-                    <a asp-action="Index" class="btn tc-btn-outline d-inline-flex align-items-center px-4">Cancelar</a>
-                </div>
-            </form>
-        </section>
-    </div>
+<div class="mb-3">
+    <a asp-action="Index" class="small fw-semibold text-decoration-none d-inline-flex align-items-center gap-1">
+        <partial name="_TcIcon" model='"arrow-left"' />
+        <span>Volver a espacios compartidos</span>
+    </a>
 </div>
+
+<header class="tc-page-header">
+    <div>
+        <h1 class="tc-page-title">Crear espacio compartido</h1>
+        <p class="tc-page-subtitle">Define el propósito del recorrido; al crearlo serás su propietario y podrás invitar participantes.</p>
+    </div>
+</header>
+
+<section class="tc-card p-4 p-md-5" style="max-width: 780px;">
+    @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+    {
+        <div class="tc-alert-danger mb-3 d-flex align-items-start gap-2" role="alert">
+            <span class="mt-1" aria-hidden="true"><partial name="_TcIcon" model='"circle-alert"' /></span>
+            <div asp-validation-summary="ModelOnly" class="flex-grow-1"></div>
+        </div>
+    }
+
+    <form asp-action="Create" method="post" class="d-grid gap-3">
+        @Html.AntiForgeryToken()
+        <div>
+            <label asp-for="Name" class="form-label fw-semibold small">Nombre del espacio *</label>
+            <input asp-for="Name" class="form-control tc-input" placeholder="Ej. Viaje al Sur 2027" />
+            <span asp-validation-for="Name"></span>
+        </div>
+        <div>
+            <label asp-for="Description" class="form-label fw-semibold small">Descripción e intención compartida</label>
+            <textarea asp-for="Description" rows="4" class="form-control tc-input" placeholder="Un diario común para planear, compartir hitos y guardar recuerdos..."></textarea>
+            <span asp-validation-for="Description"></span>
+        </div>
+        <div class="d-flex flex-wrap justify-content-end gap-2 pt-2">
+            <a asp-action="Index" class="btn tc-btn-outline">Cancelar</a>
+            <button type="submit" class="btn tc-btn-primary">
+                <partial name="_TcIcon" model='"check"' />
+                <span>Crear espacio</span>
+            </button>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

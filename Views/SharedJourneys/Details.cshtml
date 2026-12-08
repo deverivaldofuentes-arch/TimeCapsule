@@ -1,76 +1,119 @@
 @model SharedJourneyDetailsViewModel
 @{
     ViewData["Title"] = Model.Name;
+    ViewData["MobileHeaderTitle"] = Model.Name;
+
+    string InitialsOf(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "TC";
+        var parts = name.Trim().Split(new[] { ' ', '.', '_' }, StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length >= 2
+            ? $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}"
+            : name.Trim()[..Math.Min(2, name.Trim().Length)].ToUpperInvariant();
+    }
 }
 
-<p class="mb-3"><a asp-action="Index" class="small text-decoration-none">&larr; Volver a recorridos</a></p>
+<div class="mb-3">
+    <a asp-action="Index" class="small fw-semibold text-decoration-none d-inline-flex align-items-center gap-1">
+        <partial name="_TcIcon" model='"arrow-left"' />
+        <span>Volver a recorridos</span>
+    </a>
+</div>
 
-<header class="tc-card p-4 p-md-5 mb-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
-        <div>
-            <p class="tc-dashboard-kicker mb-1">Recorrido compartido · @Model.CurrentUserRole</p>
-            <h1 class="font-editorial h2 mb-2">@Model.Name</h1>
-            <p class="tc-muted-aa mb-0">@(!string.IsNullOrWhiteSpace(Model.Description) ? Model.Description : "Sin descripción.")</p>
+<header class="tc-page-header">
+    <div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <span class="tc-pill tc-pill-shared">
+                <partial name="_TcIcon" model='"users"' />
+                <span>Recorrido compartido · @Model.CurrentUserRole</span>
+            </span>
+            @if (Model.IsArchived)
+            {
+                <span class="tc-pill tc-pill-subtle">Archivado</span>
+            }
         </div>
-        @if (Model.IsArchived)
+        <h1 class="tc-page-title">@Model.Name</h1>
+        <p class="tc-page-subtitle">
+            @(!string.IsNullOrWhiteSpace(Model.Description) ? Model.Description : "Sin descripción.")
+        </p>
+    </div>
+    <div class="tc-page-actions">
+        <div class="d-flex align-items-center gap-1" aria-label="Participantes del espacio">
+            @foreach (var member in Model.Members.Take(5))
+            {
+                <span class="tc-member-avatar" title="@member.DisplayName">@InitialsOf(member.DisplayName)</span>
+            }
+        </div>
+        @if (!Model.IsArchived && Model.CurrentUserRole is SharedJourneyRole.Owner or SharedJourneyRole.Editor)
         {
-            <span class="badge rounded-pill tc-badge-status-paused">Archivado</span>
+            <a asp-controller="Goals" asp-action="Create" class="btn tc-btn-primary">
+                <partial name="_TcIcon" model='"plus"' />
+                <span>Crear objetivo compartido</span>
+            </a>
         }
     </div>
 </header>
 
 <div class="row g-4">
-    <div class="col-12 col-xl-7">
-        <section class="tc-card p-4 mb-4" aria-labelledby="journey-goals-heading">
-            <h2 id="journey-goals-heading" class="font-editorial h4 mb-3">Objetivos del recorrido</h2>
+    <div class="col-12 col-xl-7 d-grid gap-4 align-content-start">
+        <section class="tc-card p-4" aria-labelledby="journey-goals-heading">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                <h2 id="journey-goals-heading" class="font-editorial fw-bold h5 mb-0">Objetivos del recorrido (@Model.Goals.Count)</h2>
+            </div>
+
             @if (Model.Goals.Count == 0)
             {
-                <p class="tc-muted-aa mb-0">Todavía no hay objetivos en este recorrido.</p>
+                <div class="tc-surface-inset p-4 text-center">
+                    <p class="small tc-muted-aa mb-0">Todavía no hay objetivos en este recorrido.</p>
+                </div>
             }
             else
             {
-                <div class="list-group list-group-flush">
+                <div class="d-grid gap-3">
                     @foreach (var goal in Model.Goals)
                     {
                         <a asp-controller="Goals" asp-action="Details" asp-route-id="@goal.Id"
-                           class="list-group-item list-group-item-action px-0">
-                            <div class="d-flex justify-content-between gap-3">
-                                <span>@goal.Title</span>
-                                <span class="small tc-muted-aa">@goal.Progress% · @goal.Status</span>
+                           class="tc-goal-card-v2 text-decoration-none text-reset">
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                <span class="tc-pill tc-pill-goals">@goal.Status</span>
+                                <span class="small fw-bold tc-tabular" style="color: var(--tc-success-text);">@goal.Progress%</span>
+                            </div>
+                            <h3 class="font-editorial fw-bold mb-0" style="font-size: 1rem;">@goal.Title</h3>
+                            <div class="tc-goal-progress-track">
+                                <div class="tc-goal-progress-fill" style="width: @goal.Progress%;"></div>
                             </div>
                         </a>
                     }
                 </div>
-            }
-            @if (!Model.IsArchived && Model.CurrentUserRole is SharedJourneyRole.Owner or SharedJourneyRole.Editor)
-            {
-                <a asp-controller="Goals" asp-action="Create" class="btn tc-btn-primary mt-3">Crear objetivo compartido</a>
             }
         </section>
 
         @if (Model.CanManage)
         {
             <section class="tc-card p-4" aria-labelledby="journey-invite-heading">
-                <h2 id="journey-invite-heading" class="font-editorial h4 mb-2">Invitar participante</h2>
-                <p class="small tc-muted-aa">Solo se aceptan cuentas registradas. El enlace vence en 7 días y concede el rol seleccionado.</p>
+                <h2 id="journey-invite-heading" class="font-editorial fw-bold h5 mb-1">Invitar participante</h2>
+                <p class="small tc-muted-aa mb-3">Solo se aceptan cuentas registradas. El enlace vence en 7 días y concede el rol seleccionado.</p>
                 <form asp-action="Invite" asp-route-id="@Model.Id" method="post">
                     @Html.AntiForgeryToken()
                     <input asp-for="Invite.SharedJourneyId" type="hidden" />
                     <div class="row g-3 align-items-end">
-                        <div class="col-12 col-md-7">
-                            <label asp-for="Invite.Email" class="form-label fw-medium"></label>
-                            <input asp-for="Invite.Email" class="form-control tc-input" autocomplete="email" />
+                        <div class="col-12 col-md-6">
+                            <label asp-for="Invite.Email" class="form-label fw-semibold small"></label>
+                            <input asp-for="Invite.Email" class="form-control tc-input" autocomplete="email" placeholder="correo@ejemplo.com" />
                             <span asp-validation-for="Invite.Email"></span>
                         </div>
                         <div class="col-12 col-md-3">
-                            <label asp-for="Invite.Role" class="form-label fw-medium"></label>
+                            <label asp-for="Invite.Role" class="form-label fw-semibold small"></label>
                             <select asp-for="Invite.Role" class="form-select tc-input">
                                 <option value="@SharedJourneyRole.Editor">Editor</option>
                                 <option value="@SharedJourneyRole.Reader">Lector</option>
                             </select>
                         </div>
-                        <div class="col-12 col-md-2">
-                            <button type="submit" class="btn tc-btn-primary w-100">Invitar</button>
+                        <div class="col-12 col-md-3">
+                            <button type="submit" class="btn tc-btn-primary w-100">
+                                <partial name="_TcIcon" model='"mail"' />
+                                <span>Invitar</span>
+                            </button>
                         </div>
                     </div>
                 </form>
@@ -78,39 +121,45 @@
         }
     </div>
 
-    <aside class="col-12 col-xl-5">
-        <section class="tc-card p-4 mb-4" aria-labelledby="journey-members-heading">
-            <h2 id="journey-members-heading" class="font-editorial h4 mb-3">Participantes (@Model.Members.Count)</h2>
-            <div class="d-grid gap-3">
+    <aside class="col-12 col-xl-5 d-grid gap-4 align-content-start">
+        <section class="tc-card p-4" aria-labelledby="journey-members-heading">
+            <h2 id="journey-members-heading" class="font-editorial fw-bold h5 mb-3">Participantes (@Model.Members.Count)</h2>
+            <div class="d-grid gap-2">
                 @foreach (var member in Model.Members)
                 {
-                    <div class="border-bottom pb-3">
-                        <div class="d-flex justify-content-between align-items-start gap-2">
-                            <div>
-                                <p class="fw-semibold mb-0">@member.DisplayName</p>
-                                <p class="small tc-muted-aa mb-0">@member.Email</p>
+                    <div class="tc-surface-inset p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div class="d-flex align-items-center gap-2 min-width-0">
+                            <span class="tc-member-avatar flex-shrink-0" aria-hidden="true">@InitialsOf(member.DisplayName)</span>
+                            <div class="min-width-0">
+                                <p class="fw-semibold small mb-0 text-truncate">@member.DisplayName</p>
+                                <p class="small tc-muted-aa mb-0 text-truncate" style="font-size: 0.75rem;">@member.Email</p>
                             </div>
-                            @if (Model.CanManage && member.Role != SharedJourneyRole.Owner)
-                            {
-                                <form asp-action="ChangeMemberRole" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="memberUserId" value="@member.UserId" />
-                                    <select name="role" class="form-select form-select-sm" aria-label="Rol de @member.DisplayName">
-                                        <option value="@SharedJourneyRole.Editor" selected="@(member.Role == SharedJourneyRole.Editor)">Editor</option>
-                                        <option value="@SharedJourneyRole.Reader" selected="@(member.Role == SharedJourneyRole.Reader)">Lector</option>
-                                    </select>
-                                    <button type="submit" class="btn tc-btn-outline btn-sm">Guardar</button>
-                                </form>
-                            }
-                            else
-                            {
-                                <span class="badge rounded-pill tc-badge-scope-shared">@member.Role</span>
-                            }
                         </div>
+
+                        @if (Model.CanManage && member.Role != SharedJourneyRole.Owner)
+                        {
+                            <form asp-action="ChangeMemberRole" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="memberUserId" value="@member.UserId" />
+                                <select name="role" class="form-select form-select-sm tc-input" style="min-height: 36px; padding: 4px 10px;" aria-label="Rol de @member.DisplayName">
+                                    <option value="@SharedJourneyRole.Editor" selected="@(member.Role == SharedJourneyRole.Editor)">Editor</option>
+                                    <option value="@SharedJourneyRole.Reader" selected="@(member.Role == SharedJourneyRole.Reader)">Lector</option>
+                                </select>
+                                <button type="submit" class="btn tc-btn-outline btn-sm">Guardar</button>
+                            </form>
+                        }
+                        else if (member.Role == SharedJourneyRole.Owner)
+                        {
+                            <span class="tc-pill tc-pill-journal">Propietario</span>
+                        }
+                        else
+                        {
+                            <span class="tc-pill tc-pill-shared">@member.Role</span>
+                        }
                     </div>
                 }
             </div>
-            <p class="form-text tc-muted-aa mt-3 mb-0">
+            <p class="form-text small tc-muted-aa mt-3 mb-0">
                 La salida o eliminación de participantes y la transferencia de propiedad requieren reglas adicionales.
             </p>
         </section>
@@ -118,19 +167,23 @@
         @if (Model.CanManage)
         {
             <section class="tc-card p-4" aria-labelledby="journey-pending-heading">
-                <h2 id="journey-pending-heading" class="font-editorial h4 mb-3">Invitaciones pendientes</h2>
+                <h2 id="journey-pending-heading" class="font-editorial fw-bold h5 mb-3">Invitaciones pendientes</h2>
                 @if (Model.Invitations.Count == 0)
                 {
-                    <p class="tc-muted-aa mb-0">No hay invitaciones pendientes.</p>
+                    <p class="small tc-muted-aa mb-0">No hay invitaciones pendientes.</p>
                 }
                 else
                 {
-                    <div class="d-grid gap-3">
+                    <div class="d-grid gap-2">
                         @foreach (var invitation in Model.Invitations)
                         {
-                            <div class="border-bottom pb-3">
-                                <p class="fw-semibold mb-1">@invitation.InvitedEmail</p>
-                                <p class="small tc-muted-aa mb-2">@invitation.Role · vence @invitation.ExpiresAt.ToUniversalTime().ToString("dd/MM/yyyy HH:mm 'UTC'")</p>
+                            <div class="tc-surface-inset p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <div>
+                                    <p class="fw-semibold small mb-0">@invitation.InvitedEmail</p>
+                                    <p class="small tc-muted-aa mb-0" style="font-size: 0.75rem;">
+                                        @invitation.Role · vence @invitation.ExpiresAt.ToUniversalTime().ToString("dd/MM/yyyy HH:mm 'UTC'")
+                                    </p>
+                                </div>
                                 <form asp-action="RevokeInvitation" asp-route-id="@Model.Id" method="post">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="invitationId" value="@invitation.Id" />

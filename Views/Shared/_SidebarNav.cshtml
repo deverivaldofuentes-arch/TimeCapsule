@@ -1,70 +1,114 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var displayName = User.Identity?.Name ?? "Tu cuenta";
+    var trimmed = displayName.Trim();
+    var atIdx = trimmed.IndexOf('@');
+    var nameForInitials = atIdx > 0 ? trimmed[..atIdx] : trimmed;
+    var parts = nameForInitials.Split(new[] { ' ', '.', '_', '-' }, StringSplitOptions.RemoveEmptyEntries);
+    var initials = parts.Length >= 2
+        ? $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}"
+        : (nameForInitials.Length >= 2
+            ? nameForInitials[..2].ToUpperInvariant()
+            : (nameForInitials.Length == 1 ? nameForInitials.ToUpperInvariant() : "TC"));
+}
 <nav class="tc-sidebar-inner" aria-label="Navegación principal">
-    @{
-        var controller = ViewContext.RouteData.Values["controller"]?.ToString();
-    }
-    <a class="tc-brand-mark tc-sidebar-brand" asp-area="" asp-controller="Dashboard" asp-action="Index">
-        <span class="tc-wax-badge" aria-hidden="true">T</span>
-        <span>TimeCapsule</span>
-    </a>
+    <div class="d-grid gap-4">
+        <a class="tc-brand-mark tc-sidebar-brand" asp-area="" asp-controller="Dashboard" asp-action="Index">
+            <span class="tc-brand-seal" aria-hidden="true">
+                <partial name="_TcIcon" model='"hourglass"' />
+            </span>
+            <span class="d-flex flex-column">
+                <span class="tc-brand-title">TimeCapsule</span>
+                <span class="tc-brand-tag">DIARIO &amp; LEGADO</span>
+            </span>
+        </a>
 
-    <ul class="tc-sidebar-links" role="list">
-        <li>
-            <a class="tc-sidebar-link @(controller == "Home" || controller == "Dashboard" ? "tc-sidebar-link-active" : null)" asp-area="" asp-controller="Dashboard" asp-action="Index">
-                <span aria-hidden="true">⌂</span>
-                <span>Dashboard</span>
-            </a>
-        </li>
-        @if (User.Identity?.IsAuthenticated == true)
-        {
+        <ul class="tc-sidebar-links" role="list">
             <li>
-                <a class="tc-sidebar-link @(controller == "Goals" || controller == "Milestones" ? "tc-sidebar-link-active" : null)" asp-area="" asp-controller="Goals" asp-action="Index">
-                    <span aria-hidden="true">◎</span>
-                    <span>Objetivos</span>
+                <a class="tc-sidebar-link @(controller == "Home" || controller == "Dashboard" ? "tc-sidebar-link-active" : null)"
+                   asp-area="" asp-controller="Dashboard" asp-action="Index">
+                    <partial name="_TcIcon" model='"layout-dashboard"' />
+                    <span>Inicio</span>
                 </a>
             </li>
-            <li>
-                <a class="tc-sidebar-link @(controller == "Journal" ? "tc-sidebar-link-active" : null)" asp-area="" asp-controller="Journal" asp-action="Index">
-                    <span aria-hidden="true">◇</span>
-                    <span>Diario</span>
-                </a>
-            </li>
-            <li>
-                <a class="tc-sidebar-link @(controller == "SharedJourneys" ? "tc-sidebar-link-active" : null)" asp-area="" asp-controller="SharedJourneys" asp-action="Index">
-                    <span aria-hidden="true">♧</span>
-                    <span>Recorridos compartidos</span>
-                </a>
-            </li>
-            <li>
-                <a class="tc-sidebar-link @(controller == "TimeCapsules" ? "tc-sidebar-link-active" : null)" asp-area="" asp-controller="TimeCapsules" asp-action="Index">
-                    <span aria-hidden="true">◈</span>
-                    <span>Cápsulas</span>
-                </a>
-            </li>
-            <li>
-                <a class="tc-sidebar-link @(controller == "Profile" ? "tc-sidebar-link-active" : null)" asp-area="" asp-controller="Profile" asp-action="Index">
-                    <span aria-hidden="true">○</span>
-                    <span>Perfil</span>
-                </a>
-            </li>
-        }
-    </ul>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <li>
+                    <a class="tc-sidebar-link @(controller == "Journal" ? "tc-sidebar-link-active" : null)"
+                       asp-area="" asp-controller="Journal" asp-action="Index">
+                        <partial name="_TcIcon" model='"book-open"' />
+                        <span>Diario</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="tc-sidebar-link @(controller == "Goals" || controller == "Milestones" ? "tc-sidebar-link-active" : null)"
+                       asp-area="" asp-controller="Goals" asp-action="Index">
+                        <partial name="_TcIcon" model='"target"' />
+                        <span>Objetivos</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="tc-sidebar-link @(controller == "SharedJourneys" ? "tc-sidebar-link-active" : null)"
+                       asp-area="" asp-controller="SharedJourneys" asp-action="Index">
+                        <partial name="_TcIcon" model='"users"' />
+                        <span>Compartidos</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="tc-sidebar-link @(controller == "TimeCapsules" ? "tc-sidebar-link-active" : null)"
+                       asp-area="" asp-controller="TimeCapsules" asp-action="Index">
+                        <partial name="_TcIcon" model='"hourglass"' />
+                        <span>Cápsulas</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
 
     <div class="tc-sidebar-footer">
+        <hr class="tc-divider my-0" />
         @if (User.Identity?.IsAuthenticated == true)
         {
-            <div class="tc-sidebar-profile">
-                <span class="tc-user-avatar" aria-hidden="true">@((User.Identity.Name?.FirstOrDefault() ?? 'U').ToString().ToUpperInvariant())</span>
-                <span class="tc-sidebar-profile-name">@User.Identity.Name</span>
+            <a class="tc-sidebar-profile-row @(controller == "Profile" ? "tc-sidebar-profile-row-active" : null)"
+               asp-area="" asp-controller="Profile" asp-action="Index" title="Perfil y cuenta">
+                <span class="d-flex align-items-center gap-2 min-width-0">
+                    <span class="tc-user-avatar" aria-hidden="true">@initials</span>
+                    <span class="d-flex flex-column min-width-0">
+                        <span class="tc-sidebar-profile-name">@displayName</span>
+                        <span class="tc-sidebar-profile-role">Cuenta personal</span>
+                    </span>
+                </span>
+                <span class="tc-text-secondary" aria-hidden="true">
+                    <partial name="_TcIcon" model='"settings"' />
+                </span>
+            </a>
+
+            <div class="d-flex gap-2">
+                <button type="button" class="btn tc-theme-toggle flex-grow-1" data-tc-theme-toggle aria-label="Cambiar tema">
+                    <span aria-hidden="true" data-tc-theme-icon>◐</span>
+                    <span data-tc-theme-label>Tema claro</span>
+                </button>
             </div>
+
             <form asp-controller="Account" asp-action="Logout" method="post">
                 @Html.AntiForgeryToken()
-                <button type="submit" class="btn tc-btn-outline w-100">Cerrar sesión</button>
+                <button type="submit" class="btn tc-btn-outline w-100">
+                    <partial name="_TcIcon" model='"log-out"' />
+                    <span>Cerrar sesión</span>
+                </button>
             </form>
         }
         else
         {
-            <a class="btn tc-btn-primary w-100 mb-2" asp-controller="Account" asp-action="Login">Iniciar sesión</a>
-            <a class="btn tc-btn-outline w-100" asp-controller="Account" asp-action="Register">Crear cuenta</a>
+            <a class="btn tc-btn-primary w-100" asp-controller="Account" asp-action="Login">
+                <partial name="_TcIcon" model='"log-in"' />
+                <span>Iniciar sesión</span>
+            </a>
+            <a class="btn tc-btn-outline w-100" asp-controller="Account" asp-action="Register">
+                <partial name="_TcIcon" model='"sparkles"' />
+                <span>Crear cuenta</span>
+            </a>
         }
     </div>
 </nav>

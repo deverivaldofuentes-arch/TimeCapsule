@@ -1,13 +1,25 @@
 @if (TempData["ToastSuccess"] is string successMessage && !string.IsNullOrWhiteSpace(successMessage))
 {
-    <div class="tc-alert-success mb-4 d-flex justify-content-between align-items-center gap-2" role="status">
-        <span>@successMessage</span>
+    <div class="tc-toast-banner mb-4 d-flex justify-content-between align-items-center gap-3" role="status">
+        <div class="d-flex align-items-center gap-2">
+            <span style="color: var(--tc-success-text);" aria-hidden="true">
+                <partial name="_TcIcon" model='"circle-check"' />
+            </span>
+            <span class="small fw-semibold">@successMessage</span>
+        </div>
+        <button type="button" class="btn-close btn-sm" aria-label="Cerrar aviso" onclick="this.closest('[role=status]').remove()"></button>
     </div>
 }
 
 @if (TempData["ToastError"] is string errorMessage && !string.IsNullOrWhiteSpace(errorMessage))
 {
-    <div class="tc-alert-danger mb-4 d-flex justify-content-between align-items-center gap-2" role="alert">
-        <span>@errorMessage</span>
+    <div class="tc-toast-banner tc-toast-banner-error mb-4 d-flex justify-content-between align-items-center gap-3" role="alert">
+        <div class="d-flex align-items-center gap-2">
+            <span style="color: var(--tc-danger);" aria-hidden="true">
+                <partial name="_TcIcon" model='"circle-alert"' />
+            </span>
+            <span class="small fw-semibold">@errorMessage</span>
+        </div>
+        <button type="button" class="btn-close btn-sm" aria-label="Cerrar alerta" onclick="this.closest('[role=alert]').remove()"></button>
     </div>
 }

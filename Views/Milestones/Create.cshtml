@@ -1,6 +1,7 @@
 @model CreateMilestoneViewModel
 @{
     ViewData["Title"] = "Nuevo hito";
+    ViewData["MobileHeaderTitle"] = "Nuevo hito";
 }
 
 @section Styles {
@@ -11,15 +12,16 @@
 <div class="row justify-content-center">
     <div class="col-lg-8">
         <div class="mb-3">
-            <a asp-controller="Goals" asp-action="Details" asp-route-id="@Model.GoalId" class="small text-decoration-none">
-                &larr; Volver a @Model.GoalTitle
+            <a asp-controller="Goals" asp-action="Details" asp-route-id="@Model.GoalId" class="small fw-semibold text-decoration-none d-inline-flex align-items-center gap-1">
+                <partial name="_TcIcon" model='"arrow-left"' />
+                <span>Volver a @Model.GoalTitle</span>
             </a>
         </div>
 
         <div class="tc-card p-4 p-md-5">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                <h1 class="font-editorial h2 mb-0">Agregar hito</h1>
-                <span class="badge rounded-pill @(Model.GoalProgressMode == GoalProgressMode.Automatic ? "tc-mode-badge-automatic" : "tc-mode-badge-manual")">
+                <h1 class="font-editorial fw-bold h3 mb-0">Agregar hito</h1>
+                <span class="tc-pill @(Model.GoalProgressMode == GoalProgressMode.Automatic ? "tc-pill-shared" : "tc-pill-subtle")">
                     Objetivo @(Model.GoalProgressMode == GoalProgressMode.Automatic ? "Automático" : "Manual")
                 </span>
             </div>
@@ -33,7 +35,10 @@
 
             @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
             {
-                <div asp-validation-summary="ModelOnly" class="tc-alert-danger mb-3" role="alert"></div>
+                <div class="tc-alert-danger mb-3 d-flex align-items-start gap-2" role="alert">
+                    <span class="mt-1" aria-hidden="true"><partial name="_TcIcon" model='"circle-alert"' /></span>
+                    <div asp-validation-summary="ModelOnly" class="flex-grow-1"></div>
+                </div>
             }
 
             <form asp-action="Create" method="post" data-tc-milestone-form novalidate>
@@ -41,19 +46,19 @@
                 <input asp-for="GoalId" type="hidden" />
 
                 <div class="mb-3">
-                    <label asp-for="Title" class="form-label fw-medium"></label>
+                    <label asp-for="Title" class="form-label fw-semibold small"></label>
                     <input asp-for="Title" class="form-control tc-input" placeholder="Ej. Completar las primeras 4 semanas de entrenamiento" />
                     <span asp-validation-for="Title"></span>
                 </div>
 
                 <div class="mb-3">
-                    <label asp-for="Description" class="form-label fw-medium"></label>
+                    <label asp-for="Description" class="form-label fw-semibold small"></label>
                     <textarea asp-for="Description" rows="3" class="form-control tc-input" placeholder="Detalles o criterios para considerar este hito completado..."></textarea>
                     <span asp-validation-for="Description"></span>
                 </div>
 
                 <div class="mb-4">
-                    <label asp-for="DueDate" class="form-label fw-medium"></label>
+                    <label asp-for="DueDate" class="form-label fw-semibold small"></label>
                     <input asp-for="DueDate" type="date" class="form-control tc-input" />
                     <div class="form-text small tc-muted-aa">
                         Si se define, no puede ser anterior al inicio del objetivo (@Model.GoalStartDate.ToString("dd/MM/yyyy")).
@@ -61,13 +66,12 @@
                     <span asp-validation-for="DueDate"></span>
                 </div>
 
-                <div class="d-flex flex-wrap gap-2">
-                    <button type="submit" class="btn tc-btn-primary px-4" data-tc-loading-text="Guardando hito...">
-                        Guardar hito
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                    <a asp-controller="Goals" asp-action="Details" asp-route-id="@Model.GoalId" class="btn tc-btn-outline">Cancelar</a>
+                    <button type="submit" class="btn tc-btn-primary" data-tc-loading-text="Guardando hito...">
+                        <partial name="_TcIcon" model='"check"' />
+                        <span>Guardar hito</span>
                     </button>
-                    <a asp-controller="Goals" asp-action="Details" asp-route-id="@Model.GoalId" class="btn tc-btn-outline d-inline-flex align-items-center px-4">
-                        Cancelar
-                    </a>
                 </div>
             </form>
         </div>

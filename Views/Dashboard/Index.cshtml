@@ -1,157 +1,271 @@
 @model DashboardViewModel
 @{
     ViewData["Title"] = "Inicio";
+    ViewData["MobileHeaderTitle"] = $"Hola, {Model.DisplayName}";
+
+    var readyCapsules = Model.Capsules.Where(c => c.Status == TimeCapsuleStatus.Available).ToList();
+    var sealedCapsules = Model.Capsules.Where(c => c.Status == TimeCapsuleStatus.Sealed).ToList();
+    var openedCapsules = Model.Capsules.Where(c => c.Status == TimeCapsuleStatus.Opened).ToList();
+    var spotlightCapsule = readyCapsules.FirstOrDefault();
+    var upcomingSealed = sealedCapsules.FirstOrDefault();
+
+    var isEmptyFirstUse = Model.ActiveGoalCount == 0
+        && Model.Goals.Count == 0
+        && Model.UpcomingMilestones.Count == 0
+        && Model.RecentEntries.Count == 0
+        && Model.Capsules.Count == 0;
+
+    var hour = DateTime.Now.Hour;
+    var greeting = hour < 12 ? "Buenos días" : (hour < 19 ? "Buenas tardes" : "Buenas noches");
 }
 
-<header class="mb-4">
-    <h1 class="font-editorial h2 mb-1">Hola, @Model.DisplayName</h1>
-    <p class="tc-muted-aa mb-0">Un resumen de tus objetivos, recuerdos y próximos momentos.</p>
+<header class="tc-page-header">
+    <div>
+        @if (isEmptyFirstUse)
+        {
+            <h1 class="tc-page-title">Tu cuaderno comienza hoy, @Model.DisplayName</h1>
+            <p class="tc-page-subtitle">Aún no tienes entradas, metas ni cápsulas. Elige por dónde empezar.</p>
+        }
+        else
+        {
+            <h1 class="tc-page-title">@greeting, @Model.DisplayName</h1>
+            <p class="tc-page-subtitle tc-tabular">
+                Tienes @readyCapsules.Count cápsula@(readyCapsules.Count == 1 ? "" : "s") lista@(readyCapsules.Count == 1 ? "" : "s") para abrir y @Model.UpcomingMilestoneCount hito@(Model.UpcomingMilestoneCount == 1 ? "" : "s") próximo@(Model.UpcomingMilestoneCount == 1 ? "" : "s").
+            </p>
+        }
+    </div>
+    <div class="tc-page-actions">
+        <button type="button" class="btn tc-icon-btn d-none d-xl-inline-flex"
+                data-tc-theme-toggle aria-label="Cambiar tema">
+            <span aria-hidden="true" data-tc-theme-icon>◐</span>
+        </button>
+        <a asp-controller="Journal" asp-action="Create" class="btn tc-btn-primary">
+            <partial name="_TcIcon" model='"pencil"' />
+            <span>Nueva entrada</span>
+        </a>
+    </div>
 </header>
 
-<section class="row g-3 mb-4" aria-label="Resumen">
-    <div class="col-6 col-lg-3">
-        <div class="tc-card p-3 p-md-4 h-100">
-            <p class="small tc-muted-aa mb-1">Objetivos activos</p>
-            <p class="font-editorial h2 mb-0">@Model.ActiveGoalCount</p>
-        </div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="tc-card p-3 p-md-4 h-100">
-            <p class="small tc-muted-aa mb-1">Próximos hitos</p>
-            <p class="font-editorial h2 mb-0">@Model.UpcomingMilestoneCount</p>
-        </div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <a asp-controller="Journal" asp-action="Index" class="tc-card p-3 p-md-4 h-100 d-block text-decoration-none text-reset">
-            <p class="small tc-muted-aa mb-1">Diario</p>
-            <span class="fw-semibold">Ver recuerdos →</span>
-        </a>
-    </div>
-    <div class="col-6 col-lg-3">
-        <a asp-controller="SharedJourneys" asp-action="Index" class="tc-card p-3 p-md-4 h-100 d-block text-decoration-none text-reset">
-            <p class="small tc-muted-aa mb-1">Recorridos</p>
-            <span class="fw-semibold">Ver espacios →</span>
-        </a>
-    </div>
+<section class="tc-quick-strip" aria-label="Accesos rápidos">
+    <a asp-controller="Journal" asp-action="Create" class="tc-quick-card">
+        <span class="tc-quick-icon tc-quick-icon-journal" aria-hidden="true">
+            <partial name="_TcIcon" model='"book-open"' />
+        </span>
+        <span class="d-flex flex-column">
+            <span class="fw-semibold small">Escribir en Journal</span>
+            <span class="small tc-muted-aa tc-tabular">@Model.RecentEntries.Count recuerdo@(Model.RecentEntries.Count == 1 ? "" : "s") reciente@(Model.RecentEntries.Count == 1 ? "" : "s")</span>
+        </span>
+    </a>
+
+    <a asp-controller="Goals" asp-action="Create" class="tc-quick-card">
+        <span class="tc-quick-icon tc-quick-icon-goals" aria-hidden="true">
+            <partial name="_TcIcon" model='"target"' />
+        </span>
+        <span class="d-flex flex-column">
+            <span class="fw-semibold small">Nuevo Objetivo</span>
+            <span class="small tc-muted-aa tc-tabular">@Model.ActiveGoalCount activo@(Model.ActiveGoalCount == 1 ? "" : "s")</span>
+        </span>
+    </a>
+
+    <a asp-controller="SharedJourneys" asp-action="Index" class="tc-quick-card">
+        <span class="tc-quick-icon tc-quick-icon-shared" aria-hidden="true">
+            <partial name="_TcIcon" model='"users"' />
+        </span>
+        <span class="d-flex flex-column">
+            <span class="fw-semibold small">Shared Journeys</span>
+            <span class="small tc-muted-aa">Espacios colaborativos</span>
+        </span>
+    </a>
+
+    <a asp-controller="TimeCapsules" asp-action="Create" class="tc-quick-card">
+        <span class="tc-quick-icon tc-quick-icon-capsule" aria-hidden="true">
+            <partial name="_TcIcon" model='"hourglass"' />
+        </span>
+        <span class="d-flex flex-column">
+            <span class="fw-semibold small">Sellar Cápsula</span>
+            <span class="small tc-muted-aa tc-tabular">@readyCapsules.Count lista@(readyCapsules.Count == 1 ? "" : "s") para abrir hoy</span>
+        </span>
+    </a>
 </section>
 
-<div class="row g-4">
-    <section class="col-12 col-lg-6">
-        <div class="tc-card p-4 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h2 class="font-editorial h4 mb-0">Objetivos activos</h2>
-                <a asp-controller="Goals" asp-action="Index" class="small text-decoration-none">Ver todos</a>
-            </div>
-            @if (Model.Goals.Count == 0)
-            {
-                <p class="tc-muted-aa mb-0">No tienes objetivos activos.</p>
-            }
-            else
-            {
-                <div class="d-grid gap-3">
-                    @foreach (var goal in Model.Goals)
-                    {
-                        <a asp-controller="Goals" asp-action="Details" asp-route-id="@goal.Id" class="text-decoration-none text-reset">
-                            <div class="d-flex justify-content-between gap-3 mb-1">
-                                <span class="fw-medium">@goal.Title</span>
-                                <span class="small tc-muted-aa">@goal.Progress%</span>
-                            </div>
-                            <div class="progress" role="progressbar" aria-label="@goal.Title" aria-valuenow="@goal.Progress" aria-valuemin="0" aria-valuemax="100">
-                                <div class="progress-bar" style="width: @goal.Progress%"></div>
-                            </div>
-                            @if (goal.SharedJourneyName is not null)
-                            {
-                                <span class="small tc-muted-aa">@goal.SharedJourneyName</span>
-                            }
-                        </a>
-                    }
+@if (isEmptyFirstUse)
+{
+    ViewData["EmptyStateTitle"] = "Un espacio sereno para tu historia";
+    ViewData["EmptyStateDescription"] = "Escribe tu primer recuerdo en el Journal, define un objetivo con hitos o sella una carta para tu yo del futuro.";
+    ViewData["EmptyStatePrimaryText"] = "Escribir primer recuerdo";
+    ViewData["EmptyStatePrimaryUrl"] = Url.Action("Create", "Journal");
+    ViewData["EmptyStateSecondaryText"] = "Crear primera cápsula";
+    ViewData["EmptyStateSecondaryUrl"] = Url.Action("Create", "TimeCapsules");
+    ViewData["EmptyStateIcon"] = "book-open";
+    <partial name="_EmptyStatePartial" />
+}
+else
+{
+    <div class="tc-dashboard-grid">
+        <div class="tc-dashboard-main">
+            <section class="tc-card p-4" aria-labelledby="dashboard-goals-heading">
+                <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+                    <h2 id="dashboard-goals-heading" class="font-editorial fw-bold h5 mb-0">Objetivos en progreso</h2>
+                    <a asp-controller="Goals" asp-action="Index" class="small fw-semibold text-decoration-none">Ver todos →</a>
                 </div>
-            }
-        </div>
-    </section>
 
-    <section class="col-12 col-lg-6">
-        <div class="tc-card p-4 h-100">
-            <h2 class="font-editorial h4 mb-3">Próximos hitos</h2>
-            @if (Model.UpcomingMilestones.Count == 0)
+                @if (Model.Goals.Count == 0)
+                {
+                    <div class="tc-surface-inset p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <div>
+                            <p class="fw-semibold mb-1 small">Aún no tienes objetivos activos</p>
+                            <p class="small tc-muted-aa mb-0">Define una meta personal o compartida para seguir tu avance.</p>
+                        </div>
+                        <a asp-controller="Goals" asp-action="Create" class="btn tc-btn-primary btn-sm">Nuevo objetivo</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="row g-3">
+                        @foreach (var goal in Model.Goals.Take(2))
+                        {
+                            <div class="col-12 col-md-6">
+                                <a asp-controller="Goals" asp-action="Details" asp-route-id="@goal.Id" class="tc-goal-card-v2 h-100 text-decoration-none text-reset">
+                                    <div class="d-flex justify-content-between align-items-center gap-2">
+                                        @if (!string.IsNullOrWhiteSpace(goal.SharedJourneyName))
+                                        {
+                                            <span class="tc-pill tc-pill-shared">
+                                                <partial name="_TcIcon" model='"users"' />
+                                                <span>@goal.SharedJourneyName</span>
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="tc-pill tc-pill-goals">
+                                                <partial name="_TcIcon" model='"target"' />
+                                                <span>Personal</span>
+                                            </span>
+                                        }
+                                        <span class="small fw-bold tc-tabular" style="color: var(--tc-success-text);">@goal.Progress%</span>
+                                    </div>
+                                    <h3 class="font-editorial fw-bold mb-0" style="font-size: 1.0625rem;">@goal.Title</h3>
+                                    <div class="tc-goal-progress-track mt-auto" role="progressbar" aria-label="@goal.Title" aria-valuenow="@goal.Progress" aria-valuemin="0" aria-valuemax="100">
+                                        <div class="tc-goal-progress-fill" style="width: @goal.Progress%;"></div>
+                                    </div>
+                                </a>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+
+            <section class="tc-card p-4" aria-labelledby="dashboard-activity-heading">
+                <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+                    <h2 id="dashboard-activity-heading" class="font-editorial fw-bold h5 mb-0">Próximos hitos y actividad reciente</h2>
+                    <a asp-controller="Journal" asp-action="Index" class="small fw-semibold text-decoration-none">Ver diario →</a>
+                </div>
+
+                @if (Model.UpcomingMilestones.Count == 0 && Model.RecentEntries.Count == 0)
+                {
+                    <p class="small tc-muted-aa mb-0">No hay hitos próximos ni recuerdos recientes todavía.</p>
+                }
+                else
+                {
+                    <div class="d-grid">
+                        @foreach (var milestone in Model.UpcomingMilestones.Take(3))
+                        {
+                            <a asp-controller="Goals" asp-action="Details" asp-route-id="@milestone.GoalId"
+                               class="d-flex justify-content-between align-items-center gap-3 py-2 border-bottom text-decoration-none text-reset">
+                                <span class="d-flex align-items-center gap-2 min-width-0">
+                                    <span style="color: var(--tc-success-text);" aria-hidden="true">
+                                        <partial name="_TcIcon" model='"target"' />
+                                    </span>
+                                    <span class="small fw-medium text-truncate">@milestone.Title</span>
+                                </span>
+                                <span class="tc-pill tc-pill-goals tc-tabular flex-shrink-0">@milestone.DueDate.ToString("dd MMM")</span>
+                            </a>
+                        }
+                        @foreach (var entry in Model.RecentEntries.Take(3))
+                        {
+                            <a asp-controller="Journal" asp-action="Details" asp-route-id="@entry.Id"
+                               class="d-flex justify-content-between align-items-center gap-3 py-2 border-bottom text-decoration-none text-reset">
+                                <span class="d-flex align-items-center gap-2 min-width-0">
+                                    <span style="color: var(--tc-accent-interactive);" aria-hidden="true">
+                                        <partial name="_TcIcon" model='"book-open"' />
+                                    </span>
+                                    <span class="small fw-medium text-truncate">@entry.Title</span>
+                                </span>
+                                <span class="small tc-muted-aa tc-tabular flex-shrink-0">@entry.EntryDateLocal.ToString("dd MMM yyyy")</span>
+                            </a>
+                        }
+                    </div>
+                }
+            </section>
+        </div>
+
+        <aside class="tc-dashboard-aside" aria-label="Cápsulas del tiempo">
+            @if (spotlightCapsule is not null)
             {
-                <p class="tc-muted-aa mb-0">No hay hitos próximos con fecha asignada.</p>
+                <section class="tc-capsule-ready d-grid gap-3" aria-labelledby="dashboard-ready-capsule">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="tc-pill tc-pill-ready">
+                            <partial name="_TcIcon" model='"sparkles"' />
+                            <span>Lista para abrir hoy</span>
+                        </span>
+                        <span class="tc-wax-badge tc-wax-badge-sm" style="border-color: var(--tc-wax-seal-gold);" aria-hidden="true">
+                            <partial name="_TcIcon" model='"sparkles"' />
+                        </span>
+                    </div>
+                    <h2 id="dashboard-ready-capsule" class="font-editorial fw-bold h5 mb-0">@spotlightCapsule.Title</h2>
+                    <p class="small tc-muted-aa mb-0 tc-tabular">
+                        Disponible desde el @spotlightCapsule.OpeningDateLocal.ToString("dd 'de' MMMM 'de' yyyy").
+                    </p>
+                    <a asp-controller="TimeCapsules" asp-action="Details" asp-route-id="@spotlightCapsule.Id" class="btn tc-wax-button w-100">
+                        <partial name="_TcIcon" model='"lock-open"' />
+                        <span>Romper sello y abrir</span>
+                    </a>
+                </section>
             }
             else
             {
-                <ul class="list-unstyled d-grid gap-3 mb-0">
-                    @foreach (var milestone in Model.UpcomingMilestones)
-                    {
-                        <li>
-                            <a asp-controller="Goals" asp-action="Details" asp-route-id="@milestone.GoalId" class="text-decoration-none text-reset fw-medium">@milestone.Title</a>
-                            <p class="small tc-muted-aa mb-0">@milestone.GoalTitle · @milestone.DueDate.ToString("dd/MM/yyyy")</p>
-                        </li>
-                    }
-                </ul>
+                <section class="tc-capsule-ready d-grid gap-3" aria-labelledby="dashboard-capsules-cta">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="tc-pill tc-pill-ready">
+                            <partial name="_TcIcon" model='"hourglass"' />
+                            <span>Cápsulas del tiempo</span>
+                        </span>
+                        <span class="tc-wax-badge tc-wax-badge-sm" style="border-color: var(--tc-wax-seal-gold);" aria-hidden="true">
+                            <partial name="_TcIcon" model='"hourglass"' />
+                        </span>
+                    </div>
+                    <h2 id="dashboard-capsules-cta" class="font-editorial fw-bold h5 mb-0">Una carta para el futuro</h2>
+                    <p class="small tc-muted-aa mb-0">
+                        @(openedCapsules.Count > 0 ? $"Tienes {openedCapsules.Count} cápsula(s) abierta(s) en tu archivo." : "Guarda un mensaje protegido que solo podrá abrirse en la fecha elegida.")
+                    </p>
+                    <a asp-controller="TimeCapsules" asp-action="Create" class="btn tc-wax-button w-100">
+                        <partial name="_TcIcon" model='"hourglass"' />
+                        <span>Sellar nueva cápsula</span>
+                    </a>
+                </section>
             }
-        </div>
-    </section>
 
-    <section class="col-12 col-lg-6">
-        <div class="tc-card p-4 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h2 class="font-editorial h4 mb-0">Recuerdos recientes</h2>
-                <a asp-controller="Journal" asp-action="Index" class="small text-decoration-none">Ver diario</a>
-            </div>
-            @if (Model.RecentEntries.Count == 0)
+            @if (upcomingSealed is not null)
             {
-                <p class="tc-muted-aa mb-0">Todavía no hay recuerdos para mostrar.</p>
+                var daysRemaining = Math.Max(0, (int)Math.Ceiling((upcomingSealed.OpeningDateLocal.UtcDateTime - DateTime.UtcNow).TotalDays));
+                <section class="tc-capsule-sealed d-grid gap-3" aria-label="Próxima cápsula sellada">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="tc-pill tc-pill-sealed">
+                            <partial name="_TcIcon" model='"lock"' />
+                            <span>Sellada hasta @upcomingSealed.OpeningDateLocal.Year</span>
+                        </span>
+                        <span class="tc-wax-badge tc-wax-badge-sm" aria-hidden="true">TC</span>
+                    </div>
+                    <h3 class="font-editorial fw-bold mb-0" style="font-size: 1.125rem;">@upcomingSealed.Title</h3>
+                    <p class="small fw-semibold mb-0 tc-tabular" style="color: var(--tc-wax-seal);">
+                        Faltan @daysRemaining día@(daysRemaining == 1 ? "" : "s") · Se abre el @upcomingSealed.OpeningDateLocal.ToString("dd MMM yyyy")
+                    </p>
+                    <hr class="tc-divider my-0" />
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                        <span class="small tc-muted-aa">Contenido protegido</span>
+                        <a asp-controller="TimeCapsules" asp-action="Details" asp-route-id="@upcomingSealed.Id" class="small fw-semibold text-decoration-none">Ver estado →</a>
+                    </div>
+                </section>
             }
-            else
-            {
-                <ul class="list-unstyled d-grid gap-3 mb-0">
-                    @foreach (var entry in Model.RecentEntries)
-                    {
-                        <li>
-                            <a asp-controller="Journal" asp-action="Details" asp-route-id="@entry.Id" class="text-decoration-none fw-medium">@entry.Title</a>
-                            <p class="small tc-muted-aa mb-0">@entry.EntryDateLocal.ToString("dd/MM/yyyy HH:mm")</p>
-                        </li>
-                    }
-                </ul>
-            }
-        </div>
-    </section>
-
-    <section class="col-12 col-lg-6">
-        <div class="tc-card p-4 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h2 class="font-editorial h4 mb-0">Tus cápsulas</h2>
-                <a asp-controller="TimeCapsules" asp-action="Index" class="small text-decoration-none">Ver todas</a>
-            </div>
-            @if (Model.Capsules.Count == 0)
-            {
-                <p class="tc-muted-aa mb-0">Todavía no has sellado cápsulas.</p>
-            }
-            else
-            {
-                <ul class="list-unstyled d-grid gap-3 mb-0">
-                    @foreach (var capsule in Model.Capsules)
-                    {
-                        <li>
-                            <a asp-controller="TimeCapsules" asp-action="Details" asp-route-id="@capsule.Id" class="text-decoration-none fw-medium">@capsule.Title</a>
-                            <p class="small tc-muted-aa mb-0">
-                                @if (capsule.Status == TimeCapsuleStatus.Opened)
-                                {
-                                    <span>Abierta</span>
-                                }
-                                else if (capsule.Status == TimeCapsuleStatus.Available)
-                                {
-                                    <span>Disponible para abrir</span>
-                                }
-                                else
-                                {
-                                    <span>Se abre el @capsule.OpeningDateLocal.ToString("dd/MM/yyyy HH:mm")</span>
-                                }
-                            </p>
-                        </li>
-                    }
-                </ul>
-            }
-        </div>
-    </section>
-</div>
+        </aside>
+    </div>
+}

@@ -1,49 +1,204 @@
 @model TimeCapsuleIndexViewModel
 @{
     ViewData["Title"] = "Cápsulas";
+    ViewData["MobileHeaderTitle"] = "Cápsulas";
+
+    var readyList = Model.Capsules.Where(c => c.Status == TimeCapsuleStatus.Available).ToList();
+    var sealedList = Model.Capsules.Where(c => c.Status == TimeCapsuleStatus.Sealed).ToList();
+    var openedList = Model.Capsules.Where(c => c.Status == TimeCapsuleStatus.Opened).ToList();
+    var heroReady = readyList.FirstOrDefault();
+    var nextSealed = sealedList.OrderBy(c => c.OpeningDateLocal).FirstOrDefault();
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+<header class="tc-page-header">
     <div>
-        <h1 class="font-editorial h2 mb-1">Cápsulas del tiempo</h1>
-        <p class="tc-muted-aa mb-0">Mensajes personales protegidos hasta la fecha que elijas.</p>
+        <h1 class="tc-page-title">Cápsulas del Tiempo</h1>
+        <p class="tc-page-subtitle">Mensajes, cartas y fotografías selladas para encontrarse con el futuro.</p>
     </div>
-    <a asp-action="Create" class="btn tc-btn-primary px-4">Sellar una cápsula</a>
-</div>
+    <div class="tc-page-actions">
+        <a asp-action="Create" class="btn tc-wax-button">
+            <partial name="_TcIcon" model='"hourglass"' />
+            <span>Crear nueva cápsula</span>
+        </a>
+    </div>
+</header>
 
 @if (Model.Capsules.Count == 0)
 {
-    <section class="tc-card p-4 p-md-5 text-center">
-        <h2 class="font-editorial h4 mb-2">Aún no has creado cápsulas</h2>
-        <p class="tc-muted-aa mb-4">Guarda un mensaje para abrirlo en el futuro.</p>
-        <a asp-action="Create" class="btn tc-btn-primary">Crear cápsula</a>
-    </section>
+    ViewData["EmptyStateTitle"] = "Aún no has creado cápsulas";
+    ViewData["EmptyStateDescription"] = "Guarda una carta personal protegida por fecha que permanecerá sellada hasta el día que elijas.";
+    ViewData["EmptyStatePrimaryText"] = "Sellar primera cápsula";
+    ViewData["EmptyStatePrimaryUrl"] = Url.Action("Create");
+    ViewData["EmptyStateSecondaryText"] = null;
+    ViewData["EmptyStateIcon"] = "hourglass";
+    <partial name="_EmptyStatePartial" />
 }
 else
 {
-    <div class="d-grid gap-3">
-        @foreach (var capsule in Model.Capsules)
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div class="d-flex flex-wrap gap-2" role="tablist" aria-label="Filtrar cápsulas por estado">
+            <button type="button" class="tc-pill tc-pill-sealed tc-tabular" data-tc-cap-filter="all" aria-pressed="true">
+                <partial name="_TcIcon" model='"hourglass"' />
+                <span>Todas (@Model.Capsules.Count)</span>
+            </button>
+            <button type="button" class="tc-pill tc-pill-ready tc-tabular" data-tc-cap-filter="available" aria-pressed="false">
+                <partial name="_TcIcon" model='"sparkles"' />
+                <span>Listas para abrir (@readyList.Count)</span>
+            </button>
+            <button type="button" class="tc-pill tc-pill-neutral tc-tabular" data-tc-cap-filter="sealed" aria-pressed="false">
+                <partial name="_TcIcon" model='"lock"' />
+                <span>Selladas (@sealedList.Count)</span>
+            </button>
+            <button type="button" class="tc-pill tc-pill-neutral tc-tabular" data-tc-cap-filter="opened" aria-pressed="false">
+                <partial name="_TcIcon" model='"lock-open"' />
+                <span>Desbloqueadas (@openedList.Count)</span>
+            </button>
+        </div>
+
+        @if (nextSealed is not null)
         {
-            <article class="tc-card p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
-                <div>
-                    <p class="small tc-muted-aa mb-1">
-                        @switch (capsule.Status)
-                        {
-                            case TimeCapsuleStatus.Sealed:
-                                <span>Sellada · Se abre el @capsule.OpeningDateLocal.ToString("dd/MM/yyyy HH:mm")</span>
-                                break;
-                            case TimeCapsuleStatus.Available:
-                                <span>Disponible para abrir desde el @capsule.OpeningDateLocal.ToString("dd/MM/yyyy HH:mm")</span>
-                                break;
-                            default:
-                                <span>Abierta · @capsule.OpeningDateLocal.ToString("dd/MM/yyyy HH:mm")</span>
-                                break;
-                        }
-                    </p>
-                    <h2 class="font-editorial h4 mb-0">@capsule.Title</h2>
-                </div>
-                <a asp-action="Details" asp-route-id="@capsule.Id" class="btn tc-btn-outline">Ver estado</a>
-            </article>
+            <span class="small fw-medium tc-muted-aa tc-tabular">
+                Próxima apertura: @nextSealed.OpeningDateLocal.ToString("dd 'de' MMMM 'de' yyyy")
+            </span>
         }
     </div>
+
+    @if (heroReady is not null)
+    {
+        <section class="tc-capsule-ready p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3" aria-label="Cápsula destacada lista para abrir">
+            <div class="d-flex align-items-center gap-3">
+                <span class="tc-wax-seal-md tc-tabular" aria-hidden="true">@heroReady.CreatedAtLocal.Year</span>
+                <div class="d-grid gap-1">
+                    <span class="tc-pill tc-pill-ready" style="width: fit-content;">
+                        <partial name="_TcIcon" model='"sparkles"' />
+                        <span>Disponible para abrir hoy</span>
+                    </span>
+                    <h2 class="font-editorial fw-bold mb-0" style="font-size: 1.375rem;">@heroReady.Title</h2>
+                    <p class="small tc-muted-aa mb-0 tc-tabular">
+                        Guardada el @heroReady.CreatedAtLocal.ToString("dd MMM yyyy") · Lista desde el @heroReady.OpeningDateLocal.ToString("dd MMM yyyy HH:mm")
+                    </p>
+                </div>
+            </div>
+            <a asp-action="Details" asp-route-id="@heroReady.Id" class="btn tc-wax-button">
+                <partial name="_TcIcon" model='"lock-open"' />
+                <span>Romper sello y abrir</span>
+            </a>
+        </section>
+    }
+
+    <div class="row g-3" id="tc-capsules-grid">
+        @foreach (var capsule in Model.Capsules)
+        {
+            var stateKey = capsule.Status switch
+            {
+                TimeCapsuleStatus.Available => "available",
+                TimeCapsuleStatus.Sealed => "sealed",
+                _ => "opened"
+            };
+            <div class="col-12 col-md-6 col-xl-4" data-tc-cap-card="@stateKey">
+                @if (capsule.Status == TimeCapsuleStatus.Sealed)
+                {
+                    var daysRemaining = Math.Max(0, (int)Math.Ceiling((capsule.OpeningDateLocal.UtcDateTime - DateTime.UtcNow).TotalDays));
+                    <article class="tc-capsule-sealed h-100 d-flex flex-column gap-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="tc-pill tc-pill-sealed tc-tabular">
+                                <partial name="_TcIcon" model='"lock"' />
+                                <span>Sellada hasta @capsule.OpeningDateLocal.Year</span>
+                            </span>
+                            <span class="tc-wax-badge tc-wax-badge-sm" aria-hidden="true">TC</span>
+                        </div>
+                        <h2 class="font-editorial fw-bold mb-0" style="font-size: 1.125rem;">@capsule.Title</h2>
+                        <p class="small fw-semibold mb-0 tc-tabular" style="color: var(--tc-wax-seal);">
+                            Faltan @daysRemaining día@(daysRemaining == 1 ? "" : "s") · Se abre el @capsule.OpeningDateLocal.ToString("dd MMM yyyy")
+                        </p>
+                        <hr class="tc-divider mt-auto mb-0" />
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+                            <span class="small tc-muted-aa tc-tabular">Sellada el @capsule.CreatedAtLocal.ToString("dd MMM yyyy")</span>
+                            <a asp-action="Details" asp-route-id="@capsule.Id" class="btn tc-btn-outline btn-sm">Ver estado</a>
+                        </div>
+                    </article>
+                }
+                else if (capsule.Status == TimeCapsuleStatus.Available)
+                {
+                    <article class="tc-capsule-ready h-100 d-flex flex-column gap-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="tc-pill tc-pill-ready">
+                                <partial name="_TcIcon" model='"sparkles"' />
+                                <span>Lista para abrir</span>
+                            </span>
+                            <span class="tc-wax-badge tc-wax-badge-sm" style="border-color: var(--tc-wax-seal-gold);" aria-hidden="true">
+                                <partial name="_TcIcon" model='"sparkles"' />
+                            </span>
+                        </div>
+                        <h2 class="font-editorial fw-bold mb-0" style="font-size: 1.125rem;">@capsule.Title</h2>
+                        <p class="small tc-muted-aa mb-0 tc-tabular">
+                            Disponible desde el @capsule.OpeningDateLocal.ToString("dd MMM yyyy HH:mm")
+                        </p>
+                        <div class="mt-auto pt-2">
+                            <a asp-action="Details" asp-route-id="@capsule.Id" class="btn tc-wax-button w-100">
+                                <partial name="_TcIcon" model='"lock-open"' />
+                                <span>Romper sello · Abrir cápsula</span>
+                            </a>
+                        </div>
+                    </article>
+                }
+                else
+                {
+                    <article class="tc-capsule-unlocked h-100 d-flex flex-column gap-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="tc-pill tc-pill-unlocked tc-tabular">
+                                <partial name="_TcIcon" model='"lock-open"' />
+                                <span>Desbloqueada · @capsule.OpeningDateLocal.ToString("dd MMM yyyy")</span>
+                            </span>
+                            <span class="tc-user-avatar" style="background-color: var(--tc-success-soft); color: var(--tc-success-text); border-color: var(--tc-success);" aria-hidden="true">OK</span>
+                        </div>
+                        <h2 class="font-editorial fw-bold mb-0" style="font-size: 1.125rem;">@capsule.Title</h2>
+                        <p class="small tc-muted-aa mb-0 tc-tabular">
+                            Escrita el @capsule.CreatedAtLocal.ToString("dd MMM yyyy")
+                        </p>
+                        <div class="mt-auto pt-2">
+                            <a asp-action="Details" asp-route-id="@capsule.Id" class="btn tc-btn-outline w-100">
+                                <partial name="_TcIcon" model='"book-open"' />
+                                <span>Volver a leer</span>
+                            </a>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </div>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            var buttons = document.querySelectorAll('[data-tc-cap-filter]');
+            var cards = document.querySelectorAll('[data-tc-cap-card]');
+            if (!buttons.length || !cards.length) return;
+            buttons.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var filter = btn.getAttribute('data-tc-cap-filter');
+                    cards.forEach(function (card) {
+                        var show = filter === 'all' || card.getAttribute('data-tc-cap-card') === filter;
+                        card.classList.toggle('d-none', !show);
+                    });
+                    buttons.forEach(function (b) {
+                        var active = b === btn;
+                        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                        if (active) {
+                            b.classList.remove('tc-pill-neutral');
+                            if (b.getAttribute('data-tc-cap-filter') === 'available') {
+                                b.classList.add('tc-pill-ready');
+                            } else {
+                                b.classList.add('tc-pill-sealed');
+                            }
+                        } else if (b.getAttribute('data-tc-cap-filter') !== 'available') {
+                            b.classList.remove('tc-pill-sealed');
+                            b.classList.add('tc-pill-neutral');
+                        }
+                    });
+                });
+            });
+        })();
+    </script>
 }

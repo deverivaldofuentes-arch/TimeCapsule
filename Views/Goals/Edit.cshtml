@@ -1,38 +1,52 @@
 @model EditGoalViewModel
 @{
     ViewData["Title"] = $"Editar: {Model.Title}";
+    ViewData["MobileHeaderTitle"] = "Editar objetivo";
 }
 
 @section Styles {
     <link rel="stylesheet" href="~/css/goals.css" asp-append-version="true" />
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="mb-3">
-            <a asp-action="Details" asp-route-id="@Model.Id" class="small text-decoration-none">&larr; Volver al detalle</a>
-        </div>
+<div class="mb-3">
+    <a asp-action="Details" asp-route-id="@Model.Id" class="small fw-semibold text-decoration-none d-inline-flex align-items-center gap-1">
+        <partial name="_TcIcon" model='"arrow-left"' />
+        <span>Volver al detalle</span>
+    </a>
+</div>
 
-        <div class="tc-card p-4 p-md-5">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <h1 class="font-editorial h2 mb-0">Editar objetivo</h1>
-                @if (Model.IsShared)
-                {
-                    <span class="badge rounded-pill tc-badge-scope-shared">Compartido: @Model.SharedJourneyName</span>
-                }
-                else
-                {
-                    <span class="badge rounded-pill tc-badge-scope-personal">Personal</span>
-                }
-            </div>
+<header class="tc-page-header">
+    <div>
+        <h1 class="tc-page-title">Editar objetivo</h1>
+        <p class="tc-page-subtitle">El alcance y el propietario permanecen protegidos para resguardar la integridad del espacio.</p>
+    </div>
+    <div>
+        @if (Model.IsShared)
+        {
+            <span class="tc-pill tc-pill-shared">
+                <partial name="_TcIcon" model='"users"' />
+                <span>Compartido: @Model.SharedJourneyName</span>
+            </span>
+        }
+        else
+        {
+            <span class="tc-pill tc-pill-goals">
+                <partial name="_TcIcon" model='"target"' />
+                <span>Personal</span>
+            </span>
+        }
+    </div>
+</header>
 
-            <p class="tc-muted-aa small mb-4">
-                El alcance (personal o compartido) y el propietario permanecen protegidos para resguardar la integridad del espacio.
-            </p>
-
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <div class="tc-card p-4">
             @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
             {
-                <div asp-validation-summary="ModelOnly" class="tc-alert-danger mb-3" role="alert"></div>
+                <div class="tc-alert-danger mb-3 d-flex align-items-start gap-2" role="alert">
+                    <span class="mt-1" aria-hidden="true"><partial name="_TcIcon" model='"circle-alert"' /></span>
+                    <div asp-validation-summary="ModelOnly" class="flex-grow-1"></div>
+                </div>
             }
 
             <form asp-action="Edit" asp-route-id="@Model.Id" method="post" data-tc-goal-form novalidate>
@@ -41,25 +55,25 @@
                 <input asp-for="ExpectedUpdatedAtTicks" type="hidden" />
 
                 <div class="mb-3">
-                    <label asp-for="Title" class="form-label fw-medium"></label>
+                    <label asp-for="Title" class="form-label fw-semibold small">Título del objetivo *</label>
                     <input asp-for="Title" class="form-control tc-input" />
                     <span asp-validation-for="Title"></span>
                 </div>
 
                 <div class="mb-3">
-                    <label asp-for="Description" class="form-label fw-medium"></label>
+                    <label asp-for="Description" class="form-label fw-semibold small">Intención y por qué importa</label>
                     <textarea asp-for="Description" rows="4" class="form-control tc-input"></textarea>
                     <span asp-validation-for="Description"></span>
                 </div>
 
                 <div class="row g-3 mb-3">
                     <div class="col-md-6">
-                        <label asp-for="StartDate" class="form-label fw-medium"></label>
+                        <label asp-for="StartDate" class="form-label fw-semibold small"></label>
                         <input asp-for="StartDate" type="date" class="form-control tc-input" />
                         <span asp-validation-for="StartDate"></span>
                     </div>
                     <div class="col-md-6">
-                        <label asp-for="TargetDate" class="form-label fw-medium"></label>
+                        <label asp-for="TargetDate" class="form-label fw-semibold small"></label>
                         <input asp-for="TargetDate" type="date" class="form-control tc-input" />
                         <span asp-validation-for="TargetDate"></span>
                     </div>
@@ -67,7 +81,7 @@
 
                 <div class="row g-3 mb-4">
                     <div class="col-md-4">
-                        <label asp-for="Status" class="form-label fw-medium"></label>
+                        <label asp-for="Status" class="form-label fw-semibold small"></label>
                         <select asp-for="Status" class="form-select tc-input">
                             <option value="@GoalStatus.Active">Activo</option>
                             <option value="@GoalStatus.Paused">Pausado</option>
@@ -76,7 +90,7 @@
                         <span asp-validation-for="Status"></span>
                     </div>
                     <div class="col-md-4">
-                        <label asp-for="ProgressMode" class="form-label fw-medium"></label>
+                        <label asp-for="ProgressMode" class="form-label fw-semibold small"></label>
                         <select asp-for="ProgressMode" id="ProgressMode" class="form-select tc-input">
                             <option value="@GoalProgressMode.Manual">Manual</option>
                             <option value="@GoalProgressMode.Automatic">Automático (por hitos)</option>
@@ -84,7 +98,7 @@
                         <span asp-validation-for="ProgressMode"></span>
                     </div>
                     <div class="col-md-4">
-                        <label asp-for="Progress" class="form-label fw-medium"></label>
+                        <label asp-for="Progress" class="form-label fw-semibold small"></label>
                         <input asp-for="Progress" id="edit-goal-progress-input" type="number" min="0" max="100" class="form-control tc-input tc-tabular" />
                         <span asp-validation-for="Progress"></span>
                     </div>
@@ -93,15 +107,25 @@
                     </div>
                 </div>
 
-                <div class="d-flex flex-wrap gap-2">
-                    <button type="submit" class="btn tc-btn-primary px-4" data-tc-loading-text="Guardando cambios...">
-                        Guardar cambios
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn tc-btn-outline">Cancelar</a>
+                    <button type="submit" class="btn tc-btn-primary" data-tc-loading-text="Guardando cambios...">
+                        <partial name="_TcIcon" model='"check"' />
+                        <span>Guardar cambios</span>
                     </button>
-                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn tc-btn-outline d-inline-flex align-items-center px-4">Cancelar</a>
                 </div>
             </form>
         </div>
     </div>
+
+    <aside class="col-12 col-lg-4">
+        <div class="tc-card p-4 d-grid gap-3">
+            <h2 class="font-editorial fw-bold h5 mb-0">Reglas de actualización</h2>
+            <p class="small tc-muted-aa mb-0">
+                Si marcas el objetivo como <strong>Completado</strong> en modo Manual, el progreso debe alcanzar el 100%.
+            </p>
+        </div>
+    </aside>
 </div>
 
 @section Scripts {

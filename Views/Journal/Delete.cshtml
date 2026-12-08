@@ -1,16 +1,32 @@
 @model JournalEntryDetailsViewModel
 @{
     ViewData["Title"] = "Eliminar recuerdo";
+    ViewData["MobileHeaderTitle"] = "Eliminar recuerdo";
 }
 
-<section class="tc-card p-4 p-md-5 mx-auto" style="max-width: 720px">
-    <p class="small tc-muted-aa mb-2">Confirmación</p>
-    <h1 class="font-editorial h2 mb-3">¿Eliminar este recuerdo?</h1>
-    <p>Esta acción eliminará permanentemente la entrada:</p>
-    <h2 class="h5 mb-4">@Model.Title</h2>
-    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex flex-wrap gap-2">
-        <input type="hidden" name="expectedUpdatedAtTicks" value="@Model.UpdatedAt.UtcTicks" />
-        <button type="submit" class="btn btn-danger">Eliminar recuerdo</button>
-        <a asp-action="Details" asp-route-id="@Model.Id" class="btn tc-btn-outline">Cancelar</a>
-    </form>
-</section>
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="mb-3">
+            <a asp-action="Details" asp-route-id="@Model.Id" class="small fw-semibold text-decoration-none d-inline-flex align-items-center gap-1">
+                <partial name="_TcIcon" model='"arrow-left"' />
+                <span>Volver al recuerdo</span>
+            </a>
+        </div>
+
+        <section class="tc-card p-4 p-md-5">
+            <span class="tc-pill tc-pill-danger mb-2">Confirmación</span>
+            <h1 class="font-editorial fw-bold h3 mb-2">¿Eliminar este recuerdo?</h1>
+            <p class="tc-muted-aa mb-2">Esta acción eliminará permanentemente la entrada:</p>
+            <h2 class="font-editorial fw-bold h5 mb-4">@Model.Title</h2>
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex flex-wrap gap-2">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="expectedUpdatedAtTicks" value="@Model.UpdatedAt.UtcTicks" />
+                <button type="submit" class="btn tc-btn-danger">
+                    <partial name="_TcIcon" model='"trash-2"' />
+                    <span>Eliminar recuerdo</span>
+                </button>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn tc-btn-outline">Cancelar</a>
+            </form>
+        </section>
+    </div>
+</div>

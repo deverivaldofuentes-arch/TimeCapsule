@@ -2,14 +2,19 @@
 @{
     Layout = "_AuthLayout";
     ViewData["Title"] = "Iniciar sesión";
+    ViewData["AuthQuote"] = "«Los recuerdos que escribimos hoy son las cartas que nuestro yo futuro agradecerá encontrar mañana.»";
+    ViewData["AuthQuoteCap"] = "Diario personal · Hitos compartidos · Cápsulas selladas en el tiempo";
 }
 
-<h1 id="auth-page-title" class="font-editorial h3 mb-2">Bienvenido de vuelta</h1>
+<h1 id="auth-page-title" class="font-editorial fw-bold mb-1" style="font-size: 1.625rem;">Bienvenido de vuelta</h1>
 <p class="tc-muted-aa small mb-4">Abre tu cuaderno personal para continuar tus memorias, objetivos y cápsulas.</p>
 
 @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
 {
-    <div asp-validation-summary="ModelOnly" class="tc-alert-danger mb-3" role="alert"></div>
+    <div class="tc-alert-danger mb-3 d-flex align-items-start gap-2" role="alert">
+        <span class="mt-1" aria-hidden="true"><partial name="_TcIcon" model='"circle-alert"' /></span>
+        <div asp-validation-summary="ModelOnly" class="flex-grow-1"></div>
+    </div>
 }
 
 <form asp-action="Login" method="post" data-tc-auth-form novalidate>
@@ -17,15 +22,15 @@
     <input asp-for="ReturnUrl" type="hidden" />
 
     <div class="mb-3">
-        <label asp-for="Email" class="form-label fw-medium"></label>
+        <label asp-for="Email" class="form-label fw-semibold small">Correo electrónico *</label>
         <input asp-for="Email" class="form-control tc-input" autocomplete="email" inputmode="email" placeholder="nombre@ejemplo.com" />
         <span asp-validation-for="Email"></span>
     </div>
 
     <div class="mb-3">
         <div class="d-flex justify-content-between align-items-center mb-1">
-            <label asp-for="Password" class="form-label fw-medium mb-0"></label>
-            <a asp-action="ForgotPassword" class="small text-decoration-none">¿Olvidaste tu contraseña?</a>
+            <label asp-for="Password" class="form-label fw-semibold small mb-0">Contraseña *</label>
+            <a asp-action="ForgotPassword" class="small fw-semibold text-decoration-none">¿Olvidaste tu contraseña?</a>
         </div>
         <div class="input-group">
             <input asp-for="Password" id="login-password" class="form-control tc-input" autocomplete="current-password" />
@@ -38,18 +43,19 @@
 
     <div class="form-check mb-4 d-flex align-items-center gap-2">
         <input asp-for="RememberMe" class="form-check-input tc-checkbox mt-0" />
-        <label asp-for="RememberMe" class="form-check-label small"></label>
+        <label asp-for="RememberMe" class="form-check-label small tc-muted-aa">Mantener sesión iniciada</label>
     </div>
 
     <button type="submit" class="btn tc-btn-primary w-100 mb-3" data-tc-loading-text="Iniciando sesión...">
-        Iniciar sesión
+        <partial name="_TcIcon" model='"log-in"' />
+        <span>Iniciar sesión</span>
     </button>
 </form>
 
 <hr class="tc-divider my-3" />
 
 <p class="text-center small tc-muted-aa mb-0">
-    ¿Aún no tienes una cuenta?
+    ¿Aún no tienes tu espacio?
     <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl" class="fw-semibold text-decoration-none">Crear cuenta</a>
 </p>
 

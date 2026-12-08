@@ -1,51 +1,146 @@
 @model TimeCapsuleFormViewModel
 @{
     ViewData["Title"] = "Sellar cápsula";
+    ViewData["MobileHeaderTitle"] = "Sellar cápsula";
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-9">
-        <p class="mb-3"><a asp-action="Index" class="small text-decoration-none">&larr; Volver a cápsulas</a></p>
-        <section class="tc-card p-4 p-md-5">
-            <h1 class="font-editorial h2 mb-2">Sellar una cápsula</h1>
-            <p class="tc-muted-aa mb-4">Solo tú podrás abrirla. El contenido permanecerá protegido hasta la fecha elegida y la cápsula no se podrá editar después de crearla.</p>
-            <p class="form-text tc-muted-aa">Las cápsulas compartidas y los archivos adjuntos están deshabilitados hasta definir sus reglas y límites.</p>
-            <div asp-validation-summary="ModelOnly" class="tc-alert-danger mb-3" role="alert"></div>
-            <form asp-action="Create" method="post">
-                @Html.AntiForgeryToken()
-                <div class="mb-3">
-                    <label asp-for="Title" class="form-label fw-medium"></label>
-                    <input asp-for="Title" class="form-control tc-input" />
+<div class="mb-3">
+    <a asp-action="Index" class="small fw-semibold text-decoration-none d-inline-flex align-items-center gap-1">
+        <partial name="_TcIcon" model='"arrow-left"' />
+        <span>Volver a cápsulas</span>
+    </a>
+</div>
+
+<header class="tc-page-header">
+    <div>
+        <h1 class="tc-page-title">Crear y sellar cápsula</h1>
+        <p class="tc-page-subtitle">Escribe sin filtros. Una vez sellada, permanecerá cerrada hasta la fecha elegida.</p>
+    </div>
+</header>
+
+@if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+{
+    <div class="tc-alert-danger mb-3 d-flex align-items-start gap-2" role="alert">
+        <span class="mt-1" aria-hidden="true"><partial name="_TcIcon" model='"circle-alert"' /></span>
+        <div asp-validation-summary="ModelOnly" class="flex-grow-1"></div>
+    </div>
+}
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+    <div class="row g-4">
+        <div class="col-12 col-lg-7">
+            <section class="tc-card p-4 p-md-5 d-grid gap-3">
+                <div>
+                    <span class="tc-pill tc-pill-journal">
+                        <partial name="_TcIcon" model='"pencil"' />
+                        <span>Borrador abierto · Aún editable</span>
+                    </span>
+                </div>
+
+                <div>
+                    <label asp-for="Title" class="form-label fw-semibold small">Título de la cápsula *</label>
+                    <input asp-for="Title" class="form-control tc-input" placeholder="Ej. Carta para cuando cumpla 30 años" />
                     <span asp-validation-for="Title"></span>
                 </div>
-                <div class="mb-3">
-                    <label asp-for="Content" class="form-label fw-medium"></label>
-                    <textarea asp-for="Content" rows="8" class="form-control tc-input"></textarea>
+
+                <div>
+                    <label asp-for="Content" class="form-label fw-semibold small">Mensaje para el futuro *</label>
+                    <textarea asp-for="Content" rows="10" class="form-control tc-input font-editorial" style="line-height: 1.75;" placeholder="Querida versión futura de mí..."></textarea>
                     <span asp-validation-for="Content"></span>
                 </div>
-                <div class="row g-3">
-                    <div class="col-12 col-md-6">
-                        <label asp-for="OpeningDateLocal" class="form-label fw-medium"></label>
-                        <input asp-for="OpeningDateLocal" type="datetime-local" class="form-control tc-input" />
-                        <span asp-validation-for="OpeningDateLocal"></span>
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <label asp-for="GoalId" class="form-label fw-medium"></label>
-                        <select asp-for="GoalId" asp-items="Model.AvailableGoals" class="form-select tc-input">
-                            <option value="">Sin objetivo asociado</option>
-                        </select>
-                        <span asp-validation-for="GoalId"></span>
+
+                <p class="small tc-muted-aa mb-0">
+                    Las cápsulas compartidas y los archivos adjuntos están deshabilitados hasta definir sus reglas y límites.
+                </p>
+            </section>
+        </div>
+
+        <aside class="col-12 col-lg-5">
+            <section class="tc-capsule-sealed p-4 d-grid gap-3">
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                    <h2 class="font-editorial fw-bold h5 mb-0">Fecha de apertura y sello</h2>
+                    <span id="tc-seal-year-preview" class="tc-wax-badge tc-tabular" aria-hidden="true">@Model.OpeningDateLocal.Year</span>
+                </div>
+
+                <div>
+                    <span class="small fw-semibold tc-muted-aa d-block mb-2">Horizonte sugerido</span>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="tc-pill tc-pill-neutral" data-tc-horizon-months="6">6 meses</button>
+                        <button type="button" class="tc-pill tc-pill-neutral" data-tc-horizon-months="12">1 año</button>
+                        <button type="button" class="tc-pill tc-pill-neutral" data-tc-horizon-months="36">3 años</button>
+                        <button type="button" class="tc-pill tc-pill-neutral" data-tc-horizon-months="60">5 años</button>
                     </div>
                 </div>
-                <div class="d-flex flex-wrap gap-2 mt-4">
-                    <button type="submit" class="btn tc-btn-primary px-4">Sellar cápsula</button>
-                    <a asp-action="Index" class="btn tc-btn-outline d-inline-flex align-items-center px-4">Cancelar</a>
+
+                <div>
+                    <label asp-for="OpeningDateLocal" class="form-label fw-semibold small">Fecha exacta de desbloqueo *</label>
+                    <input asp-for="OpeningDateLocal" type="datetime-local" class="form-control tc-input tc-tabular" />
+                    <span asp-validation-for="OpeningDateLocal"></span>
                 </div>
-            </form>
-        </section>
+
+                <div>
+                    <label asp-for="GoalId" class="form-label fw-semibold small"></label>
+                    <select asp-for="GoalId" asp-items="Model.AvailableGoals" class="form-select tc-input">
+                        <option value="">Sin objetivo asociado</option>
+                    </select>
+                    <span asp-validation-for="GoalId"></span>
+                </div>
+
+                <div class="tc-card p-3 d-flex align-items-start gap-2">
+                    <span class="mt-1" style="color: var(--tc-wax-seal);" aria-hidden="true">
+                        <partial name="_TcIcon" model='"lock"' />
+                    </span>
+                    <p class="small tc-muted-aa mb-0">
+                        Solo tú podrás abrirla. Al sellar la cápsula no podrás ver ni editar su contenido hasta la fecha elegida.
+                    </p>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn tc-wax-button w-100">
+                        <partial name="_TcIcon" model='"lock"' />
+                        <span>Sellar cápsula para el futuro</span>
+                    </button>
+                    <a asp-action="Index" class="btn tc-btn-outline w-100">Cancelar</a>
+                </div>
+            </section>
+        </aside>
     </div>
-</div>
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var dateInput = document.getElementById('OpeningDateLocal');
+            var yearBadge = document.getElementById('tc-seal-year-preview');
+            var presetBtns = document.querySelectorAll('[data-tc-horizon-months]');
+            if (!dateInput) return;
+
+            var updateYear = function () {
+                if (!yearBadge || !dateInput.value) return;
+                var yr = dateInput.value.slice(0, 4);
+                if (/^\d{4}$/.test(yr)) yearBadge.textContent = yr;
+            };
+            dateInput.addEventListener('change', updateYear);
+            updateYear();
+
+            presetBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var months = parseInt(btn.getAttribute('data-tc-horizon-months') || '12', 10);
+                    var target = new Date();
+                    target.setMonth(target.getMonth() + months);
+                    var pad = function (n) { return String(n).padStart(2, '0'); };
+                    var formatted = target.getFullYear() + '-' + pad(target.getMonth() + 1) + '-' + pad(target.getDate()) + 'T09:00';
+                    dateInput.value = formatted;
+                    updateYear();
+                    presetBtns.forEach(function (b) {
+                        var active = b === btn;
+                        b.classList.toggle('tc-pill-sealed', active);
+                        b.classList.toggle('tc-pill-neutral', !active);
+                    });
+                });
+            });
+        })();
+    </script>
 }

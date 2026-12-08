@@ -1,54 +1,78 @@
 @model JournalEntryDetailsViewModel
 @{
     ViewData["Title"] = Model.Title;
+    ViewData["MobileHeaderTitle"] = "Recuerdo";
 }
 
-<p class="mb-3"><a asp-action="Index" class="small text-decoration-none">&larr; Volver al diario</a></p>
-<article class="tc-card p-4 p-md-5">
-    <header class="mb-4">
-        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
-            <p class="small tc-muted-aa mb-0">
-                @Model.EntryDateLocal.ToString("dd/MM/yyyy HH:mm") · @Model.AuthorDisplayName
-                @if (Model.IsShared)
-                {
-                    <span> · Compartido: @Model.SharedJourneyName</span>
-                }
-            </p>
-            @if (Model.CanEdit || Model.CanDelete)
-            {
-                <div class="d-flex gap-2">
-                    @if (Model.CanEdit)
-                    {
-                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn tc-btn-outline btn-sm">Editar</a>
-                    }
-                    @if (Model.CanDelete)
-                    {
-                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn tc-btn-outline btn-sm">Eliminar</a>
-                    }
-                </div>
-            }
-        </div>
-        <h1 class="font-editorial h2 mb-3">@Model.Title</h1>
+<header class="tc-page-header">
+    <div>
+        <h1 class="tc-page-title">Lectura de recuerdo</h1>
+        <p class="tc-page-subtitle tc-tabular">
+            @(Model.IsShared ? $"Compartido: {Model.SharedJourneyName}" : "Archivo personal")
+            · @Model.EntryDateLocal.ToString("dd 'de' MMMM 'de' yyyy")
+        </p>
+    </div>
+</header>
+
+<article class="tc-reader-sheet d-grid gap-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span class="small fw-semibold text-uppercase tc-tabular" style="font-size: 0.6875rem; color: var(--tc-accent-interactive);">
+            @Model.EntryDateLocal.ToString("dddd, dd 'de' MMMM 'de' yyyy · HH:mm") · @Model.AuthorDisplayName
+        </span>
         @if (Model.Tags.Count > 0)
         {
             <div class="d-flex flex-wrap gap-2">
                 @foreach (var tag in Model.Tags)
                 {
-                    <a asp-action="Index" asp-route-tag="@tag" class="badge rounded-pill tc-badge-scope-shared text-decoration-none">@tag</a>
+                    <a asp-action="Index" asp-route-tag="@tag" class="tc-pill tc-pill-journal">#@tag</a>
                 }
             </div>
         }
-    </header>
-    <div class="tc-reading-measure">
-        <p class="text-break" style="white-space: pre-wrap">@Model.Content</p>
     </div>
+
+    <h2 class="font-editorial fw-bold mb-0" style="font-size: 1.875rem;">@Model.Title</h2>
+
+    <hr class="tc-divider my-1" />
+
+    <div class="font-editorial tc-reading-measure text-break" style="font-size: 1rem; white-space: pre-wrap;">@Model.Content</div>
+
     @if (Model.GoalId.HasValue)
     {
-        <p class="small tc-muted-aa mt-4">
-            Vinculado a:
-            <a asp-controller="Goals" asp-action="Details" asp-route-id="@Model.GoalId">@Model.GoalTitle</a>
-        </p>
+        <div class="pt-2">
+            <a asp-controller="Goals" asp-action="Details" asp-route-id="@Model.GoalId" class="tc-pill tc-pill-goals">
+                <partial name="_TcIcon" model='"target"' />
+                <span>Vinculado a: @Model.GoalTitle</span>
+            </a>
+        </div>
     }
+
+    <hr class="tc-divider my-1" />
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <a asp-action="Index" class="btn tc-btn-ghost">
+            <partial name="_TcIcon" model='"arrow-left"' />
+            <span>Volver al diario</span>
+        </a>
+        @if (Model.CanEdit || Model.CanDelete)
+        {
+            <div class="d-flex flex-wrap gap-2">
+                @if (Model.CanEdit)
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn tc-btn-outline">
+                        <partial name="_TcIcon" model='"pencil"' />
+                        <span>Editar entrada</span>
+                    </a>
+                }
+                @if (Model.CanDelete)
+                {
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn tc-btn-danger">
+                        <partial name="_TcIcon" model='"trash-2"' />
+                        <span>Eliminar</span>
+                    </a>
+                }
+            </div>
+        }
+    </div>
 </article>
 
 @section Styles {
