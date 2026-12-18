@@ -9,11 +9,20 @@ using TimeCapsule.Services.Media;
 namespace TimeCapsule.Controllers;
 
 [Authorize]
+/// <summary>
+/// Controlador MVC que expone las operaciones HTTP del ámbito memory books y traduce los datos y resultados a vistas, redirecciones o respuestas HTTP.
+/// </summary>
 public sealed class MemoryBooksController : Controller
 {
     private readonly IMemoryBookService _bookService;
     private readonly IImageService _imageService;
 
+    /// <summary>
+    /// Ejecuta la operación MemoryBooksController con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="bookService">Entrada utilizada por MemoryBooksController.</param>
+    /// <param name="imageService">Entrada utilizada por MemoryBooksController.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public MemoryBooksController(
         IMemoryBookService bookService,
         IImageService imageService)
@@ -23,6 +32,11 @@ public sealed class MemoryBooksController : Controller
     }
 
     [HttpGet]
+    /// <summary>
+    /// Obtiene y presenta la vista o colección principal. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="cancellationToken">Entrada utilizada por Index.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
         if (!TryGetCurrentUserId(out var userId))
@@ -35,11 +49,21 @@ public sealed class MemoryBooksController : Controller
     }
 
     [HttpGet]
+    /// <summary>
+    /// Crea una entidad a partir de la entrada recibida o prepara el modelo de creación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public IActionResult Create() =>
         View(new MemoryBookFormViewModel());
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Crea una entidad a partir de la entrada recibida o prepara el modelo de creación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="model">Entrada utilizada por Create.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Create.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Create(
         MemoryBookFormViewModel model,
         CancellationToken cancellationToken)
@@ -66,6 +90,12 @@ public sealed class MemoryBooksController : Controller
     }
 
     [HttpGet]
+    /// <summary>
+    /// Carga o aplica los datos de edición de la entidad solicitada. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="id">Entrada utilizada por Edit.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Edit.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Edit(
         int id,
         CancellationToken cancellationToken)
@@ -81,6 +111,13 @@ public sealed class MemoryBooksController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Carga o aplica los datos de edición de la entidad solicitada. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="id">Entrada utilizada por Edit.</param>
+    /// <param name="model">Entrada utilizada por Edit.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Edit.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Edit(
         int id,
         MemoryBookFormViewModel model,
@@ -109,6 +146,13 @@ public sealed class MemoryBooksController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Valida y almacena la imagen de portada recibida. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="id">Entrada utilizada por UploadCover.</param>
+    /// <param name="file">Entrada utilizada por UploadCover.</param>
+    /// <param name="cancellationToken">Entrada utilizada por UploadCover.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> UploadCover(
         int id,
         IFormFile file,
@@ -156,6 +200,12 @@ public sealed class MemoryBooksController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Elimina la imagen de portada o la asociación actual. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="id">Entrada utilizada por RemoveCover.</param>
+    /// <param name="cancellationToken">Entrada utilizada por RemoveCover.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> RemoveCover(
         int id,
         CancellationToken cancellationToken)

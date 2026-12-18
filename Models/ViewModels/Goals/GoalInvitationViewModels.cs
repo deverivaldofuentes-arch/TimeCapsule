@@ -2,6 +2,9 @@ using TimeCapsule.Models.Enums;
 
 namespace TimeCapsule.Models.ViewModels.Goals;
 
+/// <summary>
+/// Datos para invitar usuarios a un objetivo y asignarles un rol de participación.
+/// </summary>
 public sealed class CreateGoalInvitationsViewModel
 {
     public IReadOnlyList<Guid> UserIds { get; set; } = [];
@@ -9,6 +12,9 @@ public sealed class CreateGoalInvitationsViewModel
     public GoalParticipantRole Role { get; set; } = GoalParticipantRole.Reader;
 }
 
+/// <summary>
+/// Invitación a un objetivo presentada con sus participantes, estado y fechas.
+/// </summary>
 public sealed class GoalInvitationViewModel
 {
     public Guid Id { get; set; }
@@ -32,6 +38,9 @@ public sealed class GoalInvitationViewModel
     public DateTimeOffset? RespondedAt { get; set; }
 }
 
+/// <summary>
+/// Participante mostrado en el detalle de un objetivo, con su rol y fecha de incorporación.
+/// </summary>
 public sealed class GoalParticipantViewModel
 {
     public Guid UserId { get; set; }

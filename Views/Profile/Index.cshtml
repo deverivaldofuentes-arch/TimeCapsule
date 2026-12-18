@@ -1,3 +1,4 @@
+@* Pantalla «Perfil»: presenta los datos de ProfileViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model ProfileViewModel
 @{
     ViewData["Title"] = "Perfil";
@@ -36,6 +37,7 @@
     </aside>
 
     <div class="col-12 col-lg-9 d-grid gap-4">
+        @* Sección para organizar la información visible de este bloque. *@
         <section id="tc-prof-panel-profile" class="tc-card p-4 p-md-5">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div class="d-flex align-items-center gap-3">
@@ -50,6 +52,7 @@
 
             <hr class="tc-divider mb-4" />
 
+            @* La condición «(!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)» determina si se presenta este bloque. *@
             @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
             {
                 <div class="tc-alert-danger mb-3 d-flex align-items-start gap-2" role="alert">
@@ -58,6 +61,7 @@
                 </div>
             }
 
+            @* Formulario de la acción Index: envía los datos necesarios para completar esta operación. *@
             <form asp-action="Index" method="post" class="d-grid gap-3">
                 @Html.AntiForgeryToken()
 
@@ -124,6 +128,7 @@
             <div class="row g-3">
                 <div class="col-12 col-md-6 d-grid gap-2">
                     <h3 class="font-editorial fw-bold h6 mb-0">Fotografía de perfil</h3>
+                    @* La condición «(Model.ProfilePhotoImageId.HasValue)» determina si se presenta este bloque. *@
                     @if (Model.ProfilePhotoImageId.HasValue)
                     {
                         <img id="profile-photo-preview"
@@ -132,14 +137,17 @@
                              class="tc-user-avatar tc-user-avatar-lg"
                              style="object-fit: cover;" />
                     }
+                    @* Formulario de la acción UploadPhoto: envía los datos necesarios para completar esta operación. *@
                     <form asp-action="UploadPhoto" method="post" enctype="multipart/form-data" class="d-grid gap-2">
                         @Html.AntiForgeryToken()
                         <input name="file" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"
                                class="form-control tc-input" data-profile-preview="profile-photo-preview" />
                         <button type="submit" class="btn tc-btn-primary">Cambiar fotografía</button>
                     </form>
+                    @* La condición «(Model.ProfilePhotoImageId.HasValue)» determina si se presenta este bloque. *@
                     @if (Model.ProfilePhotoImageId.HasValue)
                     {
+                        @* Formulario de la acción RemovePhoto: envía los datos necesarios para completar esta operación. *@
                         <form asp-action="RemovePhoto" method="post">
                             @Html.AntiForgeryToken()
                             <button type="submit" class="btn tc-btn-outline">Eliminar fotografía</button>
@@ -148,6 +156,7 @@
                 </div>
                 <div class="col-12 col-md-6 d-grid gap-2">
                     <h3 class="font-editorial fw-bold h6 mb-0">Portada del perfil</h3>
+                    @* La condición «(Model.ProfileCoverImageId.HasValue)» determina si se presenta este bloque. *@
                     @if (Model.ProfileCoverImageId.HasValue)
                     {
                         <img id="profile-cover-preview"
@@ -156,14 +165,17 @@
                              class="w-100"
                              style="height: 140px; object-fit: cover; border-radius: 10px;" />
                     }
+                    @* Formulario de la acción UploadCover: envía los datos necesarios para completar esta operación. *@
                     <form asp-action="UploadCover" method="post" enctype="multipart/form-data" class="d-grid gap-2">
                         @Html.AntiForgeryToken()
                         <input name="file" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"
                                class="form-control tc-input" data-profile-preview="profile-cover-preview" />
                         <button type="submit" class="btn tc-btn-primary">Cambiar portada</button>
                     </form>
+                    @* La condición «(Model.ProfileCoverImageId.HasValue)» determina si se presenta este bloque. *@
                     @if (Model.ProfileCoverImageId.HasValue)
                     {
+                        @* Formulario de la acción RemoveCover: envía los datos necesarios para completar esta operación. *@
                         <form asp-action="RemoveCover" method="post">
                             @Html.AntiForgeryToken()
                             <button type="submit" class="btn tc-btn-outline">Eliminar portada</button>
@@ -173,6 +185,7 @@
             </div>
         </section>
 
+        @* Sección para organizar la información visible de este bloque. *@
         <section id="tc-prof-panel-prefs" class="tc-card p-4 p-md-5 d-none">
             <h2 class="font-editorial fw-bold h4 mb-2">Apariencia y lectura</h2>
             <p class="small tc-muted-aa mb-4">Elige el tono de papel para tus sesiones de escritura y lectura.</p>
@@ -193,10 +206,12 @@
             </div>
         </section>
 
+        @* Sección para organizar la información visible de este bloque. *@
         <section id="tc-prof-panel-privacy" class="tc-card p-4 p-md-5 d-none d-grid gap-3">
             <h2 class="font-editorial fw-bold h4 mb-0">Protección de cuenta y archivo</h2>
             <p class="small tc-muted-aa mb-0">Tus memorias, objetivos personales y cápsulas son privados por defecto.</p>
 
+            @* Sección «Recuperación de cuenta»: organiza la información relacionada de este bloque. *@
             <section class="tc-surface-inset p-3 d-grid gap-3" aria-labelledby="account-recovery-heading">
                 <h3 id="account-recovery-heading" class="font-editorial fw-bold h6 mb-0">Recuperación de cuenta</h3>
                 <p class="small tc-muted-aa mb-0">
@@ -204,6 +219,7 @@
                     · @(Model.PhoneNumberConfirmed ? "Confirmado" : "No confirmado")
                 </p>
                 <p class="small tc-muted-aa mb-0">Cambiarlo requiere tu contraseña actual. No se envía un SMS y el teléfono nuevo queda sin confirmar.</p>
+                @* Formulario de la acción UpdatePhone: envía los datos necesarios para completar esta operación. *@
                 <form asp-action="UpdatePhone" method="post" class="row g-2">
                     @Html.AntiForgeryToken()
                     <div class="col-12 col-md-6">
@@ -236,6 +252,7 @@
                     <partial name="_TcIcon" model='"shield"' />
                     <span>Ver política de privacidad</span>
                 </a>
+                @* Formulario de la acción Account/Logout: envía los datos necesarios para completar esta operación. *@
                 <form asp-controller="Account" asp-action="Logout" method="post" class="d-md-none">
                     @Html.AntiForgeryToken()
                     <button type="submit" class="btn tc-btn-outline">
@@ -248,6 +265,7 @@
     </div>
 </div>
 
+@* Recursos de scripts para las interacciones complementarias de esta página. *@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>

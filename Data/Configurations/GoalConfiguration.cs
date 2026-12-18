@@ -10,6 +10,10 @@ namespace TimeCapsule.Data.Configurations;
 /// </summary>
 public class GoalConfiguration : IEntityTypeConfiguration<Goal>
 {
+    /// <summary>
+    /// Mapea metas, estados y progreso, y garantiza coherencia entre fechas, finalización
+    /// y relaciones con propietario y viaje compartido.
+    /// </summary>
     public void Configure(EntityTypeBuilder<Goal> builder)
     {
         builder.ToTable("goals", table =>

@@ -15,6 +15,12 @@ public sealed record GoalPermissions(
     bool CanDelete,
     SharedJourneyRole? JourneyRole)
 {
+    /// <summary>
+    /// Ejecuta la operación new con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="false">Entrada utilizada por new.</param>
+    /// <param name="null">Entrada utilizada por new.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public static GoalPermissions None { get; } = new(false, false, false, false, false, null);
 }
 
@@ -30,6 +36,24 @@ public sealed class GoalAuthorizationService
         _db = db;
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetPermissionsForGoalAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="goalOwnerId">Entrada utilizada por GetPermissionsForGoalAsync.</param>
+    /// <param name="sharedJourneyId">Entrada utilizada por GetPermissionsForGoalAsync.</param>
+    /// <param name="currentUserId">Entrada utilizada por GetPermissionsForGoalAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetPermissionsForGoalAsync.</param>
+    /// <param name="null">Entrada utilizada por GetPermissionsForGoalAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
+    /// <summary>
+    /// Ejecuta la operación GetPermissionsForGoalAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="goalOwnerId">Entrada utilizada por GetPermissionsForGoalAsync.</param>
+    /// <param name="sharedJourneyId">Entrada utilizada por GetPermissionsForGoalAsync.</param>
+    /// <param name="currentUserId">Entrada utilizada por GetPermissionsForGoalAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetPermissionsForGoalAsync.</param>
+    /// <param name="null">Entrada utilizada por GetPermissionsForGoalAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<GoalPermissions> GetPermissionsForGoalAsync(
         Guid goalOwnerId,
         int? sharedJourneyId,
@@ -81,6 +105,26 @@ public sealed class GoalAuthorizationService
         };
     }
 
+    /// <summary>
+    /// Ejecuta la operación CanCreateInSharedJourneyAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="JourneyExists">Entrada utilizada por CanCreateInSharedJourneyAsync.</param>
+    /// <param name="IsMember">Entrada utilizada por CanCreateInSharedJourneyAsync.</param>
+    /// <param name="IsArchived">Entrada utilizada por CanCreateInSharedJourneyAsync.</param>
+    /// <param name="sharedJourneyId">Entrada utilizada por CanCreateInSharedJourneyAsync.</param>
+    /// <param name="currentUserId">Entrada utilizada por CanCreateInSharedJourneyAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por CanCreateInSharedJourneyAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
+    /// <summary>
+    /// Ejecuta la operación CanCreateInSharedJourneyAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="JourneyExists">Entrada utilizada por CanCreateInSharedJourneyAsync.</param>
+    /// <param name="IsMember">Entrada utilizada por CanCreateInSharedJourneyAsync.</param>
+    /// <param name="IsArchived">Entrada utilizada por CanCreateInSharedJourneyAsync.</param>
+    /// <param name="sharedJourneyId">Entrada utilizada por CanCreateInSharedJourneyAsync.</param>
+    /// <param name="currentUserId">Entrada utilizada por CanCreateInSharedJourneyAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por CanCreateInSharedJourneyAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<(bool JourneyExists, bool IsMember, bool IsArchived, bool CanCreate)> CanCreateInSharedJourneyAsync(
         int sharedJourneyId,
         Guid currentUserId,

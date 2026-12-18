@@ -31,6 +31,10 @@ public class ApplicationUser : IdentityUser<Guid>
 
     public DateTimeOffset UpdatedAt { get; set; }
 
+    public bool RequiresPasswordChange { get; set; }
+
+    public DateTimeOffset? TemporaryPasswordExpiresAt { get; set; }
+
     public ICollection<SharedJourney> OwnedSharedJourneys { get; set; } = new List<SharedJourney>();
 
     public ICollection<SharedJourneyMember> SharedJourneyMemberships { get; set; } = new List<SharedJourneyMember>();

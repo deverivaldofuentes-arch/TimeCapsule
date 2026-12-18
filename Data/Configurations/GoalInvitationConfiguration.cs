@@ -5,8 +5,15 @@ using TimeCapsule.Models.Enums;
 
 namespace TimeCapsule.Data.Configurations;
 
+/// <summary>
+/// Configura las invitaciones para colaborar en metas, con roles, estados, vencimiento
+/// y unicidad de invitación pendiente por usuario y meta.
+/// </summary>
 public class GoalInvitationConfiguration : IEntityTypeConfiguration<GoalInvitation>
 {
+    /// <summary>
+    /// Define las restricciones de la invitación, sus relaciones e índices de búsqueda.
+    /// </summary>
     public void Configure(EntityTypeBuilder<GoalInvitation> builder)
     {
         builder.ToTable("goal_invitations", table =>

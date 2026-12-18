@@ -9,15 +9,29 @@ using TimeCapsuleEntity = TimeCapsule.Models.Entities.TimeCapsule;
 
 namespace TimeCapsule.Services.TimeCapsules;
 
+/// <summary>
+/// Servicio de aplicación que implementa la lógica del dominio representado por TimeCapsuleService. Coordina consultas y persistencia mediante las dependencias inyectadas y prepara resultados para los controladores.
+/// </summary>
 public sealed class TimeCapsuleService : ITimeCapsuleService
 {
     private readonly ApplicationDbContext _db;
 
+    /// <summary>
+    /// Ejecuta la operación TimeCapsuleService con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="db">Entrada utilizada por TimeCapsuleService.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public TimeCapsuleService(ApplicationDbContext db)
     {
         _db = db;
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetIndexAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="userId">Entrada utilizada por GetIndexAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetIndexAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<TimeCapsuleIndexViewModel> GetIndexAsync(
         Guid userId,
         CancellationToken cancellationToken = default)
@@ -56,6 +70,12 @@ public sealed class TimeCapsuleService : ITimeCapsuleService
         };
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetCreateModelAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="userId">Entrada utilizada por GetCreateModelAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetCreateModelAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<TimeCapsuleFormViewModel> GetCreateModelAsync(
         Guid userId,
         CancellationToken cancellationToken = default)
@@ -69,6 +89,13 @@ public sealed class TimeCapsuleService : ITimeCapsuleService
         };
     }
 
+    /// <summary>
+    /// Ejecuta la operación CreateAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Aplica cambios al conjunto de entidades y los persiste según el flujo de la implementación.
+    /// </summary>
+    /// <param name="userId">Entrada utilizada por CreateAsync.</param>
+    /// <param name="model">Entrada utilizada por CreateAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por CreateAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<TimeCapsuleOperationResult> CreateAsync(
         Guid userId,
         TimeCapsuleFormViewModel model,
@@ -126,6 +153,13 @@ public sealed class TimeCapsuleService : ITimeCapsuleService
         return new TimeCapsuleOperationResult(TimeCapsuleOperationStatus.Succeeded, capsule.Id);
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetDetailsAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="capsuleId">Entrada utilizada por GetDetailsAsync.</param>
+    /// <param name="userId">Entrada utilizada por GetDetailsAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetDetailsAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<TimeCapsuleFetchResult<TimeCapsuleDetailsViewModel>> GetDetailsAsync(
         int capsuleId,
         Guid userId,
@@ -195,6 +229,13 @@ public sealed class TimeCapsuleService : ITimeCapsuleService
             });
     }
 
+    /// <summary>
+    /// Ejecuta la operación OpenAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="capsuleId">Entrada utilizada por OpenAsync.</param>
+    /// <param name="userId">Entrada utilizada por OpenAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por OpenAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<TimeCapsuleOperationResult> OpenAsync(
         int capsuleId,
         Guid userId,

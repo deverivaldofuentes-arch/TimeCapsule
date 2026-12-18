@@ -1,9 +1,11 @@
+@* Pantalla «Crear objetivo»: presenta los datos de CreateGoalViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model CreateGoalViewModel
 @{
     ViewData["Title"] = "Crear objetivo";
     ViewData["MobileHeaderTitle"] = "Nuevo objetivo";
 }
 
+@* Recursos de estilos específicos de esta página. *@
 @section Styles {
     <link rel="stylesheet" href="~/css/goals.css" asp-append-version="true" />
 }
@@ -25,6 +27,7 @@
 <div class="row g-4">
     <div class="col-12 col-lg-8">
         <div class="tc-card p-4">
+            @* La condición «(!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)» determina si se presenta este bloque. *@
             @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
             {
                 <div class="tc-alert-danger mb-3 d-flex align-items-start gap-2" role="alert">
@@ -33,6 +36,7 @@
                 </div>
             }
 
+            @* Formulario de la acción Create: envía los datos necesarios para completar esta operación. *@
             <form asp-action="Create" method="post" data-tc-goal-form novalidate>
                 @Html.AntiForgeryToken()
 
@@ -87,6 +91,7 @@
                             </label>
                         </div>
                     </div>
+                    @* La condición «(Model.AvailableJourneys.Count == 0)» determina si se presenta este bloque. *@
                     @if (Model.AvailableJourneys.Count == 0)
                     {
                         <div class="form-text small tc-muted-aa">
@@ -150,6 +155,7 @@
     </aside>
 </div>
 
+@* Recursos de scripts para las interacciones complementarias de esta página. *@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script src="~/js/goals.js" asp-append-version="true"></script>

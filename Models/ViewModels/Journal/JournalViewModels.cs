@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace TimeCapsule.Models.ViewModels.Journal;
 
+/// <summary>
+/// Filtros, resultados y paginación de la pantalla de entradas del diario.
+/// </summary>
 public sealed class JournalIndexViewModel
 {
     public string? Search { get; set; }
@@ -18,6 +21,9 @@ public sealed class JournalIndexViewModel
     public IReadOnlyList<JournalEntryListItemViewModel> Entries { get; set; } = [];
 }
 
+/// <summary>
+/// Resumen de una entrada para la lista del diario, con autor, recorrido y etiquetas.
+/// </summary>
 public sealed class JournalEntryListItemViewModel
 {
     public int Id { get; set; }
@@ -35,6 +41,9 @@ public sealed class JournalEntryListItemViewModel
     public IReadOnlyList<string> Tags { get; set; } = [];
 }
 
+/// <summary>
+/// Formulario para crear o editar una entrada; valida título, contenido, fecha y longitud de la lista de etiquetas.
+/// </summary>
 public sealed class JournalEntryFormViewModel
 {
     public int Id { get; set; }
@@ -69,6 +78,9 @@ public sealed class JournalEntryFormViewModel
     [Display(Name = "Etiquetas (separadas por comas)")]
     public string? TagNames { get; set; }
 
+    /// <summary>
+    /// Marca temporal esperada que permite detectar cambios concurrentes al editar la entrada.
+    /// </summary>
     public long ExpectedUpdatedAtTicks { get; set; }
 
     public IReadOnlyList<SelectListItem> AvailableJourneys { get; set; } = [];
@@ -78,6 +90,9 @@ public sealed class JournalEntryFormViewModel
     public IReadOnlyList<SelectListItem> AvailableMemoryBooks { get; set; } = [];
 }
 
+/// <summary>
+/// Datos de detalle de una entrada del diario, sus asociaciones, etiquetas y permisos disponibles.
+/// </summary>
 public sealed class JournalEntryDetailsViewModel
 {
     public int Id { get; set; }

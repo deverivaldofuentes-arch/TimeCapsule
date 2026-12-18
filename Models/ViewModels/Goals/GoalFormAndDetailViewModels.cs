@@ -4,6 +4,9 @@ using TimeCapsule.Models.Enums;
 
 namespace TimeCapsule.Models.ViewModels.Goals;
 
+/// <summary>
+/// Formulario de creación de un objetivo personal o compartido; valida título, fechas y modo de progreso.
+/// </summary>
 public class CreateGoalViewModel
 {
     [Required(ErrorMessage = "El título del objetivo es obligatorio.")]
@@ -43,6 +46,9 @@ public class CreateGoalViewModel
     public GoalParticipantRole InvitationRole { get; set; } = GoalParticipantRole.Reader;
 }
 
+/// <summary>
+/// Formulario de edición de un objetivo; valida título, fechas, estado y progreso entre 0 y 100.
+/// </summary>
 public class EditGoalViewModel
 {
     public int Id { get; set; }
@@ -90,6 +96,9 @@ public class EditGoalViewModel
     public IReadOnlyList<Guid> InvitedUserIds { get; set; } = [];
 }
 
+/// <summary>
+/// Formulario para actualizar el progreso porcentual de un objetivo; acepta valores de 0 a 100.
+/// </summary>
 public class GoalProgressViewModel
 {
     public int GoalId { get; set; }
@@ -98,9 +107,15 @@ public class GoalProgressViewModel
     [Display(Name = "Progreso (%)")]
     public int Progress { get; set; }
 
+    /// <summary>
+    /// Marca temporal esperada que permite detectar cambios concurrentes al actualizar el progreso.
+    /// </summary>
     public long ExpectedUpdatedAtTicks { get; set; }
 }
 
+/// <summary>
+/// Resumen de un hito incluido en el detalle de un objetivo.
+/// </summary>
 public class GoalMilestoneSummaryViewModel
 {
     public int Id { get; set; }
@@ -118,6 +133,9 @@ public class GoalMilestoneSummaryViewModel
     public long UpdatedAtTicks { get; set; }
 }
 
+/// <summary>
+/// Datos de la pantalla de detalle de un objetivo, sus relaciones y permisos disponibles.
+/// </summary>
 public class GoalDetailsViewModel
 {
     public int Id { get; set; }
@@ -171,6 +189,9 @@ public class GoalDetailsViewModel
     public IReadOnlyList<GoalInvitationViewModel> Invitations { get; set; } = [];
 }
 
+/// <summary>
+/// Datos de confirmación de eliminación de un objetivo y sus dependencias asociadas.
+/// </summary>
 public class DeleteGoalViewModel
 {
     public int Id { get; set; }

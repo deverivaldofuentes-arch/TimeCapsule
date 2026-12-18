@@ -1,9 +1,11 @@
+@* Pantalla «Eliminar hito»: presenta los datos de DeleteMilestoneViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model DeleteMilestoneViewModel
 @{
     ViewData["Title"] = $"Eliminar hito: {Model.Title}";
     ViewData["MobileHeaderTitle"] = "Eliminar hito";
 }
 
+@* Recursos de estilos específicos de esta página. *@
 @section Styles {
     <link rel="stylesheet" href="~/css/goals.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/milestones.css" asp-append-version="true" />
@@ -24,6 +26,7 @@
                 Hito: <strong>@Model.Title</strong> (Objetivo: <strong>@Model.GoalTitle</strong>).
             </p>
 
+            @* La condición «(Model.HasDependencies)» determina si se presenta este bloque. *@
             @if (Model.HasDependencies)
             {
                 <div class="tc-alert-danger mb-4" role="alert">
@@ -35,6 +38,7 @@
             else
             {
                 <div class="tc-alert-info mb-4" role="status">
+                    @* La condición «(Model.GoalProgressMode == GoalProgressMode.Automatic)» determina si se presenta este bloque. *@
                     @if (Model.GoalProgressMode == GoalProgressMode.Automatic)
                     {
                         <span>Al eliminar este hito, el progreso del objetivo se recalculará automáticamente dentro de la misma transacción.</span>
@@ -45,6 +49,7 @@
                     }
                 </div>
 
+                @* Formulario de la acción Delete: envía los datos necesarios para completar esta operación. *@
                 <form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-tc-milestone-form>
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="expectedUpdatedAtTicks" value="@Model.ExpectedUpdatedAtTicks" />
@@ -61,6 +66,7 @@
     </div>
 </div>
 
+@* Recursos de scripts para las interacciones complementarias de esta página. *@
 @section Scripts {
     <script src="~/js/milestones.js" asp-append-version="true"></script>
 }

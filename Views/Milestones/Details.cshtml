@@ -1,3 +1,4 @@
+@* Pantalla «Detalle de hito»: presenta los datos de MilestoneDetailsViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model MilestoneDetailsViewModel
 @{
     ViewData["Title"] = Model.Title;
@@ -20,6 +21,7 @@
     };
 }
 
+@* Recursos de estilos específicos de esta página. *@
 @section Styles {
     <link rel="stylesheet" href="~/css/goals.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/milestones.css" asp-append-version="true" />
@@ -38,6 +40,7 @@
         <p class="tc-page-subtitle">Objetivo padre: @Model.GoalTitle</p>
     </div>
     <div class="tc-page-actions">
+        @* La condición «(Model.CanEdit)» determina si se presenta este bloque. *@
         @if (Model.CanEdit)
         {
             <a asp-action="Edit" asp-route-id="@Model.Id" class="btn tc-btn-outline">
@@ -45,6 +48,7 @@
                 <span>Editar hito</span>
             </a>
         }
+        @* La condición «(Model.CanDelete)» determina si se presenta este bloque. *@
         @if (Model.CanDelete)
         {
             <a asp-action="Delete" asp-route-id="@Model.Id" class="btn tc-btn-danger">
@@ -60,6 +64,7 @@
         <article class="tc-card p-4">
             <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                 <span class="tc-pill @BadgeClass(Model.Status)">@StatusLabel(Model.Status)</span>
+                @* La condición «(Model.GoalIsShared)» determina si se presenta este bloque. *@
                 @if (Model.GoalIsShared)
                 {
                     <span class="tc-pill tc-pill-shared">Compartido: @Model.SharedJourneyName</span>
@@ -73,6 +78,7 @@
                 </span>
             </div>
 
+            @* La condición «(!string.IsNullOrWhiteSpace(Model.Description))» determina si se presenta este bloque. *@
             @if (!string.IsNullOrWhiteSpace(Model.Description))
             {
                 <p class="font-editorial tc-reading-measure mb-4">@Model.Description</p>
@@ -99,6 +105,7 @@
                     <div class="tc-muted-aa mb-1">Creado el</div>
                     <div class="fw-semibold">@Model.CreatedAt.UtcDateTime.ToString("dd/MM/yyyy HH:mm") UTC</div>
                 </div>
+                @* La condición «(Model.CompletedAt.HasValue)» determina si se presenta este bloque. *@
                 @if (Model.CompletedAt.HasValue)
                 {
                     <div class="tc-goal-meta-item">
@@ -111,13 +118,17 @@
     </div>
 
     <div class="col-lg-4">
+        @* La condición «(Model.CanEdit)» determina si se presenta este bloque. *@
         @if (Model.CanEdit)
         {
+            @* Sección «Estado del hito»: organiza la información relacionada de este bloque. *@
             <section class="tc-card p-4" aria-labelledby="milestone-status-panel">
                 <h2 id="milestone-status-panel" class="font-editorial fw-bold h5 mb-3">Estado del hito</h2>
                 <div class="d-grid gap-2">
+                    @* La condición «(Model.Status != MilestoneStatus.Completed)» determina si se presenta este bloque. *@
                     @if (Model.Status != MilestoneStatus.Completed)
                     {
+                        @* Formulario de la acción ChangeStatus: envía los datos necesarios para completar esta operación. *@
                         <form asp-action="ChangeStatus" method="post" data-tc-milestone-form>
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@Model.Id" />
@@ -128,8 +139,10 @@
                             </button>
                         </form>
                     }
+                    @* La condición «(Model.Status != MilestoneStatus.InProgress)» determina si se presenta este bloque. *@
                     @if (Model.Status != MilestoneStatus.InProgress)
                     {
+                        @* Formulario de la acción ChangeStatus: envía los datos necesarios para completar esta operación. *@
                         <form asp-action="ChangeStatus" method="post" data-tc-milestone-form>
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@Model.Id" />
@@ -140,8 +153,10 @@
                             </button>
                         </form>
                     }
+                    @* La condición «(Model.Status != MilestoneStatus.Pending)» determina si se presenta este bloque. *@
                     @if (Model.Status != MilestoneStatus.Pending)
                     {
+                        @* Formulario de la acción ChangeStatus: envía los datos necesarios para completar esta operación. *@
                         <form asp-action="ChangeStatus" method="post" data-tc-milestone-form>
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@Model.Id" />
@@ -158,6 +173,7 @@
     </div>
 </div>
 
+@* Recursos de scripts para las interacciones complementarias de esta página. *@
 @section Scripts {
     <script src="~/js/milestones.js" asp-append-version="true"></script>
 }

@@ -2,6 +2,9 @@ using TimeCapsule.Models.Enums;
 
 namespace TimeCapsule.Models.ViewModels.Goals;
 
+/// <summary>
+/// Ámbito usado para filtrar objetivos personales, compartidos o de ambos tipos.
+/// </summary>
 public enum GoalScopeFilter
 {
     All = 0,
@@ -9,6 +12,9 @@ public enum GoalScopeFilter
     Shared = 2
 }
 
+/// <summary>
+/// Criterios de ordenamiento disponibles para la lista de objetivos.
+/// </summary>
 public enum GoalSortOption
 {
     CreatedDesc = 0,
@@ -17,6 +23,9 @@ public enum GoalSortOption
     ProgressDesc = 3
 }
 
+/// <summary>
+/// Filtros de búsqueda y paginación de la pantalla de objetivos.
+/// </summary>
 public class GoalListFilterViewModel
 {
     public string? Search { get; set; }
@@ -32,6 +41,9 @@ public class GoalListFilterViewModel
     public int PageSize { get; set; } = 9;
 }
 
+/// <summary>
+/// Objetivo resumido en la lista, con progreso, pertenencia y permisos de gestión.
+/// </summary>
 public class GoalListItemViewModel
 {
     public int Id { get; set; }
@@ -69,6 +81,9 @@ public class GoalListItemViewModel
     public bool CanDelete { get; set; }
 }
 
+/// <summary>
+/// Datos de la pantalla de objetivos: filtros, resultados, paginación e invitaciones pendientes.
+/// </summary>
 public class GoalListViewModel
 {
     public GoalListFilterViewModel Filter { get; set; } = new();

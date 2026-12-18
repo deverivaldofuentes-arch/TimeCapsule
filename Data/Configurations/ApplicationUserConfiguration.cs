@@ -9,6 +9,9 @@ namespace TimeCapsule.Data.Configurations;
 /// </summary>
 public class ApplicationUserConfiguration : IEntityTypeConfiguration<ApplicationUser>
 {
+    /// <summary>
+    /// Configura el perfil extendido, sus restricciones y las relaciones con imágenes de usuario.
+    /// </summary>
     public void Configure(EntityTypeBuilder<ApplicationUser> builder)
     {
         builder.ToTable("asp_net_users", table =>

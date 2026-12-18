@@ -1,4 +1,7 @@
+// Interacciones de formularios de autenticación.
+// Inicializa las interacciones de autenticación cuando el documento está listo.
 document.addEventListener('DOMContentLoaded', () => {
+// Alterna la visibilidad de las contraseñas y sincroniza el estado accesible del control.
   document.querySelectorAll('[data-tc-toggle-password]').forEach((button) => {
     button.addEventListener('click', () => {
       const targetId = button.getAttribute('data-tc-toggle-password');
@@ -14,6 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+// Valida los formularios de acceso y evita envíos repetidos mientras se procesa la solicitud.
   document.querySelectorAll('form[data-tc-auth-form]').forEach((form) => {
     form.addEventListener('submit', () => {
       if (typeof window.jQuery !== 'undefined' && window.jQuery(form).data('validator')) {

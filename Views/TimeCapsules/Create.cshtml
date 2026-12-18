@@ -1,3 +1,4 @@
+@* Pantalla «Sellar cápsula»: presenta los datos de TimeCapsuleFormViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model TimeCapsuleFormViewModel
 @{
     ViewData["Title"] = "Sellar cápsula";
@@ -18,6 +19,7 @@
     </div>
 </header>
 
+@* La condición «(!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)» determina si se presenta este bloque. *@
 @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
 {
     <div class="tc-alert-danger mb-3 d-flex align-items-start gap-2" role="alert">
@@ -26,10 +28,12 @@
     </div>
 }
 
+@* Formulario de la acción Create: envía los datos necesarios para completar esta operación. *@
 <form asp-action="Create" method="post">
     @Html.AntiForgeryToken()
     <div class="row g-4">
         <div class="col-12 col-lg-7">
+            @* Sección para organizar la información visible de este bloque. *@
             <section class="tc-card p-4 p-md-5 d-grid gap-3">
                 <div>
                     <span class="tc-pill tc-pill-journal">
@@ -57,6 +61,7 @@
         </div>
 
         <aside class="col-12 col-lg-5">
+            @* Sección para organizar la información visible de este bloque. *@
             <section class="tc-capsule-sealed p-4 d-grid gap-3">
                 <div class="d-flex justify-content-between align-items-center gap-2">
                     <h2 class="font-editorial fw-bold h5 mb-0">Fecha de apertura y sello</h2>
@@ -108,6 +113,7 @@
     </div>
 </form>
 
+@* Recursos de scripts para las interacciones complementarias de esta página. *@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>

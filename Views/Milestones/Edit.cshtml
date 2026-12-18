@@ -1,9 +1,11 @@
+@* Pantalla «Editar hito»: presenta los datos de EditMilestoneViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model EditMilestoneViewModel
 @{
     ViewData["Title"] = $"Editar hito: {Model.Title}";
     ViewData["MobileHeaderTitle"] = "Editar hito";
 }
 
+@* Recursos de estilos específicos de esta página. *@
 @section Styles {
     <link rel="stylesheet" href="~/css/goals.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/milestones.css" asp-append-version="true" />
@@ -24,6 +26,7 @@
                 Objetivo asociado: <strong>@Model.GoalTitle</strong>. La pertenencia al objetivo padre no puede reasignarse.
             </p>
 
+            @* La condición «(!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)» determina si se presenta este bloque. *@
             @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
             {
                 <div class="tc-alert-danger mb-3 d-flex align-items-start gap-2" role="alert">
@@ -32,6 +35,7 @@
                 </div>
             }
 
+            @* Formulario de la acción Edit: envía los datos necesarios para completar esta operación. *@
             <form asp-action="Edit" asp-route-id="@Model.Id" method="post" data-tc-milestone-form novalidate>
                 @Html.AntiForgeryToken()
                 <input asp-for="Id" type="hidden" />
@@ -71,6 +75,7 @@
     </div>
 </div>
 
+@* Recursos de scripts para las interacciones complementarias de esta página. *@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script src="~/js/milestones.js" asp-append-version="true"></script>

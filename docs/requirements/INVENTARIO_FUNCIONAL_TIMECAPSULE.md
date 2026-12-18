@@ -30,7 +30,7 @@ Fuentes principales:
 
 TimeCapsule es una aplicaciÃ³n web ASP.NET Core MVC con PostgreSQL y ASP.NET Core Identity. Permite registro e inicio de sesiÃ³n, recuperaciÃ³n local de cuentas, perfil pÃºblico y privado, diario, etiquetas, objetivos, hitos, recorridos compartidos, invitaciones, libros de recuerdos, imÃ¡genes WebP y cÃ¡psulas temporales personales.
 
-La aplicaciÃ³n no expone actualmente servicios SMTP/WhatsApp, almacenamiento externo ni cÃ¡psulas compartidas. Los campos de WhatsApp presentes en el modelo son remanentes/modelado sin flujo activo.
+La aplicación no expone un proveedor SMTP/WhatsApp automático ni almacenamiento externo. La recuperación registra la entrega manual por WhatsApp de OTP y secretos. No hay cápsulas compartidas.
 
 ## 4. Arquitectura funcional
 
@@ -40,9 +40,9 @@ La aplicaciÃ³n no expone actualmente servicios SMTP/WhatsApp, almacenamiento e
 |---|---|---|
 | MVC/API | 15 controladores bajo [Controllers](../../Controllers) | AutenticaciÃ³n, vistas, API de invitaciones y usuarios, archivos multimedia. |
 | Servicios | 26 archivos bajo [Services](../../Services) | LÃ³gica de autenticaciÃ³n, recuperaciÃ³n, objetivos, hitos, diario, recorridos, cÃ¡psulas e imÃ¡genes. |
-| Entidades | 20 entidades bajo [Models/Entities](../../Models/Entities) | Persistencia EF Core e Identity. |
+| Entidades | 21 entidades bajo [Models/Entities](../../Models/Entities) | Persistencia EF Core e Identity. |
 | ViewModels | 20 archivos bajo [Models/ViewModels](../../Models/ViewModels) | Transporte de datos entre vistas/controladores. |
-| Persistencia | [ApplicationDbContext.cs](../../Data/ApplicationDbContext.cs), 20 configuraciones EF Core | Mapeo PostgreSQL, relaciones, Ã­ndices y restricciones. |
+| Persistencia | [ApplicationDbContext.cs](../../Data/ApplicationDbContext.cs), 21 configuraciones EF Core | Mapeo PostgreSQL, relaciones, Ã­ndices y restricciones. |
 | Identidad | `AddIdentity<ApplicationUser, IdentityRole<Guid>>` en [Program.cs](../../Program.cs:46) | Registro, autenticaciÃ³n, bloqueo y autorizaciÃ³n por rol. |
 | Middleware | [Program.cs](../../Program.cs:139) | HSTS, redirecciÃ³n HTTPS, CSP, cabeceras, rate limiting, antiforgery, autorizaciÃ³n. |
 
@@ -74,21 +74,21 @@ La aplicaciÃ³n no expone actualmente servicios SMTP/WhatsApp, almacenamiento e
 
 ### 5.2 RecuperaciÃ³n de cuentas
 
-**PropÃ³sito:** recuperaciÃ³n local, basada en correo/usuario, telÃ©fono y cÃ³digo de recuperaciÃ³n.
+**PropÃ³sito:** recuperación local de contraseña o renovación de códigos, con confirmación de posesión del teléfono registrado mediante OTP.
 
-**Implementado:** solicitud genÃ©rica, lÃ­mite por IP/identificador, reserva de cÃ³digo, aprobaciÃ³n administrativa, revisiÃ³n manual, rechazo, restablecimiento de contraseÃ±a y consumo Ãºnico. Evidencia: [AccountRecoveryController.cs](../../Controllers/AccountRecoveryController.cs:23), [AccountRecoveryService.cs](../../Services/Identity/AccountRecoveryService.cs:39), [RecoveryCodeService.cs](../../Services/Identity/RecoveryCodeService.cs).
+**Implementado:** solicitud genérica con límite por IP/identificador, reserva de código, OTP hash de un solo uso, aprobación administrativa, rechazo, contraseña temporal y cambio obligatorio. La renovación de códigos requiere segundo administrador. Evidencia: [AccountRecoveryController.cs](../../Controllers/AccountRecoveryController.cs), [AccountRecoveryService.cs](../../Services/Identity/AccountRecoveryService.cs), [AccountRecoveryPhoneProofService.cs](../../Services/Identity/AccountRecoveryPhoneProofService.cs), [RecoveryCodeService.cs](../../Services/Identity/RecoveryCodeService.cs).
 
-**Rutas:** `/Account/Recovery`, `/Account/Recovery/Reset`, `/Account/Recovery/ResetConfirmation`.
+**Rutas:** `/Account/Recovery`, `/Account/Recovery/NoCodes`, `/Account/Recovery/VerifyPhoneProof`, `/Account/ChangeTemporaryPassword`, `/Account/ChangePassword`.
 
 **Estados:** Pending, Approved, Rejected, Expired, Used, Cancelled y ManualReview. Evidencia: [AccountRecoveryStatus.cs](../../Models/Enums/AccountRecoveryStatus.cs).
 
-**Pruebas:** [LocalFirstRecoveryTests.cs](../../TimeCapsule.Tests/LocalFirstRecoveryTests.cs).
+**Pruebas:** [LocalFirstRecoveryTests.cs](../../TimeCapsule.Tests/LocalFirstRecoveryTests.cs), [PostgreSqlRecoveryFlowTests.cs](../../TimeCapsule.Tests/PostgreSqlRecoveryFlowTests.cs).
 
 ### 5.3 AdministraciÃ³n de recuperaciÃ³n
 
-**PropÃ³sito:** revisar solicitudes y decidir aprobaciÃ³n, revisiÃ³n manual o rechazo.
+**PropÃ³sito:** revisar solicitudes, emitir OTP para envío manual, decidir aprobación/revisión/rechazo y entregar una sola vez la contraseña temporal o los nuevos códigos.
 
-**Implementado:** Ã­ndice limitado a 200 solicitudes, detalle con auditorÃ­a y mÃ¡scara de datos, aprobaciÃ³n, rechazo y derivaciÃ³n. Evidencia: [AdminRecoveryController.cs](../../Controllers/AdminRecoveryController.cs:13).
+**Implementado:** índice limitado a 200 solicitudes, detalle con auditoría y datos enmascarados, emisión/confirmación de entrega OTP, aprobación, rechazo, derivación y confirmación de entrega de secretos. Evidencia: [AdminRecoveryController.cs](../../Controllers/AdminRecoveryController.cs).
 
 **AutorizaciÃ³n:** rol global Identity `Admin`.
 
@@ -232,7 +232,7 @@ La aplicaciÃ³n no expone actualmente servicios SMTP/WhatsApp, almacenamiento e
 
 **Implementado:** API autenticada `/api/users/search` para usuarios registrados. Evidencia: [UsersApiController.cs](../../Controllers/UsersApiController.cs:20), `SearchUsersAsync` en GoalInvitationService.
 
-## 6. ClasificaciÃ³n de las 20 entidades
+## 6. ClasificaciÃ³n de las 21 entidades
 
 | Entidad | ClasificaciÃ³n |
 |---|---|
@@ -256,6 +256,7 @@ La aplicaciÃ³n no expone actualmente servicios SMTP/WhatsApp, almacenamiento e
 | AccountRecoveryCode | Implementada |
 | AccountRecoveryAttempt | Implementada |
 | AccountRecoveryAuditEvent | Implementada |
+| AccountRecoveryVerificationChallenge | Implementada |
 
 ## 7. Actores y roles
 
@@ -312,7 +313,10 @@ La prioridad se marca `Pendiente` cuando no existe una prioridad de negocio en c
 | RF-REC-003 | Aprobar recuperaciÃ³n | Aprobar con justificaciÃ³n y no aceptar revisiÃ³n propia. | Admin | Implementado | AdminRecoveryController.Approve, AccountRecoveryService.ApproveAsync |
 | RF-REC-004 | RevisiÃ³n manual | Derivar una solicitud a segundo administrador. | Admin | Implementado | AccountRecoveryService.MarkForManualReviewAsync |
 | RF-REC-005 | Rechazar recuperaciÃ³n | Rechazar con motivo y liberar cÃ³digo reservado. | Admin | Implementado | AccountRecoveryService.RejectAsync |
-| RF-REC-006 | Restablecer contraseÃ±a | Consumir credencial aprobada una sola vez y actualizar contraseÃ±a/sello. | Usuario con credencial | Implementado | AccountRecoveryService.ResetPasswordAsync |
+| RF-REC-006 | Emitir contraseña temporal | Aprobar tras OTP, emitir contraseña temporal expirable y exigir cambio antes de continuar. | Admin/usuario | Implementado | AccountRecoveryService.ApproveAsync, TemporaryPasswordChangeMiddleware |
+| RF-REC-007 | Probar posesión del teléfono | Enviar manualmente y verificar OTP hash de un solo uso, con caducidad e intentos limitados. | Admin/usuario | Implementado | AccountRecoveryPhoneProofService |
+| RF-REC-008 | Renovar códigos perdidos | Aprobar renovación tras prueba telefónica por dos administradores y emitir 10 códigos nuevos. | Admin | Implementado | AccountRecoveryService.ApproveCodeRenewalAsync |
+| RF-REC-009 | Cambiar contraseña | Exigir cambio de contraseña temporal o contraseña actual en los flujos separados. | Usuario autenticado | Implementado | AccountController.ChangeTemporaryPassword, ChangePassword |
 | RF-PER-001 | Editar perfil | Actualizar nombre, zona horaria, perfil pÃºblico y biografÃ­a. | Usuario autenticado | Implementado | ProfileController.Index |
 | RF-PER-002 | Perfil pÃºblico | Exponer una vista pÃºblica mediante slug cuando estÃ© habilitado. | Visitante | Implementado | ProfileController.PublicProfile |
 | RF-PER-003 | Cambiar telÃ©fono | Actualizar telÃ©fono con contraseÃ±a y cancelar recuperaciones vigentes. | Usuario autenticado | Implementado | ProfileController.UpdatePhone |
@@ -351,6 +355,8 @@ La prioridad se marca `Pendiente` cuando no existe una prioridad de negocio en c
 | RF-MED-002 | Servir imagen | Servir perfil pÃºblico o activo privado segÃºn propiedad. | Visitante/usuario | Implementado | MediaController.Get |
 | RF-USR-001 | Buscar usuarios registrados | Buscar candidatos autenticados para invitaciones. | Usuario autenticado | Implementado | UsersApiController.Search |
 
+La respuesta pública de recuperación conserva una forma genérica: muestra identificador y credencial señuelo cuando no se crea una solicitud, y los valores reales cuando sí se crea. Una revisión manual requiere un segundo administrador distinto tanto para aprobar como para rechazar. Véase [AUDITORIA_Y_CORRECCION_RECUPERACION.md](AUDITORIA_Y_CORRECCION_RECUPERACION.md) y [FLUJO_RECUPERACION_Y_TOKENS.md](../architecture/FLUJO_RECUPERACION_Y_TOKENS.md).
+
 No se identificaron requisitos implementados adicionales para evidencias, adjuntos o CRUD independiente de etiquetas.
 
 ## 10. Requisitos no funcionales
@@ -367,7 +373,7 @@ No se identificaron requisitos implementados adicionales para evidencias, adjunt
 | RNF-SEG-008 | ProtecciÃ³n de entradas | DataAnnotations, validaciÃ³n manual de fechas y normalizaciÃ³n. | ViewModels y controladores |
 | RNF-DAT-001 | Persistencia | PostgreSQL con EF Core y migraciones versionadas. | TimeCapsule.csproj, ApplicationDbContext, Migrations |
 | RNF-DAT-002 | Integridad relacional | Claves forÃ¡neas, restricciones DELETE y Ã­ndices. | Data/Configurations |
-| RNF-DAT-003 | Restricciones | CHECK para estados, tamaÃ±os, dimensiones y fechas. | 20 configuraciones EF Core |
+| RNF-DAT-003 | Restricciones | CHECK para estados, tamaÃ±os, dimensiones y fechas. | 21 configuraciones EF Core |
 | RNF-DAT-004 | Concurrencia | `UpdatedAt` o `Version` usados como tokens y nuevas filas generan Guid. | GoalConfiguration, JournalEntryConfiguration, Recovery configurations |
 | RNF-DAT-005 | Transacciones | Transacciones explÃ­citas en registro, recuperaciÃ³n, diarios y recorridos. | AccountController, AccountRecoveryService, SharedJourneyService, JournalService |
 | RNF-DAT-006 | Almacenamiento de imagen | BYTEA para contenido WebP y metadatos en PostgreSQL. | ImageAssetConfiguration |
@@ -495,7 +501,7 @@ La afirmaciÃ³n de envÃ­o SMTP/WhatsApp en [AUDITORÃA_REPORT.md](../../AUD
 6. **Evidencias/adjuntos:** falta decisiÃ³n sobre formato, propiedad, almacenamiento, eliminaciÃ³n y privacidad.
 7. **Retention/deletion:** falta decisiÃ³n sobre borrado lÃ³gico, borrado definitivo y conservaciÃ³n.
 8. **Admin de recuperaciÃ³n:** asignaciÃ³n global Admin requiere operaciÃ³n externa; no existe UI.
-9. **WhatsApp fields:** quedan como modelado/migraciones sin integraciÃ³n activa.
+9. **WhatsApp:** no existe proveedor automático; los estados y auditoría registran entregas manuales del flujo de recuperación.
 10. **Prioridad de requisitos:** no existe prioridad formal ni criterios de aceptaciÃ³n en cÃ³digo; pendiente de responsable.
 11. **Accesibilidad:** no hay auditorÃ­a verificable ni mÃ©tricas.
 12. **Disponibilidad/rendimiento:** no hay SLA, carga ni umbrales medidos.
@@ -512,9 +518,23 @@ La afirmaciÃ³n de envÃ­o SMTP/WhatsApp en [AUDITORÃA_REPORT.md](../../AUD
 
 - Revisados los 15 controladores.
 - Revisados los servicios registrados en `Program.cs` y carpetas adicionales.
-- Clasificadas las 20 entidades.
-- Inspeccionadas las 20 configuraciones EF Core y las 6 migraciones numeradas mÃ¡s el snapshot.
+- Clasificadas las 21 entidades.
+- Inspeccionadas las 21 configuraciones EF Core y las 8 migraciones numeradas mÃ¡s el snapshot.
 - Diferenciados roles Identity y roles de participaciÃ³n.
 - Contrastada documentaciÃ³n histÃ³rica y cÃ³digo actual.
 - Excluidos requisitos futuros o solo documentados.
+
+## 19. Actualización del flujo de recuperación
+
+Esta sección sustituye el resumen de recuperación de las secciones 5.2 y 5.3 y el requisito RF-REC-006 de la sección 9, que describían el flujo anterior de restablecimiento directo.
+
+- El registro y rotación siguen generando 10 códigos aleatorios y mostrando sus valores una sola vez con opciones para copiar y descargar. Solo se guardan hashes.
+- La recuperación de contraseña requiere código disponible y coincidencia con el teléfono registrado. Si aún no está confirmado, el OTP enviado manualmente lo confirma antes de aprobar. Los datos no coincidentes producen la misma respuesta genérica con valores señuelo no persistidos.
+- La solicitud de renovación “No tengo mis códigos” no requiere código, pero requiere OTP enviado al teléfono registrado y aprobación por un segundo administrador.
+- El OTP de ocho dígitos se envía manualmente por un administrador, se almacena solo como hash, dura hasta 10 minutos y se consume una vez con un máximo de cinco intentos fallidos.
+- La aprobación de recuperación emite una contraseña temporal independiente, expirable y de un solo uso para iniciar sesión, y obliga a cambiarla antes de acceder al resto de la aplicación.
+- El cambio normal de contraseña requiere la contraseña actual y es un flujo separado.
+- El panel administrativo es una cola compartida para rol `Admin`, limitada a 200 solicitudes recientes. El teléfono no confirmado bloquea la aprobación y la entrega hasta completar la prueba OTP.
+
+El diseño y las transiciones se documentan en [FLUJO_RECUPERACION_Y_TOKENS.md](../architecture/FLUJO_RECUPERACION_Y_TOKENS.md).
 

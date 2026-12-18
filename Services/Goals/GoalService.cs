@@ -20,6 +20,13 @@ public sealed class GoalService : IGoalService
     private readonly GoalAuthorizationService _authService;
     private readonly ILogger<GoalService> _logger;
 
+    /// <summary>
+    /// Ejecuta la operación GoalService con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="db">Entrada utilizada por GoalService.</param>
+    /// <param name="authService">Entrada utilizada por GoalService.</param>
+    /// <param name="logger">Entrada utilizada por GoalService.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public GoalService(
         ApplicationDbContext db,
         GoalAuthorizationService authService,
@@ -30,6 +37,13 @@ public sealed class GoalService : IGoalService
         _logger = logger;
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetGoalsAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="userId">Entrada utilizada por GetGoalsAsync.</param>
+    /// <param name="filter">Entrada utilizada por GetGoalsAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetGoalsAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<GoalListViewModel> GetGoalsAsync(
         Guid userId,
         GoalListFilterViewModel filter,
@@ -143,6 +157,12 @@ public sealed class GoalService : IGoalService
         };
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetWritableSharedJourneysAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="userId">Entrada utilizada por GetWritableSharedJourneysAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetWritableSharedJourneysAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IReadOnlyList<SelectListItem>> GetWritableSharedJourneysAsync(
         Guid userId,
         CancellationToken cancellationToken = default)
@@ -162,6 +182,13 @@ public sealed class GoalService : IGoalService
             .ToListAsync(cancellationToken);
     }
 
+    /// <summary>
+    /// Ejecuta la operación CreateGoalAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="userId">Entrada utilizada por CreateGoalAsync.</param>
+    /// <param name="model">Entrada utilizada por CreateGoalAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por CreateGoalAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<GoalOperationResult> CreateGoalAsync(
         Guid userId,
         CreateGoalViewModel model,
@@ -269,6 +296,13 @@ public sealed class GoalService : IGoalService
         return GoalOperationResult.Ok(goal.Id);
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetGoalDetailsAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="goalId">Entrada utilizada por GetGoalDetailsAsync.</param>
+    /// <param name="userId">Entrada utilizada por GetGoalDetailsAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetGoalDetailsAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<GoalFetchResult<GoalDetailsViewModel>> GetGoalDetailsAsync(
         int goalId,
         Guid userId,
@@ -403,6 +437,13 @@ public sealed class GoalService : IGoalService
             });
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetGoalForEditAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="goalId">Entrada utilizada por GetGoalForEditAsync.</param>
+    /// <param name="userId">Entrada utilizada por GetGoalForEditAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetGoalForEditAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<GoalFetchResult<EditGoalViewModel>> GetGoalForEditAsync(
         int goalId,
         Guid userId,
@@ -463,6 +504,14 @@ public sealed class GoalService : IGoalService
             });
     }
 
+    /// <summary>
+    /// Ejecuta la operación UpdateGoalAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="goalId">Entrada utilizada por UpdateGoalAsync.</param>
+    /// <param name="userId">Entrada utilizada por UpdateGoalAsync.</param>
+    /// <param name="model">Entrada utilizada por UpdateGoalAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por UpdateGoalAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<GoalOperationResult> UpdateGoalAsync(
         int goalId,
         Guid userId,
@@ -636,6 +685,24 @@ public sealed class GoalService : IGoalService
         }
     }
 
+    /// <summary>
+    /// Ejecuta la operación UpdateProgressAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="goalId">Entrada utilizada por UpdateProgressAsync.</param>
+    /// <param name="userId">Entrada utilizada por UpdateProgressAsync.</param>
+    /// <param name="progress">Entrada utilizada por UpdateProgressAsync.</param>
+    /// <param name="expectedUpdatedAtTicks">Entrada utilizada por UpdateProgressAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por UpdateProgressAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
+    /// <summary>
+    /// Ejecuta la operación UpdateProgressAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="goalId">Entrada utilizada por UpdateProgressAsync.</param>
+    /// <param name="userId">Entrada utilizada por UpdateProgressAsync.</param>
+    /// <param name="progress">Entrada utilizada por UpdateProgressAsync.</param>
+    /// <param name="expectedUpdatedAtTicks">Entrada utilizada por UpdateProgressAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por UpdateProgressAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<GoalOperationResult> UpdateProgressAsync(
         int goalId,
         Guid userId,
@@ -724,6 +791,24 @@ public sealed class GoalService : IGoalService
         }
     }
 
+    /// <summary>
+    /// Ejecuta la operación ChangeStatusAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="goalId">Entrada utilizada por ChangeStatusAsync.</param>
+    /// <param name="userId">Entrada utilizada por ChangeStatusAsync.</param>
+    /// <param name="newStatus">Entrada utilizada por ChangeStatusAsync.</param>
+    /// <param name="expectedUpdatedAtTicks">Entrada utilizada por ChangeStatusAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por ChangeStatusAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
+    /// <summary>
+    /// Ejecuta la operación ChangeStatusAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="goalId">Entrada utilizada por ChangeStatusAsync.</param>
+    /// <param name="userId">Entrada utilizada por ChangeStatusAsync.</param>
+    /// <param name="newStatus">Entrada utilizada por ChangeStatusAsync.</param>
+    /// <param name="expectedUpdatedAtTicks">Entrada utilizada por ChangeStatusAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por ChangeStatusAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<GoalOperationResult> ChangeStatusAsync(
         int goalId,
         Guid userId,
@@ -860,6 +945,24 @@ public sealed class GoalService : IGoalService
         }
     }
 
+    /// <summary>
+    /// Ejecuta la operación ChangeProgressModeAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="goalId">Entrada utilizada por ChangeProgressModeAsync.</param>
+    /// <param name="userId">Entrada utilizada por ChangeProgressModeAsync.</param>
+    /// <param name="newMode">Entrada utilizada por ChangeProgressModeAsync.</param>
+    /// <param name="expectedUpdatedAtTicks">Entrada utilizada por ChangeProgressModeAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por ChangeProgressModeAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
+    /// <summary>
+    /// Ejecuta la operación ChangeProgressModeAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="goalId">Entrada utilizada por ChangeProgressModeAsync.</param>
+    /// <param name="userId">Entrada utilizada por ChangeProgressModeAsync.</param>
+    /// <param name="newMode">Entrada utilizada por ChangeProgressModeAsync.</param>
+    /// <param name="expectedUpdatedAtTicks">Entrada utilizada por ChangeProgressModeAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por ChangeProgressModeAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<GoalOperationResult> ChangeProgressModeAsync(
         int goalId,
         Guid userId,
@@ -940,6 +1043,13 @@ public sealed class GoalService : IGoalService
         }
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetGoalForDeleteAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="goalId">Entrada utilizada por GetGoalForDeleteAsync.</param>
+    /// <param name="userId">Entrada utilizada por GetGoalForDeleteAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetGoalForDeleteAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<GoalFetchResult<DeleteGoalViewModel>> GetGoalForDeleteAsync(
         int goalId,
         Guid userId,
@@ -998,6 +1108,13 @@ public sealed class GoalService : IGoalService
             });
     }
 
+    /// <summary>
+    /// Ejecuta la operación DeleteGoalAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Persiste los cambios mediante Entity Framework Core al invocar SaveChangesAsync. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="goalId">Entrada utilizada por DeleteGoalAsync.</param>
+    /// <param name="userId">Entrada utilizada por DeleteGoalAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por DeleteGoalAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<GoalOperationResult> DeleteGoalAsync(
         int goalId,
         Guid userId,

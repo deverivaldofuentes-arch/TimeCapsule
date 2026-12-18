@@ -1,3 +1,4 @@
+@* Parcial reutilizable para comunicar estados sin contenido y sus acciones opcionales. *@
 @{
     var title = ViewData["EmptyStateTitle"] as string ?? "No hay contenido para mostrar";
     var description = ViewData["EmptyStateDescription"] as string;
@@ -8,18 +9,22 @@
     var iconName = ViewData["EmptyStateIcon"] as string ?? "book-open";
 }
 
+@* Sección «@title»: organiza la información relacionada de este bloque. *@
 <section class="tc-empty-state tc-card tc-card-lg text-center" aria-label="@title">
     <div class="tc-empty-state-icon" aria-hidden="true">
         <partial name="_TcIcon" model='iconName' />
     </div>
     <h2 class="font-editorial h3 fw-bold mb-2">@title</h2>
+    @* La condición «(!string.IsNullOrWhiteSpace(description))» determina si se presenta este bloque. *@
     @if (!string.IsNullOrWhiteSpace(description))
     {
         <p class="tc-muted-aa tc-reading-measure mx-auto mb-4 small">@description</p>
     }
+    @* La condición «(!string.IsNullOrWhiteSpace(primaryText) || !string.IsNullOrWhiteSpace(secondaryText))» determina si se presenta este bloque. *@
     @if (!string.IsNullOrWhiteSpace(primaryText) || !string.IsNullOrWhiteSpace(secondaryText))
     {
         <div class="d-flex justify-content-center flex-wrap gap-2">
+            @* La condición «(!string.IsNullOrWhiteSpace(primaryText) && !string.IsNullOrWhiteSpace(primaryUrl))» determina si se presenta este bloque. *@
             @if (!string.IsNullOrWhiteSpace(primaryText) && !string.IsNullOrWhiteSpace(primaryUrl))
             {
                 <a href="@primaryUrl" class="btn tc-btn-primary">
@@ -27,6 +32,7 @@
                     <span>@primaryText</span>
                 </a>
             }
+            @* La condición «(!string.IsNullOrWhiteSpace(secondaryText) && !string.IsNullOrWhiteSpace(secondaryUrl))» determina si se presenta este bloque. *@
             @if (!string.IsNullOrWhiteSpace(secondaryText) && !string.IsNullOrWhiteSpace(secondaryUrl))
             {
                 <a href="@secondaryUrl" class="btn tc-btn-outline">

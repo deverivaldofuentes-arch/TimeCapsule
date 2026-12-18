@@ -3,6 +3,9 @@ using TimeCapsule.Models.Enums;
 
 namespace TimeCapsule.Models.ViewModels.Journal;
 
+/// <summary>
+/// Formulario de creación o edición de un libro de recuerdos; exige un título de 2 a 150 caracteres y limita la descripción a 2000.
+/// </summary>
 public sealed class MemoryBookFormViewModel
 {
     public int Id { get; set; }
@@ -22,6 +25,9 @@ public sealed class MemoryBookFormViewModel
     public Guid? CoverImageId { get; set; }
 }
 
+/// <summary>
+/// Libro resumido para la lista, con portada, estado, cantidad de entradas y fecha de actualización.
+/// </summary>
 public sealed class MemoryBookListItemViewModel
 {
     public int Id { get; set; }

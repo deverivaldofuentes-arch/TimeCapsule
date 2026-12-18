@@ -1,6 +1,8 @@
+@* Navegación inferior compartida para las pantallas de dispositivos móviles. *@
 @{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
 }
+@* La condición «(User.Identity?.IsAuthenticated == true)» determina si se presenta este bloque. *@
 @if (User.Identity?.IsAuthenticated == true)
 {
     <nav class="tc-mobile-bottom-nav d-md-none" aria-label="Navegación móvil">

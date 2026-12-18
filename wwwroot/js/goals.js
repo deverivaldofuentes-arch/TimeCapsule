@@ -1,4 +1,7 @@
+// Interacciones de formularios, selectores y progreso de objetivos.
+// Inicializa las interacciones de objetivos al cargar la página.
 document.addEventListener('DOMContentLoaded', () => {
+// Sincroniza la selección de ámbito con el selector de viaje compartido.
   const scopeRadios = document.querySelectorAll('input[name="IsShared"]');
   const journeyWrapper = document.getElementById('shared-journey-selector');
   const journeySelect = document.getElementById('SharedJourneyId');
@@ -25,6 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const editProgressInput = document.getElementById('edit-goal-progress-input');
   const editProgressHelp = document.getElementById('edit-goal-progress-help');
 
+// Adapta el campo y la ayuda según el modo manual o automático del progreso.
   const syncEditProgressMode = () => {
     if (!progressModeSelect || !editProgressInput) {
       return;
@@ -45,6 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
     syncEditProgressMode();
   }
 
+// Mantiene sincronizados el control deslizante y el valor numérico del progreso.
   const progressRange = document.getElementById('goal-progress-range');
   const progressValue = document.getElementById('goal-progress-number');
 
@@ -58,6 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+// Valida los formularios de objetivos y bloquea reenvíos mientras se guardan.
   document.querySelectorAll('form[data-tc-goal-form]').forEach((form) => {
     form.addEventListener('submit', () => {
       if (typeof window.jQuery !== 'undefined' && window.jQuery(form).data('validator')) {
@@ -78,6 +84,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+// Ajusta visualmente las barras al porcentaje de progreso proporcionado.
   document.querySelectorAll('[data-tc-progress-bar]').forEach((bar) => {
     const raw = Number(bar.getAttribute('data-tc-progress-bar'));
     const width = Number.isFinite(raw) ? Math.max(0, Math.min(100, raw)) : 0;

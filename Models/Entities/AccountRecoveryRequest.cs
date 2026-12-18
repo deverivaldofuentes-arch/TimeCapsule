@@ -13,6 +13,9 @@ public class AccountRecoveryRequest
 
     public string IdentifierHash { get; set; } = string.Empty;
 
+    public AccountRecoveryRequestKind RequestKind { get; set; } =
+        AccountRecoveryRequestKind.PasswordRecovery;
+
     public AccountRecoveryStatus Status { get; set; } =
         AccountRecoveryStatus.Pending;
 
@@ -38,6 +41,15 @@ public class AccountRecoveryRequest
 
     public DateTimeOffset? TokenUsedAt { get; set; }
 
+    public string? PasswordResetAuthorizationHash { get; set; }
+
+    public DateTimeOffset? PasswordResetAuthorizationExpiresAt { get; set; }
+
+    public DateTimeOffset? PhoneProofVerifiedAt { get; set; }
+
+    /// <summary>
+    /// Token de concurrencia optimista para detectar modificaciones simultáneas de la solicitud.
+    /// </summary>
     public Guid Version { get; set; } = Guid.NewGuid();
 
     public WhatsAppDeliveryStatus WhatsAppDeliveryStatus { get; set; } =
@@ -59,6 +71,9 @@ public class AccountRecoveryRequest
 
     public ICollection<AccountRecoveryCode> RecoveryCodes { get; set; } =
         new List<AccountRecoveryCode>();
+
+    public ICollection<AccountRecoveryVerificationChallenge> VerificationChallenges { get; set; } =
+        new List<AccountRecoveryVerificationChallenge>();
 
     public ICollection<AccountRecoveryAuditEvent> AuditEvents { get; set; } =
         new List<AccountRecoveryAuditEvent>();

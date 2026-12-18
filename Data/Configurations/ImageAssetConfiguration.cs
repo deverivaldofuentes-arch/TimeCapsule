@@ -4,8 +4,15 @@ using TimeCapsule.Models.Entities;
 
 namespace TimeCapsule.Data.Configurations;
 
+/// <summary>
+/// Define el almacenamiento de imágenes procesadas como WebP, incluyendo límites de tamaño
+/// y dimensiones para mantener controlados los recursos persistidos.
+/// </summary>
 public class ImageAssetConfiguration : IEntityTypeConfiguration<ImageAsset>
 {
+    /// <summary>
+    /// Configura los metadatos y bytes de imagen, el propietario y las restricciones admitidas.
+    /// </summary>
     public void Configure(EntityTypeBuilder<ImageAsset> builder)
     {
         builder.ToTable("image_assets", table =>

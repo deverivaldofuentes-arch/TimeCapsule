@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace TimeCapsule.Models.ViewModels.Profile;
 
+/// <summary>
+/// Formulario de perfil para editar datos personales, zona horaria, presentación pública e imágenes; aplica límites de longitud y campos obligatorios.
+/// </summary>
 public sealed class ProfileViewModel
 {
     [EmailAddress]

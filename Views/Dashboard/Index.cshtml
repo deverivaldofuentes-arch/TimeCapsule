@@ -1,3 +1,4 @@
+@* Pantalla «Inicio»: presenta los datos de DashboardViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model DashboardViewModel
 @{
     ViewData["Title"] = "Inicio";
@@ -21,6 +22,7 @@
 
 <header class="tc-page-header">
     <div>
+        @* La condición «(isEmptyFirstUse)» determina si se presenta este bloque. *@
         @if (isEmptyFirstUse)
         {
             <h1 class="tc-page-title">Tu cuaderno comienza hoy, @Model.DisplayName</h1>
@@ -46,6 +48,7 @@
     </div>
 </header>
 
+@* Sección «Accesos rápidos»: organiza la información relacionada de este bloque. *@
 <section class="tc-quick-strip" aria-label="Accesos rápidos">
     <a asp-controller="Journal" asp-action="Create" class="tc-quick-card">
         <span class="tc-quick-icon tc-quick-icon-journal" aria-hidden="true">
@@ -88,6 +91,7 @@
     </a>
 </section>
 
+@* La condición «(isEmptyFirstUse)» determina si se presenta este bloque. *@
 @if (isEmptyFirstUse)
 {
     ViewData["EmptyStateTitle"] = "Un espacio sereno para tu historia";
@@ -103,12 +107,14 @@ else
 {
     <div class="tc-dashboard-grid">
         <div class="tc-dashboard-main">
+            @* Sección «Objetivos en progreso»: organiza la información relacionada de este bloque. *@
             <section class="tc-card p-4" aria-labelledby="dashboard-goals-heading">
                 <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
                     <h2 id="dashboard-goals-heading" class="font-editorial fw-bold h5 mb-0">Objetivos en progreso</h2>
                     <a asp-controller="Goals" asp-action="Index" class="small fw-semibold text-decoration-none">Ver todos →</a>
                 </div>
 
+                @* La condición «(Model.Goals.Count == 0)» determina si se presenta este bloque. *@
                 @if (Model.Goals.Count == 0)
                 {
                     <div class="tc-surface-inset p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
@@ -122,11 +128,13 @@ else
                 else
                 {
                     <div class="row g-3">
+                        @* Itera sobre «(var goal in Model.Goals.Take(2))» para presentar cada elemento disponible. *@
                         @foreach (var goal in Model.Goals.Take(2))
                         {
                             <div class="col-12 col-md-6">
                                 <a asp-controller="Goals" asp-action="Details" asp-route-id="@goal.Id" class="tc-goal-card-v2 h-100 text-decoration-none text-reset">
                                     <div class="d-flex justify-content-between align-items-center gap-2">
+                                        @* La condición «(!string.IsNullOrWhiteSpace(goal.SharedJourneyName))» determina si se presenta este bloque. *@
                                         @if (!string.IsNullOrWhiteSpace(goal.SharedJourneyName))
                                         {
                                             <span class="tc-pill tc-pill-shared">
@@ -154,12 +162,14 @@ else
                 }
             </section>
 
+            @* Sección «Próximos hitos y actividad reciente»: organiza la información relacionada de este bloque. *@
             <section class="tc-card p-4" aria-labelledby="dashboard-activity-heading">
                 <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
                     <h2 id="dashboard-activity-heading" class="font-editorial fw-bold h5 mb-0">Próximos hitos y actividad reciente</h2>
                     <a asp-controller="Journal" asp-action="Index" class="small fw-semibold text-decoration-none">Ver diario →</a>
                 </div>
 
+                @* La condición «(Model.UpcomingMilestones.Count == 0 && Model.RecentEntries.Count == 0)» determina si se presenta este bloque. *@
                 @if (Model.UpcomingMilestones.Count == 0 && Model.RecentEntries.Count == 0)
                 {
                     <p class="small tc-muted-aa mb-0">No hay hitos próximos ni recuerdos recientes todavía.</p>
@@ -167,6 +177,7 @@ else
                 else
                 {
                     <div class="d-grid">
+                        @* Itera sobre «(var milestone in Model.UpcomingMilestones.Take(3))» para presentar cada elemento disponible. *@
                         @foreach (var milestone in Model.UpcomingMilestones.Take(3))
                         {
                             <a asp-controller="Goals" asp-action="Details" asp-route-id="@milestone.GoalId"
@@ -180,6 +191,7 @@ else
                                 <span class="tc-pill tc-pill-goals tc-tabular flex-shrink-0">@milestone.DueDate.ToString("dd MMM")</span>
                             </a>
                         }
+                        @* Itera sobre «(var entry in Model.RecentEntries.Take(3))» para presentar cada elemento disponible. *@
                         @foreach (var entry in Model.RecentEntries.Take(3))
                         {
                             <a asp-controller="Journal" asp-action="Details" asp-route-id="@entry.Id"
@@ -199,8 +211,10 @@ else
         </div>
 
         <aside class="tc-dashboard-aside" aria-label="Cápsulas del tiempo">
+            @* La condición «(spotlightCapsule is not null)» determina si se presenta este bloque. *@
             @if (spotlightCapsule is not null)
             {
+                @* Sección para organizar la información visible de este bloque. *@
                 <section class="tc-capsule-ready d-grid gap-3" aria-labelledby="dashboard-ready-capsule">
                     <div class="d-flex justify-content-between align-items-center">
                         <span class="tc-pill tc-pill-ready">
@@ -223,6 +237,7 @@ else
             }
             else
             {
+                @* Sección «Una carta para el futuro»: organiza la información relacionada de este bloque. *@
                 <section class="tc-capsule-ready d-grid gap-3" aria-labelledby="dashboard-capsules-cta">
                     <div class="d-flex justify-content-between align-items-center">
                         <span class="tc-pill tc-pill-ready">
@@ -244,9 +259,11 @@ else
                 </section>
             }
 
+            @* La condición «(upcomingSealed is not null)» determina si se presenta este bloque. *@
             @if (upcomingSealed is not null)
             {
                 var daysRemaining = Math.Max(0, (int)Math.Ceiling((upcomingSealed.OpeningDateLocal.UtcDateTime - DateTime.UtcNow).TotalDays));
+                @* Sección «Próxima cápsula sellada»: organiza la información relacionada de este bloque. *@
                 <section class="tc-capsule-sealed d-grid gap-3" aria-label="Próxima cápsula sellada">
                     <div class="d-flex justify-content-between align-items-center">
                         <span class="tc-pill tc-pill-sealed">

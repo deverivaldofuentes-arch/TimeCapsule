@@ -1,3 +1,5 @@
+@* Parcial compartido que presenta mensajes temporales de resultado. *@
+@* La condición «(TempData["ToastSuccess"] is string successMessage && !string.IsNullOrWhiteSpace(successMessage))» determina si se presenta este bloque. *@
 @if (TempData["ToastSuccess"] is string successMessage && !string.IsNullOrWhiteSpace(successMessage))
 {
     <div class="tc-toast-banner mb-4 d-flex justify-content-between align-items-center gap-3" role="status">
@@ -11,6 +13,7 @@
     </div>
 }
 
+@* La condición «(TempData["ToastError"] is string errorMessage && !string.IsNullOrWhiteSpace(errorMessage))» determina si se presenta este bloque. *@
 @if (TempData["ToastError"] is string errorMessage && !string.IsNullOrWhiteSpace(errorMessage))
 {
     <div class="tc-toast-banner tc-toast-banner-error mb-4 d-flex justify-content-between align-items-center gap-3" role="alert">

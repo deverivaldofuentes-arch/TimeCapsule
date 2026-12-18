@@ -26,11 +26,13 @@ if (string.IsNullOrWhiteSpace(connectionString))
         "Connection string 'DefaultConnection' is not configured. Use dotnet user-secrets in Development or environment variables/secret manager in Production.");
 }
 
+// Registra el acceso PostgreSQL y los servicios de aplicación que coordinan las funciones del dominio.
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(connectionString));
 
 builder.Services.Configure<AccountRecoveryOptions>(builder.Configuration.GetSection(AccountRecoveryOptions.SectionName));
 builder.Services.AddScoped<IAccountRecoveryService, AccountRecoveryService>();
+builder.Services.AddScoped<IAccountRecoveryPhoneProofService, AccountRecoveryPhoneProofService>();
 builder.Services.AddScoped<RecoveryCodeService>();
 builder.Services.AddScoped<GoalAuthorizationService>();
 builder.Services.AddScoped<IGoalService, GoalService>();
@@ -43,6 +45,7 @@ builder.Services.AddScoped<IMilestoneService, MilestoneService>();
 builder.Services.AddScoped<ISharedJourneyService, SharedJourneyService>();
 builder.Services.AddScoped<ITimeCapsuleService, TimeCapsuleService>();
 
+// Configura Identity, políticas de credenciales, bloqueo y emisión de tokens de seguridad.
 builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
 {
     options.User.RequireUniqueEmail = true;
@@ -64,6 +67,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
 
+// Protege datos de Identity y limita la vigencia de los tokens generados por sus proveedores.
 builder.Services.AddDataProtection()
     .SetApplicationName("TimeCapsule");
 
@@ -77,6 +81,7 @@ builder.Services.Configure<SecurityStampValidatorOptions>(options =>
     options.ValidationInterval = TimeSpan.Zero;
 });
 
+// Ajusta la política de cookies para desarrollo local y exige HTTPS fuera de ese entorno.
 var cookieSecurePolicy = builder.Environment.IsDevelopment()
     ? CookieSecurePolicy.SameAsRequest
     : CookieSecurePolicy.Always;
@@ -98,6 +103,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.ReturnUrlParameter = "returnUrl";
 });
 
+// Mantiene las cookies antifalsificación aisladas y habilita su validación por encabezado.
 builder.Services.AddAntiforgery(options =>
 {
     options.Cookie.Name = "TimeCapsule.Antiforgery";
@@ -110,6 +116,7 @@ builder.Services.AddAntiforgery(options =>
 var authPermitLimit = Math.Max(1, builder.Configuration.GetValue<int?>("RateLimiting:AuthPermitLimit") ?? 10);
 var authWindowSeconds = Math.Max(10, builder.Configuration.GetValue<int?>("RateLimiting:AuthWindowSeconds") ?? 60);
 
+// Limita las solicitudes de autenticación por dirección IP mediante una ventana fija.
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -128,7 +135,7 @@ builder.Services.AddRateLimiter(options =>
     });
 });
 
-// Add services to the container.
+// Registra MVC y aplica validación antifalsificación global a las solicitudes de formularios.
 builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
@@ -138,15 +145,16 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Configura manejo de errores y transporte HTTPS en entornos distintos de desarrollo.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    // HSTS conserva el valor predeterminado de 30 días configurado por ASP.NET Core.
     app.UseHsts();
     app.UseHttpsRedirection();
 }
 
+// Añade encabezados defensivos y genera un nonce por solicitud para la política CSP.
 app.Use(async (context, next) =>
 {
     var nonceBytes = RandomNumberGenerator.GetBytes(32);
@@ -166,6 +174,7 @@ app.UseRouting();
 app.UseRateLimiter();
 
 app.UseAuthentication();
+app.UseMiddleware<TemporaryPasswordChangeMiddleware>();
 app.UseAuthorization();
 
 app.MapStaticAssets()
@@ -178,6 +187,9 @@ app.MapControllerRoute(
 
 app.Run();
 
+/// <summary>
+/// Punto de entrada parcial expuesto para que las pruebas puedan alojar la aplicación.
+/// </summary>
 public partial class Program
 {
 }

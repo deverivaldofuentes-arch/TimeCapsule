@@ -4,8 +4,15 @@ using TimeCapsule.Models.Entities;
 
 namespace TimeCapsule.Data.Configurations;
 
+/// <summary>
+/// Configura los códigos de recuperación de un usuario, incluyendo su reserva por solicitud,
+/// consumo, revocación y control de concurrencia.
+/// </summary>
 public sealed class AccountRecoveryCodeConfiguration : IEntityTypeConfiguration<AccountRecoveryCode>
 {
+    /// <summary>
+    /// Define la integridad del estado del código y los índices que respaldan su ciclo de vida.
+    /// </summary>
     public void Configure(EntityTypeBuilder<AccountRecoveryCode> builder)
     {
         builder.ToTable("account_recovery_codes", table =>

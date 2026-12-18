@@ -1,3 +1,4 @@
+@* Pantalla «Solicitud recibida»: presenta los datos de AccountRecoveryConfirmationViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model AccountRecoveryConfirmationViewModel
 @{
     Layout = "_AuthLayout";
@@ -10,7 +11,7 @@
     <span>Si los datos corresponden a una cuenta, la solicitud seguirá revisión administrativa. La respuesta es igual para todos los casos.</span>
 </div>
 <p class="small tc-muted-aa mb-4">
-    Conserva ambos valores. Si la solicitud coincide con una cuenta, se necesitarán después de la aprobación. Esta credencial solo se muestra ahora.
+    Conserva ambos valores. Esta credencial solo se muestra ahora. Si corresponde a una solicitud válida, un administrador enviará un código al teléfono registrado para confirmar su posesión.
 </p>
 <div class="mb-3">
     <label for="request-id" class="form-label fw-semibold small">Identificador de solicitud</label>
@@ -20,7 +21,20 @@
     <label for="continuation-credential" class="form-label fw-semibold small">Credencial de continuación</label>
     <input id="continuation-credential" class="form-control tc-input" value="@Model.ContinuationCredential" readonly />
 </div>
-<p class="small tc-muted-aa mb-4">Sin un código de recuperación válido no se crea una solicitud ni existe una vía alternativa automatizada.</p>
+@* Formulario de la acción VerifyPhoneProof: envía los datos necesarios para completar esta operación. *@
+<form asp-action="VerifyPhoneProof" method="post" data-tc-auth-form novalidate>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="RequestId" value="@Model.RequestId" />
+    <input type="hidden" name="ContinuationCredential" value="@Model.ContinuationCredential" />
+    <div class="mb-3">
+        <label for="verification-code" class="form-label fw-semibold small">Código de verificación de ocho dígitos</label>
+        <input id="verification-code" name="VerificationCode" class="form-control tc-input" inputmode="numeric" autocomplete="one-time-code" maxlength="8" />
+    </div>
+    <button type="submit" class="btn tc-btn-primary w-100 mb-3" data-tc-loading-text="Verificando...">
+        <span>Confirmar</span>
+    </button>
+</form>
+<p class="small tc-muted-aa mb-4">El administrador enviará el código manualmente y no podrá recuperarse después de salir de esta página.</p>
 <a asp-controller="Account" asp-action="Login" class="btn tc-btn-primary w-100">
     <partial name="_TcIcon" model='@("arrow-left")' />
     <span>Volver a iniciar sesión</span>

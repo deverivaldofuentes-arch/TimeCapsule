@@ -9,6 +9,10 @@ namespace TimeCapsule.Data.Configurations;
 /// </summary>
 public class TagConfiguration : IEntityTypeConfiguration<Tag>
 {
+    /// <summary>
+    /// Configura etiquetas personales y el nombre normalizado calculado que evita duplicados
+    /// por usuario sin distinguir mayúsculas ni espacios externos.
+    /// </summary>
     public void Configure(EntityTypeBuilder<Tag> builder)
     {
         builder.ToTable("tags", table =>

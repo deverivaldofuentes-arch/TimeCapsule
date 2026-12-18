@@ -1,5 +1,8 @@
 namespace TimeCapsule.Models.Enums;
 
+/// <summary>
+/// Estados posibles de una solicitud de recuperación de cuenta.
+/// </summary>
 public enum AccountRecoveryStatus
 {
     Pending = 1,

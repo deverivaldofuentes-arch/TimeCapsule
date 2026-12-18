@@ -34,7 +34,7 @@ public sealed class PostgreSqlConnectivityTests
         var knownMigrations = db.Database.GetMigrations().ToArray();
         var appliedMigrations = (await db.Database.GetAppliedMigrationsAsync()).ToArray();
         Assert.Equal(knownMigrations, appliedMigrations);
-        Assert.Equal(7, appliedMigrations.Length);
+        Assert.Equal(9, appliedMigrations.Length);
 
         await db.Database.OpenConnectionAsync();
         await using var command = db.Database.GetDbConnection().CreateCommand();

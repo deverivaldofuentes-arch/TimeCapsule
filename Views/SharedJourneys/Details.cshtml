@@ -1,3 +1,4 @@
+@* Pantalla «Detalle del recorrido compartido»: presenta los datos de SharedJourneyDetailsViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model SharedJourneyDetailsViewModel
 @{
     ViewData["Title"] = Model.Name;
@@ -27,6 +28,7 @@
                 <partial name="_TcIcon" model='"users"' />
                 <span>Recorrido compartido · @Model.CurrentUserRole</span>
             </span>
+            @* La condición «(Model.IsArchived)» determina si se presenta este bloque. *@
             @if (Model.IsArchived)
             {
                 <span class="tc-pill tc-pill-subtle">Archivado</span>
@@ -39,11 +41,13 @@
     </div>
     <div class="tc-page-actions">
         <div class="d-flex align-items-center gap-1" aria-label="Participantes del espacio">
+            @* Itera sobre «(var member in Model.Members.Take(5))» para presentar cada elemento disponible. *@
             @foreach (var member in Model.Members.Take(5))
             {
                 <span class="tc-member-avatar" title="@member.DisplayName">@InitialsOf(member.DisplayName)</span>
             }
         </div>
+        @* La condición «(!Model.IsArchived && Model.CurrentUserRole is SharedJourneyRole.Owner or SharedJourneyRole.Editor)» determina si se presenta este bloque. *@
         @if (!Model.IsArchived && Model.CurrentUserRole is SharedJourneyRole.Owner or SharedJourneyRole.Editor)
         {
             <a asp-controller="Goals" asp-action="Create" class="btn tc-btn-primary">
@@ -56,11 +60,13 @@
 
 <div class="row g-4">
     <div class="col-12 col-xl-7 d-grid gap-4 align-content-start">
+        @* Sección para organizar la información visible de este bloque. *@
         <section class="tc-card p-4" aria-labelledby="journey-goals-heading">
             <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
                 <h2 id="journey-goals-heading" class="font-editorial fw-bold h5 mb-0">Objetivos del recorrido (@Model.Goals.Count)</h2>
             </div>
 
+            @* La condición «(Model.Goals.Count == 0)» determina si se presenta este bloque. *@
             @if (Model.Goals.Count == 0)
             {
                 <div class="tc-surface-inset p-4 text-center">
@@ -70,6 +76,7 @@
             else
             {
                 <div class="d-grid gap-3">
+                    @* Itera sobre «(var goal in Model.Goals)» para presentar cada elemento disponible. *@
                     @foreach (var goal in Model.Goals)
                     {
                         <a asp-controller="Goals" asp-action="Details" asp-route-id="@goal.Id"
@@ -88,11 +95,14 @@
             }
         </section>
 
+        @* La condición «(Model.CanManage)» determina si se presenta este bloque. *@
         @if (Model.CanManage)
         {
+            @* Sección «Invitar participante»: organiza la información relacionada de este bloque. *@
             <section class="tc-card p-4" aria-labelledby="journey-invite-heading">
                 <h2 id="journey-invite-heading" class="font-editorial fw-bold h5 mb-1">Invitar participante</h2>
                 <p class="small tc-muted-aa mb-3">Solo se aceptan cuentas registradas. El enlace vence en 7 días y concede el rol seleccionado.</p>
+                @* Formulario de la acción Invite: envía los datos necesarios para completar esta operación. *@
                 <form asp-action="Invite" asp-route-id="@Model.Id" method="post">
                     @Html.AntiForgeryToken()
                     <input asp-for="Invite.SharedJourneyId" type="hidden" />
@@ -122,9 +132,11 @@
     </div>
 
     <aside class="col-12 col-xl-5 d-grid gap-4 align-content-start">
+        @* Sección para organizar la información visible de este bloque. *@
         <section class="tc-card p-4" aria-labelledby="journey-members-heading">
             <h2 id="journey-members-heading" class="font-editorial fw-bold h5 mb-3">Participantes (@Model.Members.Count)</h2>
             <div class="d-grid gap-2">
+                @* Itera sobre «(var member in Model.Members)» para presentar cada elemento disponible. *@
                 @foreach (var member in Model.Members)
                 {
                     <div class="tc-surface-inset p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -136,8 +148,10 @@
                             </div>
                         </div>
 
+                        @* La condición «(Model.CanManage && member.Role != SharedJourneyRole.Owner)» determina si se presenta este bloque. *@
                         @if (Model.CanManage && member.Role != SharedJourneyRole.Owner)
                         {
+                            @* Formulario de la acción ChangeMemberRole: envía los datos necesarios para completar esta operación. *@
                             <form asp-action="ChangeMemberRole" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="memberUserId" value="@member.UserId" />
@@ -164,10 +178,13 @@
             </p>
         </section>
 
+        @* La condición «(Model.CanManage)» determina si se presenta este bloque. *@
         @if (Model.CanManage)
         {
+            @* Sección «Invitaciones pendientes»: organiza la información relacionada de este bloque. *@
             <section class="tc-card p-4" aria-labelledby="journey-pending-heading">
                 <h2 id="journey-pending-heading" class="font-editorial fw-bold h5 mb-3">Invitaciones pendientes</h2>
+                @* La condición «(Model.Invitations.Count == 0)» determina si se presenta este bloque. *@
                 @if (Model.Invitations.Count == 0)
                 {
                     <p class="small tc-muted-aa mb-0">No hay invitaciones pendientes.</p>
@@ -175,6 +192,7 @@
                 else
                 {
                     <div class="d-grid gap-2">
+                        @* Itera sobre «(var invitation in Model.Invitations)» para presentar cada elemento disponible. *@
                         @foreach (var invitation in Model.Invitations)
                         {
                             <div class="tc-surface-inset p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -184,6 +202,7 @@
                                         @invitation.Role · vence @invitation.ExpiresAt.ToUniversalTime().ToString("dd/MM/yyyy HH:mm 'UTC'")
                                     </p>
                                 </div>
+                                @* Formulario de la acción RevokeInvitation: envía los datos necesarios para completar esta operación. *@
                                 <form asp-action="RevokeInvitation" asp-route-id="@Model.Id" method="post">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="invitationId" value="@invitation.Id" />

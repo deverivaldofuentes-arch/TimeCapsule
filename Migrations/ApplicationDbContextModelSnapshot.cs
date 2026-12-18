@@ -17,7 +17,7 @@ namespace TimeCapsule.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -368,6 +368,19 @@ namespace TimeCapsule.Migrations
                         .HasColumnType("character varying(64)")
                         .HasColumnName("identifier_hash");
 
+                    b.Property<DateTimeOffset?>("PasswordResetAuthorizationExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("password_reset_authorization_expires_at");
+
+                    b.Property<string>("PasswordResetAuthorizationHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("password_reset_authorization_hash");
+
+                    b.Property<DateTimeOffset?>("PhoneProofVerifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("phone_proof_verified_at");
+
                     b.Property<DateTimeOffset?>("RejectedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("rejected_at");
@@ -376,6 +389,12 @@ namespace TimeCapsule.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")
                         .HasColumnName("rejection_reason");
+
+                    b.Property<string>("RequestKind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("request_kind");
 
                     b.Property<DateTimeOffset>("RequestedAt")
                         .HasColumnType("timestamp with time zone")
@@ -453,6 +472,11 @@ namespace TimeCapsule.Migrations
                     b.HasIndex("AssignedAdminUserId")
                         .HasDatabaseName("ix_account_recovery_requests_assigned_admin_user_id");
 
+                    b.HasIndex("PasswordResetAuthorizationHash")
+                        .IsUnique()
+                        .HasDatabaseName("ux_account_recovery_requests_password_reset_authorization_hash")
+                        .HasFilter("password_reset_authorization_hash IS NOT NULL");
+
                     b.HasIndex("RequestedUserId")
                         .HasDatabaseName("ix_account_recovery_requests_requested_user");
 
@@ -471,6 +495,12 @@ namespace TimeCapsule.Migrations
                         {
                             t.HasCheckConstraint("ck_account_recovery_identifier_hash", "length(btrim(identifier_hash)) = 64");
 
+                            t.HasCheckConstraint("ck_account_recovery_password_reset_authorization_hash", "password_reset_authorization_hash IS NULL OR length(password_reset_authorization_hash) = 64");
+
+                            t.HasCheckConstraint("ck_account_recovery_password_reset_authorization_pair", "(password_reset_authorization_hash IS NULL) = (password_reset_authorization_expires_at IS NULL)");
+
+                            t.HasCheckConstraint("ck_account_recovery_request_kind", "request_kind IN ('PasswordRecovery', 'RecoveryCodeRenewal')");
+
                             t.HasCheckConstraint("ck_account_recovery_status", "status IN ('Pending', 'Approved', 'Rejected', 'Expired', 'Used', 'Cancelled', 'ManualReview')");
 
                             t.HasCheckConstraint("ck_account_recovery_token_hash", "token_hash IS NULL OR length(token_hash) = 64");
@@ -478,6 +508,87 @@ namespace TimeCapsule.Migrations
                             t.HasCheckConstraint("ck_account_recovery_used_consistency", "(status = 'Used' AND token_used_at IS NOT NULL) OR (status <> 'Used' AND token_used_at IS NULL)");
 
                             t.HasCheckConstraint("ck_account_recovery_whatsapp_status", "whatsapp_delivery_status IN ('Pending', 'Sent', 'Failed')");
+                        });
+                });
+
+            modelBuilder.Entity("TimeCapsule.Models.Entities.AccountRecoveryVerificationChallenge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("code_hash");
+
+                    b.Property<DateTimeOffset?>("ConsumedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("consumed_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByAdminUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_admin_user_id");
+
+                    b.Property<DateTimeOffset?>("DeliveredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("delivered_at");
+
+                    b.Property<Guid?>("DeliveredByAdminUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("delivered_by_admin_user_id");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<int>("FailedAttempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("failed_attempts");
+
+                    b.Property<Guid>("RecoveryRequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recovery_request_id");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_account_recovery_verification_challenges");
+
+                    b.HasIndex("CreatedByAdminUserId")
+                        .HasDatabaseName("ix_account_recovery_verification_challenges_created_by_admin_u~");
+
+                    b.HasIndex("DeliveredByAdminUserId")
+                        .HasDatabaseName("ix_account_recovery_verification_challenges_delivered_by_admin~");
+
+                    b.HasIndex("RecoveryRequestId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_recovery_verification_active_request")
+                        .HasFilter("consumed_at IS NULL AND revoked_at IS NULL");
+
+                    b.HasIndex("RecoveryRequestId", "CreatedAt")
+                        .HasDatabaseName("ix_recovery_verification_request_created");
+
+                    b.ToTable("account_recovery_verification_challenges", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_recovery_verification_code_hash", "length(btrim(code_hash)) > 0");
+
+                            t.HasCheckConstraint("ck_recovery_verification_expiration", "expires_at > created_at");
+
+                            t.HasCheckConstraint("ck_recovery_verification_failed_attempts", "failed_attempts BETWEEN 0 AND 5");
                         });
                 });
 
@@ -585,9 +696,17 @@ namespace TimeCapsule.Migrations
                         .HasColumnType("character varying(60)")
                         .HasColumnName("public_slug");
 
+                    b.Property<bool>("RequiresPasswordChange")
+                        .HasColumnType("boolean")
+                        .HasColumnName("requires_password_change");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("text")
                         .HasColumnName("security_stamp");
+
+                    b.Property<DateTimeOffset?>("TemporaryPasswordExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("temporary_password_expires_at");
 
                     b.Property<string>("TimeZoneId")
                         .IsRequired()
@@ -1785,6 +1904,34 @@ namespace TimeCapsule.Migrations
                     b.Navigation("ReviewedByAdminUser");
                 });
 
+            modelBuilder.Entity("TimeCapsule.Models.Entities.AccountRecoveryVerificationChallenge", b =>
+                {
+                    b.HasOne("TimeCapsule.Models.Entities.ApplicationUser", "CreatedByAdminUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByAdminUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_account_recovery_verification_challenges_asp_net_users_crea~");
+
+                    b.HasOne("TimeCapsule.Models.Entities.ApplicationUser", "DeliveredByAdminUser")
+                        .WithMany()
+                        .HasForeignKey("DeliveredByAdminUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_account_recovery_verification_challenges_asp_net_users_deli~");
+
+                    b.HasOne("TimeCapsule.Models.Entities.AccountRecoveryRequest", "RecoveryRequest")
+                        .WithMany("VerificationChallenges")
+                        .HasForeignKey("RecoveryRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_account_recovery_verification_challenges_account_recovery_r~");
+
+                    b.Navigation("CreatedByAdminUser");
+
+                    b.Navigation("DeliveredByAdminUser");
+
+                    b.Navigation("RecoveryRequest");
+                });
+
             modelBuilder.Entity("TimeCapsule.Models.Entities.ApplicationUser", b =>
                 {
                     b.HasOne("TimeCapsule.Models.Entities.ImageAsset", null)
@@ -2128,6 +2275,8 @@ namespace TimeCapsule.Migrations
                     b.Navigation("AuditEvents");
 
                     b.Navigation("RecoveryCodes");
+
+                    b.Navigation("VerificationChallenges");
                 });
 
             modelBuilder.Entity("TimeCapsule.Models.Entities.ApplicationUser", b =>

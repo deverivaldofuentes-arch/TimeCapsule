@@ -1,9 +1,11 @@
+@* Pantalla «Editar objetivo»: presenta los datos de EditGoalViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model EditGoalViewModel
 @{
     ViewData["Title"] = $"Editar: {Model.Title}";
     ViewData["MobileHeaderTitle"] = "Editar objetivo";
 }
 
+@* Recursos de estilos específicos de esta página. *@
 @section Styles {
     <link rel="stylesheet" href="~/css/goals.css" asp-append-version="true" />
 }
@@ -21,6 +23,7 @@
         <p class="tc-page-subtitle">El alcance y el propietario permanecen protegidos para resguardar la integridad del espacio.</p>
     </div>
     <div>
+        @* La condición «(Model.IsShared)» determina si se presenta este bloque. *@
         @if (Model.IsShared)
         {
             <span class="tc-pill tc-pill-shared">
@@ -41,6 +44,7 @@
 <div class="row g-4">
     <div class="col-12 col-lg-8">
         <div class="tc-card p-4">
+            @* La condición «(!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)» determina si se presenta este bloque. *@
             @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
             {
                 <div class="tc-alert-danger mb-3 d-flex align-items-start gap-2" role="alert">
@@ -49,6 +53,7 @@
                 </div>
             }
 
+            @* Formulario de la acción Edit: envía los datos necesarios para completar esta operación. *@
             <form asp-action="Edit" asp-route-id="@Model.Id" method="post" data-tc-goal-form novalidate>
                 @Html.AntiForgeryToken()
                 <input asp-for="Id" type="hidden" />
@@ -107,6 +112,7 @@
                     </div>
                 </div>
 
+                @* La condición «(Model.IsShared)» determina si se presenta este bloque. *@
                 @if (Model.IsShared)
                 {
                     <div class="mb-4">
@@ -145,9 +151,11 @@
     </aside>
 </div>
 
+@* Recursos de scripts para las interacciones complementarias de esta página. *@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script src="~/js/goals.js" asp-append-version="true"></script>
+    @* La condición «(Model.IsShared)» determina si se presenta este bloque. *@
     @if (Model.IsShared)
     {
         <script>

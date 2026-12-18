@@ -1,3 +1,4 @@
+@* Pantalla «Crear cuenta»: presenta los datos de RegisterViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model RegisterViewModel
 @{
     Layout = "_AuthLayout";
@@ -9,6 +10,7 @@
 <h1 id="auth-page-title" class="font-editorial fw-bold mb-1" style="font-size: 1.625rem;">Crea tu TimeCapsule</h1>
 <p class="tc-muted-aa small mb-4">Comienza un archivo íntimo de experiencias, metas y cápsulas futuras.</p>
 
+@* La condición «(!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)» determina si se presenta este bloque. *@
 @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
 {
     <div class="tc-alert-danger mb-3 d-flex align-items-start gap-2" role="alert">
@@ -17,6 +19,7 @@
     </div>
 }
 
+@* Formulario de la acción Register: envía los datos necesarios para completar esta operación. *@
 <form asp-action="Register" method="post" data-tc-auth-form novalidate>
     @Html.AntiForgeryToken()
     <input asp-for="ReturnUrl" type="hidden" />
@@ -84,6 +87,7 @@
     <a asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl" class="fw-semibold text-decoration-none">Iniciar sesión</a>
 </p>
 
+@* Recursos de scripts para las interacciones complementarias de esta página. *@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }

@@ -1,5 +1,8 @@
 namespace TimeCapsule.Models.Entities;
 
+/// <summary>
+/// Libro de recuerdos de un usuario que agrupa entradas y puede tener portada.
+/// </summary>
 public class MemoryBook
 {
     public int Id { get; set; }

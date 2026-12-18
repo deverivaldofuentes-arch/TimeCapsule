@@ -1,3 +1,4 @@
+@* Pantalla «Crear recorrido»: presenta los datos de CreateSharedJourneyViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model CreateSharedJourneyViewModel
 @{
     ViewData["Title"] = "Crear recorrido";
@@ -18,7 +19,9 @@
     </div>
 </header>
 
+@* Sección para organizar la información visible de este bloque. *@
 <section class="tc-card p-4 p-md-5" style="max-width: 780px;">
+    @* La condición «(!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)» determina si se presenta este bloque. *@
     @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
     {
         <div class="tc-alert-danger mb-3 d-flex align-items-start gap-2" role="alert">
@@ -27,6 +30,7 @@
         </div>
     }
 
+    @* Formulario de la acción Create: envía los datos necesarios para completar esta operación. *@
     <form asp-action="Create" method="post" class="d-grid gap-3">
         @Html.AntiForgeryToken()
         <div>
@@ -49,6 +53,7 @@
     </form>
 </section>
 
+@* Recursos de scripts para las interacciones complementarias de esta página. *@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }

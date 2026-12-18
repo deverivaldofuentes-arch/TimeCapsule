@@ -4,8 +4,14 @@ using TimeCapsule.Models.Entities;
 
 namespace TimeCapsule.Data.Configurations;
 
+/// <summary>
+/// Configura álbumes personales de recuerdos, sus portadas opcionales y su estado de archivo.
+/// </summary>
 public class MemoryBookConfiguration : IEntityTypeConfiguration<MemoryBook>
 {
+    /// <summary>
+    /// Define límites y relaciones del álbum, incluida la conservación cuando se elimina su portada.
+    /// </summary>
     public void Configure(EntityTypeBuilder<MemoryBook> builder)
     {
         builder.ToTable("memory_books", table =>

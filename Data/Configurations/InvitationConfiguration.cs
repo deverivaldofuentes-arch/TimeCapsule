@@ -10,6 +10,10 @@ namespace TimeCapsule.Data.Configurations;
 /// </summary>
 public class InvitationConfiguration : IEntityTypeConfiguration<Invitation>
 {
+    /// <summary>
+    /// Mapea invitaciones a viajes compartidos y aplica consistencia de estado, expiración,
+    /// destinatario y token de aceptación.
+    /// </summary>
     public void Configure(EntityTypeBuilder<Invitation> builder)
     {
         builder.ToTable("invitations", table =>

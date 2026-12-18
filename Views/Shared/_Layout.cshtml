@@ -1,3 +1,4 @@
+@* Layout principal compartido: compone la navegación y el contenedor de las páginas autenticadas. *@
 @{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     var sectionPill = controller switch
@@ -67,6 +68,7 @@
                     data-tc-theme-toggle aria-label="Cambiar tema">
                 <span aria-hidden="true" data-tc-theme-icon>◐</span>
             </button>
+            @* La condición «(User.Identity?.IsAuthenticated == true)» determina si se presenta este bloque. *@
             @if (User.Identity?.IsAuthenticated == true)
             {
                 <a asp-controller="Profile" asp-action="Index" class="tc-user-avatar" aria-label="Perfil de @displayName">@initials</a>
@@ -86,6 +88,7 @@
                     data-tc-theme-toggle aria-label="Cambiar tema">
                 <span aria-hidden="true" data-tc-theme-icon>◐</span>
             </button>
+            @* La condición «(User.Identity?.IsAuthenticated == true)» determina si se presenta este bloque. *@
             @if (User.Identity?.IsAuthenticated == true)
             {
                 <a asp-controller="Profile" asp-action="Index" class="tc-user-avatar" aria-label="Perfil de @displayName">@initials</a>

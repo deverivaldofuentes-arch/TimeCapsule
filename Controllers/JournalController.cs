@@ -7,16 +7,32 @@ using TimeCapsule.Services.Journal;
 namespace TimeCapsule.Controllers;
 
 [Authorize]
+/// <summary>
+/// Controlador MVC que expone las operaciones HTTP del ámbito journal y traduce los datos y resultados a vistas, redirecciones o respuestas HTTP.
+/// </summary>
 public sealed class JournalController : Controller
 {
     private readonly IJournalService _journalService;
 
+    /// <summary>
+    /// Ejecuta la operación JournalController con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="journalService">Entrada utilizada por JournalController.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public JournalController(IJournalService journalService)
     {
         _journalService = journalService;
     }
 
     [HttpGet]
+    /// <summary>
+    /// Obtiene y presenta la vista o colección principal. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="search">Entrada utilizada por Index.</param>
+    /// <param name="tag">Entrada utilizada por Index.</param>
+    /// <param name="page">Entrada utilizada por Index.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Index.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Index(
         string? search,
         string? tag,
@@ -37,6 +53,11 @@ public sealed class JournalController : Controller
     }
 
     [HttpGet]
+    /// <summary>
+    /// Crea una entidad a partir de la entrada recibida o prepara el modelo de creación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="cancellationToken">Entrada utilizada por Create.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Create(CancellationToken cancellationToken)
     {
         if (!TryGetCurrentUserId(out var userId))
@@ -49,6 +70,12 @@ public sealed class JournalController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Crea una entidad a partir de la entrada recibida o prepara el modelo de creación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="model">Entrada utilizada por Create.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Create.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Create(
         JournalEntryFormViewModel model,
         CancellationToken cancellationToken)
@@ -82,6 +109,12 @@ public sealed class JournalController : Controller
     }
 
     [HttpGet]
+    /// <summary>
+    /// Obtiene y presenta los datos detallados de la entidad solicitada. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="id">Entrada utilizada por Details.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Details.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Details(int id, CancellationToken cancellationToken)
     {
         if (!TryGetCurrentUserId(out var userId))
@@ -99,6 +132,12 @@ public sealed class JournalController : Controller
     }
 
     [HttpGet]
+    /// <summary>
+    /// Carga o aplica los datos de edición de la entidad solicitada. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="id">Entrada utilizada por Edit.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Edit.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
     {
         if (!TryGetCurrentUserId(out var userId))
@@ -117,6 +156,13 @@ public sealed class JournalController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Carga o aplica los datos de edición de la entidad solicitada. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="id">Entrada utilizada por Edit.</param>
+    /// <param name="model">Entrada utilizada por Edit.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Edit.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Edit(
         int id,
         JournalEntryFormViewModel model,
@@ -179,6 +225,12 @@ public sealed class JournalController : Controller
     }
 
     [HttpGet]
+    /// <summary>
+    /// Elimina una entidad tras comprobar el contexto y las reglas aplicables. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="id">Entrada utilizada por Delete.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Delete.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
         if (!TryGetCurrentUserId(out var userId))
@@ -202,6 +254,13 @@ public sealed class JournalController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Elimina una entidad tras comprobar el contexto y las reglas aplicables. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="id">Entrada utilizada por Delete.</param>
+    /// <param name="expectedUpdatedAtTicks">Entrada utilizada por Delete.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Delete.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Delete(
         int id,
         long expectedUpdatedAtTicks,

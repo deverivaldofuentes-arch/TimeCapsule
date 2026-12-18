@@ -1,3 +1,5 @@
+/* Sistema visual compartido: variables, componentes y diseño adaptable. */
+/* Tokens globales de color, tipografía, espaciado y superficies. */
 :root,
 [data-bs-theme="light"] {
   --tc-bg-canvas: #F6F2EA;
@@ -140,6 +142,7 @@ body {
   overflow-x: hidden;
 }
 
+/* Tipografía editorial, medidas de lectura y utilidades de texto. */
 .font-editorial {
   font-family: 'Lora', Georgia, 'Times New Roman', serif;
 }
@@ -182,6 +185,7 @@ select:focus-visible {
 }
 
 /* Cards & Surfaces */
+/* Tarjetas y superficies reutilizables. */
 .tc-card {
   background-color: var(--tc-surface-card);
   border: 1px solid var(--tc-border);
@@ -207,6 +211,7 @@ select:focus-visible {
 }
 
 /* Brand Mark */
+/* Identidad visual y sellos de marca. */
 .tc-brand-mark {
   display: inline-flex;
   align-items: center;
@@ -269,6 +274,7 @@ select:focus-visible {
 }
 
 /* Buttons */
+/* Botones principales, alternativos y de acción. */
 .tc-btn-primary {
   min-height: 44px;
   background-color: var(--tc-accent-interactive);
@@ -401,6 +407,7 @@ select:focus-visible {
 }
 
 /* Pills & Badges */
+/* Insignias y estados de contenido. */
 .tc-pill {
   min-height: 26px;
   display: inline-flex;
@@ -464,6 +471,7 @@ select:focus-visible {
 }
 
 /* Inputs & Validation */
+/* Campos, controles de contraseña y validación. */
 .tc-input {
   min-height: 44px;
   background-color: var(--tc-surface-inset);
@@ -529,6 +537,7 @@ select:focus-visible {
 }
 
 /* Alerts & Toasts */
+/* Alertas, mensajes y separadores. */
 .tc-alert-danger {
   background-color: var(--tc-danger-soft);
   border: 1px solid var(--tc-danger);
@@ -582,6 +591,7 @@ select:focus-visible {
 }
 
 /* Auth Shell (Desktop 580px editorial panel + centered card) */
+/* Composición adaptable del área de autenticación. */
 .tc-auth-shell {
   min-height: 100vh;
   display: grid;
@@ -590,6 +600,7 @@ select:focus-visible {
 }
 
 @media (min-width: 992px) {
+/* Composición adaptable del área de autenticación. */
   .tc-auth-shell {
     grid-template-columns: minmax(420px, 580px) 1fr;
   }
@@ -665,6 +676,7 @@ select:focus-visible {
 }
 
 /* App Shell: Sidebar (Desktop >= 1200px), Topbar + Offcanvas (Tablet), BottomNav (Mobile) */
+/* Estructura principal de navegación lateral, barras y zona de contenido. */
 .tc-app-body {
   min-height: 100vh;
   background-color: var(--tc-bg-canvas);
@@ -921,6 +933,7 @@ select:focus-visible {
 }
 
 /* Theme toggle & icon button */
+/* Control de tema e iconos interactivos. */
 .tc-theme-toggle {
   min-height: 44px;
   background-color: var(--tc-surface-card);
@@ -964,6 +977,7 @@ select:focus-visible {
 }
 
 /* Page Header */
+/* Encabezados de página y acciones asociadas. */
 .tc-page-header {
   display: flex;
   flex-wrap: wrap;
@@ -1002,6 +1016,7 @@ select:focus-visible {
 }
 
 /* Dashboard Quick Access Strip & Grid */
+/* Accesos rápidos y cuadrícula del panel. */
 .tc-quick-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1010,12 +1025,14 @@ select:focus-visible {
 }
 
 @media (max-width: 1199.98px) {
+/* Accesos rápidos y cuadrícula del panel. */
   .tc-quick-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 575.98px) {
+/* Accesos rápidos y cuadrícula del panel. */
   .tc-quick-strip {
     grid-template-columns: 1fr;
   }
@@ -1077,6 +1094,7 @@ select:focus-visible {
 }
 
 /* Goal Card Component */
+/* Tarjetas y anillos de progreso de objetivos. */
 .tc-goal-card-v2 {
   background-color: var(--tc-surface-card);
   border: 1px solid var(--tc-border);
@@ -1146,6 +1164,7 @@ select:focus-visible {
 }
 
 /* Milestone Rows */
+/* Filas de hitos completados y pendientes. */
 .tc-milestone-row-done {
   background-color: var(--tc-pillar-goals-soft);
   border: 1px solid var(--tc-pillar-goals);
@@ -1161,6 +1180,7 @@ select:focus-visible {
 }
 
 /* Journal Timeline & Reader */
+/* Línea temporal, lectura y edición del diario. */
 .tc-timeline-item {
   display: grid;
   grid-template-columns: 84px minmax(0, 1fr);
@@ -1200,6 +1220,7 @@ select:focus-visible {
 }
 
 @media (max-width: 575.98px) {
+/* Línea temporal, lectura y edición del diario. */
   .tc-timeline-item {
     grid-template-columns: 1fr;
     gap: 8px;
@@ -1276,6 +1297,7 @@ select:focus-visible {
 }
 
 /* Time Capsules (Signature Module) */
+/* Estados, sobres, sellos y cuenta regresiva de cápsulas. */
 .tc-capsule-sealed {
   background-color: var(--tc-capsule-envelope);
   border: 1px solid var(--tc-border-strong);
@@ -1409,12 +1431,14 @@ select:focus-visible {
   .tc-btn-outline,
   .tc-wax-button,
   .tc-quick-card,
+/* Tarjetas y anillos de progreso de objetivos. */
   .tc-goal-card-v2 {
     transition: none;
   }
 }
 
 /* Shared Journeys */
+/* Elementos de viajes compartidos y miembros. */
 .tc-shared-banner {
   background-color: var(--tc-pillar-shared-soft);
   border: 1px solid var(--tc-info);
@@ -1437,6 +1461,7 @@ select:focus-visible {
 }
 
 /* Profile Subnav & Theme Picker */
+/* Navegación secundaria de perfil y opciones de tema. */
 .tc-subnav-card {
   background-color: var(--tc-surface-card);
   border: 1px solid var(--tc-border);
@@ -1503,6 +1528,7 @@ select:focus-visible {
 }
 
 /* Empty State & Fault Cards */
+/* Estados vacíos, avisos de error y marcadores de carga. */
 .tc-empty-state {
   max-width: 880px;
   margin-inline: auto;

@@ -9,6 +9,10 @@ namespace TimeCapsule.Data.Configurations;
 /// </summary>
 public class SharedJourneyMemberConfiguration : IEntityTypeConfiguration<SharedJourneyMember>
 {
+    /// <summary>
+    /// Configura los miembros y roles de un viaje, garantizando unicidad de usuario
+    /// y un único miembro con rol de propietario.
+    /// </summary>
     public void Configure(EntityTypeBuilder<SharedJourneyMember> builder)
     {
         builder.ToTable("shared_journey_members", table =>

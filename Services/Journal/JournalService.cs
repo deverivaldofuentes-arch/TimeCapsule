@@ -9,6 +9,9 @@ using TimeCapsule.Services.Time;
 
 namespace TimeCapsule.Services.Journal;
 
+/// <summary>
+/// Servicio de aplicación que implementa la lógica del dominio representado por JournalService. Coordina consultas y persistencia mediante las dependencias inyectadas y prepara resultados para los controladores.
+/// </summary>
 public sealed class JournalService : IJournalService
 {
     private const int PageSize = 20;
@@ -17,12 +20,36 @@ public sealed class JournalService : IJournalService
     private readonly ApplicationDbContext _db;
     private readonly ILogger<JournalService> _logger;
 
+    /// <summary>
+    /// Ejecuta la operación JournalService con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="db">Entrada utilizada por JournalService.</param>
+    /// <param name="logger">Entrada utilizada por JournalService.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public JournalService(ApplicationDbContext db, ILogger<JournalService> logger)
     {
         _db = db;
         _logger = logger;
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetIndexAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="userId">Entrada utilizada por GetIndexAsync.</param>
+    /// <param name="search">Entrada utilizada por GetIndexAsync.</param>
+    /// <param name="tag">Entrada utilizada por GetIndexAsync.</param>
+    /// <param name="page">Entrada utilizada por GetIndexAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetIndexAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
+    /// <summary>
+    /// Ejecuta la operación GetIndexAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="userId">Entrada utilizada por GetIndexAsync.</param>
+    /// <param name="search">Entrada utilizada por GetIndexAsync.</param>
+    /// <param name="tag">Entrada utilizada por GetIndexAsync.</param>
+    /// <param name="page">Entrada utilizada por GetIndexAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetIndexAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<JournalIndexViewModel> GetIndexAsync(
         Guid userId,
         string? search,
@@ -101,6 +128,12 @@ public sealed class JournalService : IJournalService
         };
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetCreateModelAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="userId">Entrada utilizada por GetCreateModelAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetCreateModelAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<JournalEntryFormViewModel> GetCreateModelAsync(
         Guid userId,
         CancellationToken cancellationToken = default)
@@ -115,6 +148,13 @@ public sealed class JournalService : IJournalService
         return model;
     }
 
+    /// <summary>
+    /// Ejecuta la operación CreateAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="userId">Entrada utilizada por CreateAsync.</param>
+    /// <param name="model">Entrada utilizada por CreateAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por CreateAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<JournalOperationResult> CreateAsync(
         Guid userId,
         JournalEntryFormViewModel model,
@@ -200,6 +240,13 @@ public sealed class JournalService : IJournalService
         }
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetDetailsAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="entryId">Entrada utilizada por GetDetailsAsync.</param>
+    /// <param name="userId">Entrada utilizada por GetDetailsAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetDetailsAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<JournalFetchResult<JournalEntryDetailsViewModel>> GetDetailsAsync(
         int entryId,
         Guid userId,
@@ -275,6 +322,13 @@ public sealed class JournalService : IJournalService
             });
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetEditModelAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="entryId">Entrada utilizada por GetEditModelAsync.</param>
+    /// <param name="userId">Entrada utilizada por GetEditModelAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetEditModelAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<JournalFetchResult<JournalEntryFormViewModel>> GetEditModelAsync(
         int entryId,
         Guid userId,
@@ -331,6 +385,14 @@ public sealed class JournalService : IJournalService
             model);
     }
 
+    /// <summary>
+    /// Ejecuta la operación UpdateAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="entryId">Entrada utilizada por UpdateAsync.</param>
+    /// <param name="userId">Entrada utilizada por UpdateAsync.</param>
+    /// <param name="model">Entrada utilizada por UpdateAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por UpdateAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<JournalOperationResult> UpdateAsync(
         int entryId,
         Guid userId,
@@ -430,6 +492,14 @@ public sealed class JournalService : IJournalService
         }
     }
 
+    /// <summary>
+    /// Ejecuta la operación DeleteAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Persiste los cambios mediante Entity Framework Core al invocar SaveChangesAsync. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="entryId">Entrada utilizada por DeleteAsync.</param>
+    /// <param name="userId">Entrada utilizada por DeleteAsync.</param>
+    /// <param name="expectedUpdatedAtTicks">Entrada utilizada por DeleteAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por DeleteAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<JournalOperationResult> DeleteAsync(
         int entryId,
         Guid userId,

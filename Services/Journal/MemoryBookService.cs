@@ -6,15 +6,29 @@ using TimeCapsule.Models.ViewModels.Journal;
 
 namespace TimeCapsule.Services.Journal;
 
+/// <summary>
+/// Servicio de aplicación que implementa la lógica del dominio representado por MemoryBookService. Coordina consultas y persistencia mediante las dependencias inyectadas y prepara resultados para los controladores.
+/// </summary>
 public sealed class MemoryBookService : IMemoryBookService
 {
     private readonly ApplicationDbContext _db;
 
+    /// <summary>
+    /// Ejecuta la operación MemoryBookService con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="db">Entrada utilizada por MemoryBookService.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public MemoryBookService(ApplicationDbContext db)
     {
         _db = db;
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetIndexAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Persiste los cambios mediante Entity Framework Core al invocar SaveChangesAsync.
+    /// </summary>
+    /// <param name="userId">Entrada utilizada por GetIndexAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetIndexAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IReadOnlyList<MemoryBookListItemViewModel>> GetIndexAsync(
         Guid userId,
         CancellationToken cancellationToken = default)
@@ -36,6 +50,13 @@ public sealed class MemoryBookService : IMemoryBookService
             .ToListAsync(cancellationToken);
     }
 
+    /// <summary>
+    /// Ejecuta la operación CreateAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Persiste los cambios mediante Entity Framework Core al invocar SaveChangesAsync.
+    /// </summary>
+    /// <param name="userId">Entrada utilizada por CreateAsync.</param>
+    /// <param name="model">Entrada utilizada por CreateAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por CreateAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<MemoryBookOperationResult> CreateAsync(
         Guid userId,
         MemoryBookFormViewModel model,
@@ -65,6 +86,13 @@ public sealed class MemoryBookService : IMemoryBookService
         return new MemoryBookOperationResult(true, BookId: book.Id);
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetForEditAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Persiste los cambios mediante Entity Framework Core al invocar SaveChangesAsync.
+    /// </summary>
+    /// <param name="bookId">Entrada utilizada por GetForEditAsync.</param>
+    /// <param name="userId">Entrada utilizada por GetForEditAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetForEditAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<MemoryBookFormViewModel?> GetForEditAsync(
         int bookId,
         Guid userId,
@@ -84,6 +112,14 @@ public sealed class MemoryBookService : IMemoryBookService
             .SingleOrDefaultAsync(cancellationToken);
     }
 
+    /// <summary>
+    /// Ejecuta la operación UpdateAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Persiste los cambios mediante Entity Framework Core al invocar SaveChangesAsync.
+    /// </summary>
+    /// <param name="bookId">Entrada utilizada por UpdateAsync.</param>
+    /// <param name="userId">Entrada utilizada por UpdateAsync.</param>
+    /// <param name="model">Entrada utilizada por UpdateAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por UpdateAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<MemoryBookOperationResult> UpdateAsync(
         int bookId,
         Guid userId,
@@ -113,6 +149,14 @@ public sealed class MemoryBookService : IMemoryBookService
         return new MemoryBookOperationResult(true, BookId: book.Id);
     }
 
+    /// <summary>
+    /// Ejecuta la operación SetCoverAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Persiste los cambios mediante Entity Framework Core al invocar SaveChangesAsync.
+    /// </summary>
+    /// <param name="bookId">Entrada utilizada por SetCoverAsync.</param>
+    /// <param name="ownerUserId">Entrada utilizada por SetCoverAsync.</param>
+    /// <param name="imageId">Entrada utilizada por SetCoverAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por SetCoverAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<MemoryBookOperationResult> SetCoverAsync(
         int bookId,
         Guid ownerUserId,
@@ -159,6 +203,13 @@ public sealed class MemoryBookService : IMemoryBookService
         return new MemoryBookOperationResult(true, BookId: book.Id);
     }
 
+    /// <summary>
+    /// Ejecuta la operación RemoveCoverAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Persiste los cambios mediante Entity Framework Core al invocar SaveChangesAsync.
+    /// </summary>
+    /// <param name="bookId">Entrada utilizada por RemoveCoverAsync.</param>
+    /// <param name="ownerUserId">Entrada utilizada por RemoveCoverAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por RemoveCoverAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<MemoryBookOperationResult> RemoveCoverAsync(
         int bookId,
         Guid ownerUserId,

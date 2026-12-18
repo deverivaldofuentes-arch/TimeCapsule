@@ -1,3 +1,4 @@
+@* Parcial reutilizable de formulario: agrupa los campos compartidos de una entrada del diario. *@
 @model JournalEntryFormViewModel
 @{
     var isEdit = ViewData["IsEdit"] as bool? == true;
@@ -74,6 +75,7 @@
                 <span asp-validation-for="MemoryBookId"></span>
             </div>
 
+            @* La condición «(isEdit)» determina si se presenta este bloque. *@
             @if (isEdit)
             {
                 <div>
@@ -108,6 +110,7 @@
                     <partial name="_TcIcon" model='"check"' />
                     <span>@submitText</span>
                 </button>
+                @* La condición «(isEdit)» determina si se presenta este bloque. *@
                 @if (isEdit)
                 {
                     <a asp-action="@cancelAction" asp-route-id="@Model.Id" class="btn tc-btn-outline w-100">Cancelar</a>

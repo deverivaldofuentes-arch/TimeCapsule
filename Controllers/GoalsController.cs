@@ -16,6 +16,12 @@ public class GoalsController : Controller
     private readonly IGoalService _goalService;
     private readonly IGoalInvitationService _goalInvitationService;
 
+    /// <summary>
+    /// Ejecuta la operación GoalsController con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="goalService">Entrada utilizada por GoalsController.</param>
+    /// <param name="goalInvitationService">Entrada utilizada por GoalsController.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public GoalsController(
         IGoalService goalService,
         IGoalInvitationService goalInvitationService)
@@ -25,6 +31,12 @@ public class GoalsController : Controller
     }
 
     [HttpGet]
+    /// <summary>
+    /// Obtiene y presenta la vista o colección principal. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="filter">Entrada utilizada por Index.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Index.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Index(
         [FromQuery] GoalListFilterViewModel filter,
         CancellationToken cancellationToken)
@@ -45,6 +57,11 @@ public class GoalsController : Controller
     }
 
     [HttpGet]
+    /// <summary>
+    /// Crea una entidad a partir de la entrada recibida o prepara el modelo de creación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="cancellationToken">Entrada utilizada por Create.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Create(CancellationToken cancellationToken)
     {
         if (!TryGetCurrentUserId(out var userId))
@@ -63,6 +80,12 @@ public class GoalsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Crea una entidad a partir de la entrada recibida o prepara el modelo de creación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="model">Entrada utilizada por Create.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Create.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Create(CreateGoalViewModel model, CancellationToken cancellationToken)
     {
         if (!TryGetCurrentUserId(out var userId))
@@ -101,6 +124,12 @@ public class GoalsController : Controller
     }
 
     [HttpGet]
+    /// <summary>
+    /// Obtiene y presenta los datos detallados de la entidad solicitada. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="id">Entrada utilizada por Details.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Details.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Details(int id, CancellationToken cancellationToken)
     {
         if (!TryGetCurrentUserId(out var userId))
@@ -118,6 +147,12 @@ public class GoalsController : Controller
     }
 
     [HttpGet]
+    /// <summary>
+    /// Carga o aplica los datos de edición de la entidad solicitada. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="id">Entrada utilizada por Edit.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Edit.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
     {
         if (!TryGetCurrentUserId(out var userId))
@@ -136,6 +171,13 @@ public class GoalsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Carga o aplica los datos de edición de la entidad solicitada. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="id">Entrada utilizada por Edit.</param>
+    /// <param name="model">Entrada utilizada por Edit.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Edit.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Edit(int id, EditGoalViewModel model, CancellationToken cancellationToken)
     {
         if (!TryGetCurrentUserId(out var userId))
@@ -195,6 +237,12 @@ public class GoalsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Valida los datos de progreso y actualiza la meta correspondiente. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="model">Entrada utilizada por UpdateProgress.</param>
+    /// <param name="cancellationToken">Entrada utilizada por UpdateProgress.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> UpdateProgress(GoalProgressViewModel model, CancellationToken cancellationToken)
     {
         if (!TryGetCurrentUserId(out var userId))
@@ -237,6 +285,14 @@ public class GoalsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Valida y cambia el estado de la entidad según las reglas correspondientes. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="id">Entrada utilizada por ChangeStatus.</param>
+    /// <param name="newStatus">Entrada utilizada por ChangeStatus.</param>
+    /// <param name="expectedUpdatedAtTicks">Entrada utilizada por ChangeStatus.</param>
+    /// <param name="cancellationToken">Entrada utilizada por ChangeStatus.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> ChangeStatus(
         int id,
         GoalStatus newStatus,
@@ -271,6 +327,14 @@ public class GoalsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Valida y cambia el modo de cálculo del progreso. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="id">Entrada utilizada por ChangeProgressMode.</param>
+    /// <param name="progressMode">Entrada utilizada por ChangeProgressMode.</param>
+    /// <param name="expectedUpdatedAtTicks">Entrada utilizada por ChangeProgressMode.</param>
+    /// <param name="cancellationToken">Entrada utilizada por ChangeProgressMode.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> ChangeProgressMode(
         int id,
         GoalProgressMode progressMode,
@@ -312,6 +376,12 @@ public class GoalsController : Controller
     }
 
     [HttpGet]
+    /// <summary>
+    /// Elimina una entidad tras comprobar el contexto y las reglas aplicables. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="id">Entrada utilizada por Delete.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Delete.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
         if (!TryGetCurrentUserId(out var userId))
@@ -331,6 +401,12 @@ public class GoalsController : Controller
     [HttpPost]
     [ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Ejecuta la operación DeleteConfirmed con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="id">Entrada utilizada por DeleteConfirmed.</param>
+    /// <param name="cancellationToken">Entrada utilizada por DeleteConfirmed.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken cancellationToken)
     {
         if (!TryGetCurrentUserId(out var userId))

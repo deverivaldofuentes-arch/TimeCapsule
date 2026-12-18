@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using TimeCapsule.Data;
 using TimeCapsule.Models.Entities;
+using TimeCapsule.Models.Enums;
 using TimeCapsule.Models.ViewModels.Account;
 using TimeCapsule.Services.Identity;
 
@@ -22,6 +23,24 @@ public class AccountController : Controller
     private readonly RecoveryCodeService _recoveryCodeService;
     private readonly ILogger<AccountController> _logger;
 
+    /// <summary>
+    /// Ejecuta la operación AccountController con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="userManager">Entrada utilizada por AccountController.</param>
+    /// <param name="signInManager">Entrada utilizada por AccountController.</param>
+    /// <param name="db">Entrada utilizada por AccountController.</param>
+    /// <param name="recoveryCodeService">Entrada utilizada por AccountController.</param>
+    /// <param name="logger">Entrada utilizada por AccountController.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
+    /// <summary>
+    /// Ejecuta la operación AccountController con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="userManager">Entrada utilizada por AccountController.</param>
+    /// <param name="signInManager">Entrada utilizada por AccountController.</param>
+    /// <param name="db">Entrada utilizada por AccountController.</param>
+    /// <param name="recoveryCodeService">Entrada utilizada por AccountController.</param>
+    /// <param name="logger">Entrada utilizada por AccountController.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public AccountController(
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
@@ -38,6 +57,11 @@ public class AccountController : Controller
 
     [HttpGet]
     [AllowAnonymous]
+    /// <summary>
+    /// Valida y registra una cuenta nueva según las reglas de Identity. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="null">Entrada utilizada por Register.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public IActionResult Register(string? returnUrl = null)
     {
         if (User.Identity?.IsAuthenticated == true)
@@ -52,6 +76,11 @@ public class AccountController : Controller
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
     [EnableRateLimiting("auth")]
+    /// <summary>
+    /// Valida y registra una cuenta nueva según las reglas de Identity. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="model">Entrada utilizada por Register.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
         if (User.Identity?.IsAuthenticated == true)
@@ -120,6 +149,10 @@ public class AccountController : Controller
 
     [HttpGet]
     [Authorize]
+    /// <summary>
+    /// Genera y registra nuevos códigos de recuperación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public IActionResult RotateRecoveryCodes() =>
         View(new RotateRecoveryCodesViewModel());
 
@@ -127,6 +160,12 @@ public class AccountController : Controller
     [Authorize]
     [ValidateAntiForgeryToken]
     [EnableRateLimiting("auth")]
+    /// <summary>
+    /// Genera y registra nuevos códigos de recuperación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="model">Entrada utilizada por RotateRecoveryCodes.</param>
+    /// <param name="cancellationToken">Entrada utilizada por RotateRecoveryCodes.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> RotateRecoveryCodes(
         RotateRecoveryCodesViewModel model,
         CancellationToken cancellationToken)
@@ -187,20 +226,36 @@ public class AccountController : Controller
 
     [HttpGet]
     [AllowAnonymous]
-    public IActionResult Login(string? returnUrl = null)
+    /// <summary>
+    /// Valida las credenciales o el estado de inicio de sesión y devuelve la respuesta de autenticación correspondiente. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="null">Entrada utilizada por Login.</param>
+    /// <param name="false">Entrada utilizada por Login.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
+    public IActionResult Login(string? returnUrl = null, bool temporaryPasswordExpired = false)
     {
         if (User.Identity?.IsAuthenticated == true)
         {
             return RedirectToLocal(returnUrl);
         }
 
-        return View(new LoginViewModel { ReturnUrl = SanitizeReturnUrl(returnUrl) });
+        ViewData["TemporaryPasswordExpired"] = temporaryPasswordExpired;
+        return View(new LoginViewModel
+        {
+            Email = TempData["RecoveryLoginEmail"] as string ?? string.Empty,
+            ReturnUrl = SanitizeReturnUrl(returnUrl)
+        });
     }
 
     [HttpPost]
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
     [EnableRateLimiting("auth")]
+    /// <summary>
+    /// Valida las credenciales o el estado de inicio de sesión y devuelve la respuesta de autenticación correspondiente. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="model">Entrada utilizada por Login.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Login(LoginViewModel model)
     {
         if (User.Identity?.IsAuthenticated == true)
@@ -231,6 +286,20 @@ public class AccountController : Controller
 
         if (result.Succeeded)
         {
+            if (user.RequiresPasswordChange)
+            {
+                if (user.TemporaryPasswordExpiresAt <= DateTimeOffset.UtcNow)
+                {
+                    await _signInManager.SignOutAsync();
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "La contraseña temporal venció. Inicia una nueva solicitud de recuperación.");
+                    return View(model);
+                }
+
+                return RedirectToAction(nameof(ChangeTemporaryPassword));
+            }
+
             _logger.LogInformation("Usuario {UserId} inició sesión correctamente.", user.Id);
             return RedirectToLocal(model.ReturnUrl);
         }
@@ -256,9 +325,200 @@ public class AccountController : Controller
         return View(model);
     }
 
+    [HttpGet]
+    [Authorize]
+    /// <summary>
+    /// Carga o valida el cambio de contraseña temporal y aplica la actualización correspondiente. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
+    public async Task<IActionResult> ChangeTemporaryPassword()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null)
+        {
+            return Challenge();
+        }
+
+        if (!user.RequiresPasswordChange)
+        {
+            return RedirectToAction(nameof(ChangePassword));
+        }
+
+        if (user.TemporaryPasswordExpiresAt <= DateTimeOffset.UtcNow)
+        {
+            await _signInManager.SignOutAsync();
+            return RedirectToAction(nameof(Login), new { temporaryPasswordExpired = true });
+        }
+
+        return View(new TemporaryPasswordChangeViewModel());
+    }
+
     [HttpPost]
     [Authorize]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting("auth")]
+    /// <summary>
+    /// Carga o valida el cambio de contraseña temporal y aplica la actualización correspondiente. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="model">Entrada utilizada por ChangeTemporaryPassword.</param>
+    /// <param name="cancellationToken">Entrada utilizada por ChangeTemporaryPassword.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
+    public async Task<IActionResult> ChangeTemporaryPassword(
+        TemporaryPasswordChangeViewModel model,
+        CancellationToken cancellationToken)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null)
+        {
+            return Challenge();
+        }
+
+        if (!user.RequiresPasswordChange)
+        {
+            return RedirectToAction(nameof(ChangePassword));
+        }
+
+        if (user.TemporaryPasswordExpiresAt <= DateTimeOffset.UtcNow)
+        {
+            await _signInManager.SignOutAsync();
+            return RedirectToAction(nameof(Login), new { temporaryPasswordExpired = true });
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        await using var transaction = await _db.Database.BeginTransactionAsync(cancellationToken);
+        var resetToken = await _userManager.GeneratePasswordResetTokenAsync(user);
+        var resetResult = await _userManager.ResetPasswordAsync(user, resetToken, model.NewPassword);
+        if (!resetResult.Succeeded)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            MapIdentityErrorsToModelState(resetResult.Errors);
+            return View(model);
+        }
+
+        var stampResult = await _userManager.UpdateSecurityStampAsync(user);
+        if (!stampResult.Succeeded)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            MapIdentityErrorsToModelState(stampResult.Errors);
+            return View(model);
+        }
+
+        user.RequiresPasswordChange = false;
+        user.TemporaryPasswordExpiresAt = null;
+        var changedAt = DateTimeOffset.UtcNow;
+        user.UpdatedAt = changedAt;
+        var updateResult = await _userManager.UpdateAsync(user);
+        if (!updateResult.Succeeded)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            MapIdentityErrorsToModelState(updateResult.Errors);
+            return View(model);
+        }
+
+        var recoveryRequest = await _db.AccountRecoveryRequests
+            .Where(request =>
+                request.RequestedUserId == user.Id &&
+                request.RequestKind == AccountRecoveryRequestKind.PasswordRecovery &&
+                request.Status == AccountRecoveryStatus.Approved)
+            .OrderByDescending(request => request.ApprovedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (recoveryRequest is not null)
+        {
+            _db.AccountRecoveryAuditEvents.Add(new AccountRecoveryAuditEvent
+            {
+                Id = Guid.NewGuid(),
+                RecoveryRequestId = recoveryRequest.Id,
+                TargetUserId = user.Id,
+                ActorUserId = user.Id,
+                Action = "TemporaryPasswordChanged",
+                Outcome = "Success",
+                OccurredAt = changedAt,
+                Details = "La contraseña temporal se cambió por una contraseña definitiva."
+            });
+            await _db.SaveChangesAsync(cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        await _signInManager.SignOutAsync();
+        TempData["ToastSuccess"] = "La contraseña se actualizó correctamente.";
+        return RedirectToAction(nameof(Login));
+    }
+
+    [HttpGet]
+    [Authorize]
+    /// <summary>
+    /// Carga o valida el cambio de contraseña y aplica la actualización correspondiente. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
+    public async Task<IActionResult> ChangePassword()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null)
+        {
+            return Challenge();
+        }
+
+        if (user.RequiresPasswordChange)
+        {
+            return RedirectToAction(nameof(ChangeTemporaryPassword));
+        }
+
+        return View(new ChangePasswordViewModel());
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting("auth")]
+    /// <summary>
+    /// Carga o valida el cambio de contraseña y aplica la actualización correspondiente. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="model">Entrada utilizada por ChangePassword.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
+    public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null)
+        {
+            return Challenge();
+        }
+
+        if (user.RequiresPasswordChange)
+        {
+            return RedirectToAction(nameof(ChangeTemporaryPassword));
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var result = await _userManager.ChangePasswordAsync(
+            user,
+            model.CurrentPassword,
+            model.NewPassword);
+        if (!result.Succeeded)
+        {
+            MapIdentityErrorsToModelState(result.Errors);
+            return View(model);
+        }
+
+        await _signInManager.RefreshSignInAsync(user);
+        TempData["ToastSuccess"] = "La contraseña se actualizó correctamente.";
+        return RedirectToAction(nameof(HomeController.Index), "Home");
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Cierra la sesión del usuario actual. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Logout()
     {
         await _signInManager.SignOutAsync();
@@ -269,6 +529,10 @@ public class AccountController : Controller
 
     [HttpGet]
     [AllowAnonymous]
+    /// <summary>
+    /// Ejecuta la operación AccessDenied con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public IActionResult AccessDenied()
     {
         Response.StatusCode = StatusCodes.Status403Forbidden;

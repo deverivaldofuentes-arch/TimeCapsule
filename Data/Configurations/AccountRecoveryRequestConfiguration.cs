@@ -5,8 +5,15 @@ using TimeCapsule.Models.Enums;
 
 namespace TimeCapsule.Data.Configurations;
 
+/// <summary>
+/// Configura solicitudes de recuperación y renovación de códigos, incluidos sus estados,
+/// autorizaciones temporales, datos de entrega y referencias a los usuarios implicados.
+/// </summary>
 public class AccountRecoveryRequestConfiguration : IEntityTypeConfiguration<AccountRecoveryRequest>
 {
+    /// <summary>
+    /// Mapea la solicitud y aplica restricciones de consistencia sobre estados, hashes y tokens.
+    /// </summary>
     public void Configure(EntityTypeBuilder<AccountRecoveryRequest> builder)
     {
         builder.ToTable("account_recovery_requests", table =>
@@ -14,6 +21,9 @@ public class AccountRecoveryRequestConfiguration : IEntityTypeConfiguration<Acco
             table.HasCheckConstraint(
                 "ck_account_recovery_identifier_hash",
                 "length(btrim(identifier_hash)) = 64");
+            table.HasCheckConstraint(
+                "ck_account_recovery_request_kind",
+                "request_kind IN ('PasswordRecovery', 'RecoveryCodeRenewal')");
             table.HasCheckConstraint(
                 "ck_account_recovery_status",
                 "status IN ('Pending', 'Approved', 'Rejected', 'Expired', 'Used', 'Cancelled', 'ManualReview')");
@@ -24,6 +34,12 @@ public class AccountRecoveryRequestConfiguration : IEntityTypeConfiguration<Acco
                 "ck_account_recovery_token_hash",
                 "token_hash IS NULL OR length(token_hash) = 64");
             table.HasCheckConstraint(
+                "ck_account_recovery_password_reset_authorization_hash",
+                "password_reset_authorization_hash IS NULL OR length(password_reset_authorization_hash) = 64");
+            table.HasCheckConstraint(
+                "ck_account_recovery_password_reset_authorization_pair",
+                "(password_reset_authorization_hash IS NULL) = (password_reset_authorization_expires_at IS NULL)");
+            table.HasCheckConstraint(
                 "ck_account_recovery_used_consistency",
                 "(status = 'Used' AND token_used_at IS NOT NULL) OR (status <> 'Used' AND token_used_at IS NULL)");
         });
@@ -32,6 +48,7 @@ public class AccountRecoveryRequestConfiguration : IEntityTypeConfiguration<Acco
         builder.Property(r => r.Id).HasColumnName("id").HasColumnType("uuid");
         builder.Property(r => r.RequestedUserId).HasColumnName("requested_user_id").HasColumnType("uuid");
         builder.Property(r => r.IdentifierHash).HasColumnName("identifier_hash").HasMaxLength(64).IsRequired();
+        builder.Property(r => r.RequestKind).HasColumnName("request_kind").HasConversion<string>().HasMaxLength(30).IsRequired();
         builder.Property(r => r.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(20).IsRequired();
         builder.Property(r => r.RequestedAt).HasColumnName("requested_at").HasColumnType("timestamp with time zone").IsRequired();
         builder.Property(r => r.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamp with time zone").IsRequired();
@@ -44,6 +61,13 @@ public class AccountRecoveryRequestConfiguration : IEntityTypeConfiguration<Acco
         builder.Property(r => r.TokenHash).HasColumnName("token_hash").HasMaxLength(64);
         builder.Property(r => r.TokenExpiresAt).HasColumnName("token_expires_at").HasColumnType("timestamp with time zone");
         builder.Property(r => r.TokenUsedAt).HasColumnName("token_used_at").HasColumnType("timestamp with time zone");
+        builder.Property(r => r.PasswordResetAuthorizationHash)
+            .HasColumnName("password_reset_authorization_hash")
+            .HasMaxLength(64);
+        builder.Property(r => r.PasswordResetAuthorizationExpiresAt)
+            .HasColumnName("password_reset_authorization_expires_at")
+            .HasColumnType("timestamp with time zone");
+        builder.Property(r => r.PhoneProofVerifiedAt).HasColumnName("phone_proof_verified_at").HasColumnType("timestamp with time zone");
         builder.Property(r => r.Version).HasColumnName("version").IsConcurrencyToken();
         builder.Property(r => r.WhatsAppDeliveryStatus).HasColumnName("whatsapp_delivery_status").HasConversion<string>().HasMaxLength(20).IsRequired();
         builder.Property(r => r.WhatsAppSentAt).HasColumnName("whatsapp_sent_at").HasColumnType("timestamp with time zone");
@@ -72,5 +96,9 @@ public class AccountRecoveryRequestConfiguration : IEntityTypeConfiguration<Acco
             .IsUnique()
             .HasFilter("token_hash IS NOT NULL")
             .HasDatabaseName("ux_account_recovery_requests_token_hash");
+        builder.HasIndex(r => r.PasswordResetAuthorizationHash)
+            .IsUnique()
+            .HasFilter("password_reset_authorization_hash IS NOT NULL")
+            .HasDatabaseName("ux_account_recovery_requests_password_reset_authorization_hash");
     }
 }

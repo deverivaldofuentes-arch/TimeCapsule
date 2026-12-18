@@ -1,3 +1,4 @@
+@* Pantalla «Error»: presenta los datos de ErrorViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model ErrorViewModel
 @{
     ViewData["Title"] = "Error";
@@ -5,6 +6,7 @@
 }
 
 <div class="py-4">
+    @* Sección para organizar la información visible de este bloque. *@
     <section class="tc-card tc-fault-card d-grid gap-3">
         <div class="tc-fault-icon" style="background-color: var(--tc-accent-soft); color: var(--tc-accent-interactive);" aria-hidden="true">
             <partial name="_TcIcon" model='"compass"' />
@@ -17,6 +19,7 @@
             No pudimos completar tu solicitud en este momento. Puedes volver a tu espacio principal sin perder tu sesión.
         </p>
 
+        @* La condición «(Model.ShowRequestId)» determina si se presenta este bloque. *@
         @if (Model.ShowRequestId)
         {
             <p class="small tc-muted-aa tc-tabular mb-0">

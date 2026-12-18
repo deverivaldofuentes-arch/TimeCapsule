@@ -1,3 +1,4 @@
+@* Navegación lateral compartida: muestra destinos y accesos de cuenta según la ruta activa. *@
 @using Microsoft.AspNetCore.Mvc.Rendering
 @{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
@@ -32,6 +33,7 @@
                     <span>Inicio</span>
                 </a>
             </li>
+            @* La condición «(User.Identity?.IsAuthenticated == true)» determina si se presenta este bloque. *@
             @if (User.Identity?.IsAuthenticated == true)
             {
                 <li>
@@ -75,8 +77,10 @@
 
     <div class="tc-sidebar-footer">
         <hr class="tc-divider my-0" />
+        @* La condición «(User.Identity?.IsAuthenticated == true)» determina si se presenta este bloque. *@
         @if (User.Identity?.IsAuthenticated == true)
         {
+            @* La condición «(User.IsInRole("Admin"))» determina si se presenta este bloque. *@
             @if (User.IsInRole("Admin"))
             {
                 <a class="tc-sidebar-profile-row" asp-controller="AdminRecovery" asp-action="Index" title="Recuperación de cuentas">
@@ -99,6 +103,12 @@
                     <partial name="_TcIcon" model='"settings"' />
                 </span>
             </a>
+            <a class="tc-sidebar-profile-row" asp-controller="Account" asp-action="ChangePassword" title="Cambiar contraseña">
+                <span class="d-flex align-items-center gap-2">
+                    <partial name="_TcIcon" model='@("key")' />
+                    <span class="small fw-semibold">Cambiar contraseña</span>
+                </span>
+            </a>
 
             <div class="d-flex gap-2">
                 <button type="button" class="btn tc-theme-toggle flex-grow-1" data-tc-theme-toggle aria-label="Cambiar tema">
@@ -107,6 +117,7 @@
                 </button>
             </div>
 
+            @* Formulario de la acción Account/Logout: envía los datos necesarios para completar esta operación. *@
             <form asp-controller="Account" asp-action="Logout" method="post">
                 @Html.AntiForgeryToken()
                 <button type="submit" class="btn tc-btn-outline w-100">

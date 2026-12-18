@@ -1,3 +1,4 @@
+@* Pantalla «Iniciar sesión»: presenta los datos de LoginViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model LoginViewModel
 @{
     Layout = "_AuthLayout";
@@ -9,6 +10,21 @@
 <h1 id="auth-page-title" class="font-editorial fw-bold mb-1" style="font-size: 1.625rem;">Bienvenido de vuelta</h1>
 <p class="tc-muted-aa small mb-4">Abre tu cuaderno personal para continuar tus memorias, objetivos y cápsulas.</p>
 
+@* La condición «(ViewData["TemporaryPasswordExpired"] is true)» determina si se presenta este bloque. *@
+@if (ViewData["TemporaryPasswordExpired"] is true)
+{
+    <div class="tc-alert-warning mb-3" role="status">
+        La contraseña temporal venció. Inicia una nueva solicitud de recuperación.
+    </div>
+}
+
+@* La condición «(TempData["ToastSuccess"] is string successMessage && !string.IsNullOrWhiteSpace(successMessage))» determina si se presenta este bloque. *@
+@if (TempData["ToastSuccess"] is string successMessage && !string.IsNullOrWhiteSpace(successMessage))
+{
+    <div class="tc-alert-success mb-3" role="status">@successMessage</div>
+}
+
+@* La condición «(!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)» determina si se presenta este bloque. *@
 @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
 {
     <div class="tc-alert-danger mb-3 d-flex align-items-start gap-2" role="alert">
@@ -17,6 +33,7 @@
     </div>
 }
 
+@* Formulario de la acción Login: envía los datos necesarios para completar esta operación. *@
 <form asp-action="Login" method="post" data-tc-auth-form novalidate>
     @Html.AntiForgeryToken()
     <input asp-for="ReturnUrl" type="hidden" />
@@ -59,6 +76,7 @@
     <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl" class="fw-semibold text-decoration-none">Crear cuenta</a>
 </p>
 
+@* Recursos de scripts para las interacciones complementarias de esta página. *@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }

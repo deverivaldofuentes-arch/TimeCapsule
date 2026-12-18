@@ -2,6 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace TimeCapsule.Models.ViewModels.Account;
 
+/// <summary>
+/// Formulario de inicio de sesión con correo y contraseña obligatorios, opción de recordar sesión y URL de retorno.
+/// </summary>
 public class LoginViewModel
 {
     [Required(ErrorMessage = "Ingresa tu correo electrónico.")]

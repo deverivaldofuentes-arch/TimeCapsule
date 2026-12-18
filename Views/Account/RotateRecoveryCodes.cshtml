@@ -1,3 +1,4 @@
+@* Pantalla «Rotar códigos de recuperación»: presenta los datos de RotateRecoveryCodesViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model RotateRecoveryCodesViewModel
 @{
     ViewData["Title"] = "Rotar códigos de recuperación";
@@ -11,7 +12,9 @@
     </div>
 </header>
 
+@* Sección para organizar la información visible de este bloque. *@
 <section class="tc-card p-4">
+    @* Formulario de la acción RotateRecoveryCodes: envía los datos necesarios para completar esta operación. *@
     <form asp-action="RotateRecoveryCodes" method="post" class="d-grid gap-3">
         @Html.AntiForgeryToken()
         <div asp-validation-summary="ModelOnly" class="tc-alert-danger" role="alert"></div>

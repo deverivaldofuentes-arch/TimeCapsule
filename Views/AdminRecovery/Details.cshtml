@@ -1,3 +1,4 @@
+@* Pantalla «Detalle de recuperación»: presenta los datos de AccountRecoveryAdminDetailsViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model AccountRecoveryAdminDetailsViewModel
 @{
     ViewData["Title"] = "Detalle de recuperación";
@@ -20,13 +21,19 @@
 
 <div class="row g-4">
     <div class="col-12 col-lg-7 d-grid gap-4">
+        @* Sección para organizar la información visible de este bloque. *@
         <section class="tc-card p-4 d-grid gap-3">
             <h2 class="font-editorial fw-bold h5 mb-0">Identificación</h2>
             <div class="tc-surface-inset p-3">
                 <p class="fw-semibold mb-1">@Model.FullName</p>
                 <p class="small tc-muted-aa mb-1">Usuario: @Model.UserName · Correo: @Model.Email</p>
                 <p class="small tc-muted-aa mb-1">Teléfono registrado: @Model.MaskedPhone</p>
+                <p class="small tc-muted-aa mb-1">Tipo de solicitud: @Model.RequestKind</p>
                 <p class="small tc-muted-aa mb-1">Correo confirmado: @(Model.EmailConfirmed ? "Sí" : "No") · Teléfono confirmado: @(Model.PhoneNumberConfirmed ? "Sí" : "No")</p>
+                <p class="small tc-muted-aa mb-1">OTP: @Model.PhoneProofState</p>
+                <p class="small tc-muted-aa mb-1">Administrador asignado: @(Model.AssignedAdminName ?? "Sin asignar")</p>
+                <p class="small tc-muted-aa mb-1">Último revisor: @(Model.ReviewedByName ?? "Sin revisión")</p>
+                @* La condición «(Model.AccountCreatedAt.HasValue)» determina si se presenta este bloque. *@
                 @if (Model.AccountCreatedAt.HasValue)
                 {
                     <p class="small tc-muted-aa mb-1">Cuenta creada: @Model.AccountCreatedAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
@@ -36,58 +43,142 @@
             <div class="d-flex flex-wrap gap-2">
                 <span class="tc-pill tc-pill-neutral">Estado: @Model.Status</span>
                 <span class="tc-pill tc-pill-neutral">Código: @Model.RecoveryCodeState</span>
+                <span class="tc-pill tc-pill-neutral">Entrega: @Model.WhatsAppDeliveryStatus</span>
             </div>
+            @* La condición «(Model.WhatsAppSentAt.HasValue)» determina si se presenta este bloque. *@
+            @if (Model.WhatsAppSentAt.HasValue)
+            {
+                <p class="small tc-muted-aa mb-0">Entrega manual confirmada el @Model.WhatsAppSentAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm").</p>
+            }
+            @* La condición «(!Model.PhoneNumberConfirmed)» determina si se presenta este bloque. *@
             @if (!Model.PhoneNumberConfirmed)
             {
-                <div class="tc-alert-warning small mb-0" role="status">El teléfono no está confirmado. No se envió un SMS; considérelo solo como coincidencia de datos, no como prueba de posesión.</div>
+                <div class="tc-alert-warning small mb-0" role="status">El teléfono no está confirmado. Para recuperar la contraseña, aprueba primero la solicitud y luego envía el OTP al número registrado.</div>
             }
+            else if (Model.PhoneProofVerifiedAt.HasValue)
+            {
+                @* La condición «(Model.RequestKind == AccountRecoveryRequestKind.PasswordRecovery &&» determina si se presenta este bloque. *@
+                @if (Model.RequestKind == AccountRecoveryRequestKind.PasswordRecovery &&
+                     Model.PasswordResetAuthorizationExpiresAt <= DateTimeOffset.UtcNow)
+                {
+                    <div class="tc-alert-warning small mb-0" role="status">La autorización para establecer la contraseña expiró. Emite y envía un nuevo OTP.</div>
+                }
+                else
+                {
+                    <div class="tc-alert-success small mb-0" role="status">Posesión del teléfono verificada el @Model.PhoneProofVerifiedAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm").</div>
+                }
+            }
+            @* La condición «(Model.CanIssuePhoneProof)» determina si se presenta este bloque. *@
+            @if (Model.CanIssuePhoneProof)
+            {
+                <div class="tc-alert-warning small mb-0" role="status">
+                    @(Model.PhoneProofVerifiedAt.HasValue
+                        ? "Emite un nuevo OTP para renovar la autorización de restablecimiento."
+                        : "Pendiente la prueba de posesión del teléfono registrado.")
+                </div>
+                @* Formulario de la acción IssuePhoneProof: envía los datos necesarios para completar esta operación. *@
+                <form asp-action="IssuePhoneProof" asp-route-id="@Model.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn tc-btn-outline">Generar código OTP para envío manual</button>
+                </form>
+            }
+            @* La condición «(Model.PasswordResetAuthorizationExpiresAt.HasValue &&» determina si se presenta este bloque. *@
+            @if (Model.PasswordResetAuthorizationExpiresAt.HasValue &&
+                 Model.PasswordResetAuthorizationExpiresAt > DateTimeOffset.UtcNow)
+            {
+                <p class="small tc-muted-aa mb-0">Formulario de contraseña disponible hasta @Model.PasswordResetAuthorizationExpiresAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm").</p>
+            }
+            @* La condición «(Model.PhoneProofResendAvailableAt.HasValue)» determina si se presenta este bloque. *@
+            @if (Model.PhoneProofResendAvailableAt.HasValue)
+            {
+                <p class="small tc-muted-aa mb-0" role="status">
+                    Se podrá emitir otro OTP desde @Model.PhoneProofResendAvailableAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm").
+                </p>
+            }
+            @* La condición «(Model.ActiveChallengeDelivered && Model.ActiveChallengeExpiresAt.HasValue)» determina si se presenta este bloque. *@
+            @if (Model.ActiveChallengeDelivered && Model.ActiveChallengeExpiresAt.HasValue)
+            {
+                <p class="small tc-muted-aa mb-0">OTP enviado; vence el @Model.ActiveChallengeExpiresAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm").</p>
+            }
+            @* La condición «(Model.RequestKind == AccountRecoveryRequestKind.RecoveryCodeRenewal &&» determina si se presenta este bloque. *@
+            @if (Model.RequestKind == AccountRecoveryRequestKind.RecoveryCodeRenewal &&
+                 Model.Status == AccountRecoveryStatus.Pending)
+            {
+                <div class="tc-alert-warning small mb-0" role="status">La renovación de códigos requiere derivación a revisión manual y aprobación de un segúndo administrador.</div>
+            }
+            @* La condición «(!string.IsNullOrWhiteSpace(Model.ReviewJustification))» determina si se presenta este bloque. *@
             @if (!string.IsNullOrWhiteSpace(Model.ReviewJustification))
             {
                 <p class="small tc-muted-aa mb-0">Justificación: @Model.ReviewJustification</p>
             }
         </section>
 
+        @* La condición «(Model.Status is AccountRecoveryStatus.Pending or AccountRecoveryStatus.ManualReview)» determina si se presenta este bloque. *@
         @if (Model.Status is AccountRecoveryStatus.Pending or AccountRecoveryStatus.ManualReview)
         {
+            @* Sección para organizar la información visible de este bloque. *@
             <section class="tc-card p-4 d-grid gap-3">
                 <h2 class="font-editorial fw-bold h5 mb-0">Revisión administrativa</h2>
+                @* La condición «(Model.TokenExpiresAt.HasValue)» determina si se presenta este bloque. *@
                 @if (Model.TokenExpiresAt.HasValue)
                 {
                     <p class="small tc-muted-aa mb-0">La credencial vence el @Model.TokenExpiresAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm").</p>
                 }
+                @* La condición «(Model.Status == AccountRecoveryStatus.ManualReview)» determina si se presenta este bloque. *@
                 @if (Model.Status == AccountRecoveryStatus.ManualReview)
                 {
-                    <div class="tc-alert-warning small mb-0" role="status">La aprobación requiere un segundo administrador.</div>
+                    <div class="tc-alert-warning small mb-0" role="status">La aprobación requiere un segúndo administrador.</div>
                 }
-                <form asp-action="Approve" asp-route-id="@Model.Id" method="post" class="d-grid gap-2">
-                    @Html.AntiForgeryToken()
-                    <label for="approval-justification" class="form-label fw-semibold small">Motivo de aprobación</label>
-                    <textarea id="approval-justification" name="justification" rows="2" class="form-control tc-input" maxlength="500" required></textarea>
-                    <p class="small tc-muted-aa mb-0">No incluyas códigos, credenciales ni contraseñas en las notas.</p>
-                    <button type="submit" class="btn tc-btn-primary">Aprobar solicitud</button>
-                </form>
-                @if (Model.Status == AccountRecoveryStatus.Pending)
+                @* La condición «(Model.CanApprove)» determina si se presenta este bloque. *@
+                @if (Model.CanApprove)
                 {
+                    @* Formulario de la acción Approve: envía los datos necesarios para completar esta operación. *@
+                    <form asp-action="Approve" asp-route-id="@Model.Id" method="post" class="d-grid gap-2"
+                          data-tc-confirm="¿Aprobar esta solicitud? Después de aprobarla, el usuario validará un OTP para establecer una nueva contraseña.">
+                        @Html.AntiForgeryToken()
+                        <label for="approval-justification" class="form-label fw-semibold small">Motivo de aprobación</label>
+                        <textarea id="approval-justification" name="justification" rows="2" class="form-control tc-input" maxlength="500" required></textarea>
+                        <p class="small tc-muted-aa mb-0">No incluyas códigos, credenciales ni contraseñas en las notas.</p>
+                        <button type="submit" class="btn tc-btn-primary">Aprobar solicitud</button>
+                    </form>
+                }
+                @* La condición «(Model.CanManualReview)» determina si se presenta este bloque. *@
+                @if (Model.CanManualReview)
+                {
+                    @* Formulario de la acción ManualReview: envía los datos necesarios para completar esta operación. *@
                     <form asp-action="ManualReview" asp-route-id="@Model.Id" method="post" class="d-grid gap-2">
                         @Html.AntiForgeryToken()
                         <label for="manual-review-justification" class="form-label fw-semibold small">Motivo de revisión por dos administradores</label>
                         <textarea id="manual-review-justification" name="justification" rows="2" class="form-control tc-input" maxlength="500" required></textarea>
-                        <button type="submit" class="btn tc-btn-outline">Solicitar segundo revisor</button>
+                        <button type="submit" class="btn tc-btn-outline">Solicitar segúndo revisor</button>
                     </form>
                 }
-                <form asp-action="Reject" asp-route-id="@Model.Id" method="post" class="d-grid gap-2">
-                    @Html.AntiForgeryToken()
-                    <label for="reason" class="form-label fw-semibold small">Motivo de rechazo</label>
-                    <textarea id="reason" name="reason" rows="3" class="form-control tc-input" maxlength="500" required></textarea>
-                    <button type="submit" class="btn tc-btn-outline">Rechazar solicitud</button>
-                </form>
+                @* La condición «(Model.Status == AccountRecoveryStatus.ManualReview && Model.CurrentAdminIsAssignedAdmin)» determina si se presenta este bloque. *@
+                @if (Model.Status == AccountRecoveryStatus.ManualReview && Model.CurrentAdminIsAssignedAdmin)
+                {
+                    <div class="tc-alert-warning small mb-0" role="status">El administrador asignado no puede aprobar ni rechazar esta solicitud; se requiere otro administrador.</div>
+                }
+                @* La condición «(Model.CanReject)» determina si se presenta este bloque. *@
+                @if (Model.CanReject)
+                {
+                    @* Formulario de la acción Reject: envía los datos necesarios para completar esta operación. *@
+                    <form asp-action="Reject" asp-route-id="@Model.Id" method="post" class="d-grid gap-2"
+                          data-tc-confirm="¿Rechazar esta solicitud? Esta acción libera la reserva y revoca el OTP.">
+                        @Html.AntiForgeryToken()
+                        <label for="reason" class="form-label fw-semibold small">Motivo de rechazo</label>
+                        <textarea id="reason" name="reason" rows="3" class="form-control tc-input" maxlength="500" required></textarea>
+                        <button type="submit" class="btn tc-btn-outline">Rechazar solicitud</button>
+                    </form>
+                }
             </section>
         }
     </div>
 
     <aside class="col-12 col-lg-5">
+        @* Sección para organizar la información visible de este bloque. *@
         <section class="tc-card p-4">
             <h2 class="font-editorial fw-bold h5 mb-3">Historial de auditoría</h2>
+            @* La condición «(Model.AuditEvents.Count == 0)» determina si se presenta este bloque. *@
             @if (Model.AuditEvents.Count == 0)
             {
                 <p class="small tc-muted-aa mb-0">Sin eventos registrados.</p>
@@ -95,11 +186,13 @@
             else
             {
                 <div class="d-grid gap-2">
+                    @* Itera sobre «(var audit in Model.AuditEvents)» para presentar cada elemento disponible. *@
                     @foreach (var audit in Model.AuditEvents)
                     {
                         <div class="tc-surface-inset p-3">
                             <p class="fw-semibold small mb-1">@audit.Action · @audit.Outcome</p>
                             <p class="small tc-muted-aa mb-0">@audit.OccurredAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")@if (!string.IsNullOrWhiteSpace(audit.ActorName)) { <span> · @audit.ActorName</span> }</p>
+                            @* La condición «(!string.IsNullOrWhiteSpace(audit.Details))» determina si se presenta este bloque. *@
                             @if (!string.IsNullOrWhiteSpace(audit.Details))
                             {
                                 <p class="small mb-0 mt-1">@audit.Details</p>
@@ -111,3 +204,5 @@
         </section>
     </aside>
 </div>
+
+<script src="~/js/admin-recovery.js" asp-append-version="true"></script>

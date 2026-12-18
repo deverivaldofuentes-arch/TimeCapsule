@@ -2,6 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace TimeCapsule.Models.ViewModels.Profile;
 
+/// <summary>
+/// Formulario de actualización telefónica; exige número internacional con formato + y 8 a 15 dígitos, más la contraseña actual.
+/// </summary>
 public sealed class PhoneNumberUpdateViewModel
 {
     [Required(ErrorMessage = "Ingresa un teléfono internacional.")]

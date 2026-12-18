@@ -10,6 +10,10 @@ namespace TimeCapsule.Data.Configurations;
 /// </summary>
 public class TimeCapsuleConfiguration : IEntityTypeConfiguration<TimeCapsuleEntity>
 {
+    /// <summary>
+    /// Configura el contenido, fecha de apertura y estado de las cápsulas, asegurando
+    /// la coherencia temporal y sus vínculos con usuarios, metas y viajes.
+    /// </summary>
     public void Configure(EntityTypeBuilder<TimeCapsuleEntity> builder)
     {
         builder.ToTable("time_capsules", table =>

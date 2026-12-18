@@ -1,3 +1,4 @@
+@* Layout común de autenticación para formularios de acceso y mensajes de contexto. *@
 @{
     var authQuote = ViewData["AuthQuote"] as string
         ?? "«Los recuerdos que escribimos hoy son las cartas que nuestro yo futuro agradecerá encontrar mañana.»";
@@ -73,6 +74,7 @@
                 </a>
             </div>
 
+            @* Sección para organizar la información visible de este bloque. *@
             <section class="tc-card tc-auth-card" aria-labelledby="auth-page-title">
                 @RenderBody()
             </section>

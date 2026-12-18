@@ -2,6 +2,9 @@ using TimeCapsule.Models.Enums;
 
 namespace TimeCapsule.Models.Entities;
 
+/// <summary>
+/// Usuario miembro de un objetivo y rol que posee dentro de este.
+/// </summary>
 public class GoalParticipant
 {
     public int Id { get; set; }

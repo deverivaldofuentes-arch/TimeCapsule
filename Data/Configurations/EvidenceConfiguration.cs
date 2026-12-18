@@ -9,6 +9,10 @@ namespace TimeCapsule.Data.Configurations;
 /// </summary>
 public class EvidenceConfiguration : IEntityTypeConfiguration<Evidence>
 {
+    /// <summary>
+    /// Define los metadatos de archivos privados y restringe su asociación a una entrada
+    /// de diario o a un hito, pero no a ambos ni a ninguno.
+    /// </summary>
     public void Configure(EntityTypeBuilder<Evidence> builder)
     {
         builder.ToTable("evidences", table =>

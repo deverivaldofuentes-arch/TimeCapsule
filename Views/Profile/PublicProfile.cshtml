@@ -1,3 +1,4 @@
+@* Pantalla «Perfil público»: presenta los datos de PublicProfileViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model PublicProfileViewModel
 @{
     ViewData["Title"] = Model.DisplayName;
@@ -5,6 +6,7 @@
 }
 
 <article class="tc-card tc-card-lg d-grid gap-4">
+    @* La condición «(Model.ProfileCoverImageId.HasValue)» determina si se presenta este bloque. *@
     @if (Model.ProfileCoverImageId.HasValue)
     {
         <img src="/media/@Model.ProfileCoverImageId"
@@ -13,6 +15,7 @@
              style="height: 220px; object-fit: cover; border-radius: 12px;" />
     }
     <div class="d-flex flex-wrap align-items-center gap-3 px-2 px-md-4">
+        @* La condición «(Model.ProfilePhotoImageId.HasValue)» determina si se presenta este bloque. *@
         @if (Model.ProfilePhotoImageId.HasValue)
         {
             <img src="/media/@Model.ProfilePhotoImageId"
@@ -25,6 +28,7 @@
             <p class="small tc-muted-aa mb-0">@Model.PublicSlug</p>
         </div>
     </div>
+    @* La condición «(!string.IsNullOrWhiteSpace(Model.PublicBio))» determina si se presenta este bloque. *@
     @if (!string.IsNullOrWhiteSpace(Model.PublicBio))
     {
         <p class="font-editorial tc-reading-measure px-2 px-md-4 mb-0">@Model.PublicBio</p>

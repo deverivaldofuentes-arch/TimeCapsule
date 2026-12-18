@@ -1,3 +1,4 @@
+@* Pantalla «Editar libro»: presenta los datos de MemoryBookFormViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model MemoryBookFormViewModel
 @{
     ViewData["Title"] = "Editar libro";
@@ -12,6 +13,7 @@
 
 <div class="row g-4">
     <div class="col-12 col-lg-8">
+        @* Formulario de la acción Edit: envía los datos necesarios para completar esta operación. *@
         <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="tc-card p-4 d-grid gap-3">
             @Html.AntiForgeryToken()
             <input asp-for="Id" type="hidden" />
@@ -38,8 +40,10 @@
         </form>
     </div>
     <aside class="col-12 col-lg-4 d-grid gap-3 align-content-start">
+        @* Sección para organizar la información visible de este bloque. *@
         <section class="tc-card p-4 d-grid gap-3">
             <h2 class="font-editorial fw-bold h5 mb-0">Portada</h2>
+            @* La condición «(Model.CoverImageId.HasValue)» determina si se presenta este bloque. *@
             @if (Model.CoverImageId.HasValue)
             {
                 <img id="memory-book-cover-preview"
@@ -54,14 +58,17 @@
                     Sin portada
                 </div>
             }
+            @* Formulario de la acción UploadCover: envía los datos necesarios para completar esta operación. *@
             <form asp-action="UploadCover" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="d-grid gap-2">
                 @Html.AntiForgeryToken()
                 <input name="file" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"
                        class="form-control tc-input" data-image-preview="memory-book-cover-preview" />
                 <button type="submit" class="btn tc-btn-primary">Cargar portada</button>
             </form>
+            @* La condición «(Model.CoverImageId.HasValue)» determina si se presenta este bloque. *@
             @if (Model.CoverImageId.HasValue)
             {
+                @* Formulario de la acción RemoveCover: envía los datos necesarios para completar esta operación. *@
                 <form asp-action="RemoveCover" asp-route-id="@Model.Id" method="post">
                     @Html.AntiForgeryToken()
                     <button type="submit" class="btn tc-btn-outline w-100">Eliminar portada</button>
@@ -71,6 +78,7 @@
     </aside>
 </div>
 
+@* Recursos de scripts para las interacciones complementarias de esta página. *@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>

@@ -2,6 +2,9 @@ using TimeCapsule.Models.Enums;
 
 namespace TimeCapsule.Models.Entities;
 
+/// <summary>
+/// Imagen almacenada en la aplicación, con tipo, formato y dimensiones asociados.
+/// </summary>
 public class ImageAsset
 {
     public Guid Id { get; set; }

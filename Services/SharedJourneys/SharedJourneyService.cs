@@ -8,6 +8,9 @@ using TimeCapsule.Models.ViewModels.SharedJourneys;
 
 namespace TimeCapsule.Services.SharedJourneys;
 
+/// <summary>
+/// Servicio de aplicación que implementa la lógica del dominio representado por SharedJourneyService. Coordina consultas y persistencia mediante las dependencias inyectadas y prepara resultados para los controladores.
+/// </summary>
 public sealed class SharedJourneyService : ISharedJourneyService
 {
     private static readonly TimeSpan InvitationLifetime = TimeSpan.FromDays(7);
@@ -16,6 +19,13 @@ public sealed class SharedJourneyService : ISharedJourneyService
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly ILogger<SharedJourneyService> _logger;
 
+    /// <summary>
+    /// Ejecuta la operación SharedJourneyService con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="db">Entrada utilizada por SharedJourneyService.</param>
+    /// <param name="userManager">Entrada utilizada por SharedJourneyService.</param>
+    /// <param name="logger">Entrada utilizada por SharedJourneyService.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public SharedJourneyService(
         ApplicationDbContext db,
         UserManager<ApplicationUser> userManager,
@@ -26,6 +36,12 @@ public sealed class SharedJourneyService : ISharedJourneyService
         _logger = logger;
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetIndexAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="userId">Entrada utilizada por GetIndexAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetIndexAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<SharedJourneyIndexViewModel> GetIndexAsync(
         Guid userId,
         CancellationToken cancellationToken = default)
@@ -73,6 +89,13 @@ public sealed class SharedJourneyService : ISharedJourneyService
         };
     }
 
+    /// <summary>
+    /// Ejecuta la operación CreateAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Persiste los cambios mediante Entity Framework Core al invocar SaveChangesAsync.
+    /// </summary>
+    /// <param name="userId">Entrada utilizada por CreateAsync.</param>
+    /// <param name="model">Entrada utilizada por CreateAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por CreateAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<SharedJourneyOperationResult> CreateAsync(
         Guid userId,
         CreateSharedJourneyViewModel model,
@@ -112,6 +135,13 @@ public sealed class SharedJourneyService : ISharedJourneyService
         return SharedJourneyOperationResult.Success(journey.Id);
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetDetailsAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="journeyId">Entrada utilizada por GetDetailsAsync.</param>
+    /// <param name="userId">Entrada utilizada por GetDetailsAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetDetailsAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<SharedJourneyFetchResult<SharedJourneyDetailsViewModel>> GetDetailsAsync(
         int journeyId,
         Guid userId,
@@ -192,6 +222,14 @@ public sealed class SharedJourneyService : ISharedJourneyService
             });
     }
 
+    /// <summary>
+    /// Ejecuta la operación InviteAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="journeyId">Entrada utilizada por InviteAsync.</param>
+    /// <param name="userId">Entrada utilizada por InviteAsync.</param>
+    /// <param name="model">Entrada utilizada por InviteAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por InviteAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<SharedJourneyOperationResult> InviteAsync(
         int journeyId,
         Guid userId,
@@ -296,6 +334,24 @@ public sealed class SharedJourneyService : ISharedJourneyService
         return SharedJourneyOperationResult.Success(journeyId);
     }
 
+    /// <summary>
+    /// Ejecuta la operación ChangeMemberRoleAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Persiste los cambios mediante Entity Framework Core al invocar SaveChangesAsync. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="journeyId">Entrada utilizada por ChangeMemberRoleAsync.</param>
+    /// <param name="userId">Entrada utilizada por ChangeMemberRoleAsync.</param>
+    /// <param name="memberUserId">Entrada utilizada por ChangeMemberRoleAsync.</param>
+    /// <param name="role">Entrada utilizada por ChangeMemberRoleAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por ChangeMemberRoleAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
+    /// <summary>
+    /// Ejecuta la operación ChangeMemberRoleAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Persiste los cambios mediante Entity Framework Core al invocar SaveChangesAsync. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="journeyId">Entrada utilizada por ChangeMemberRoleAsync.</param>
+    /// <param name="userId">Entrada utilizada por ChangeMemberRoleAsync.</param>
+    /// <param name="memberUserId">Entrada utilizada por ChangeMemberRoleAsync.</param>
+    /// <param name="role">Entrada utilizada por ChangeMemberRoleAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por ChangeMemberRoleAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<SharedJourneyOperationResult> ChangeMemberRoleAsync(
         int journeyId,
         Guid userId,
@@ -334,6 +390,14 @@ public sealed class SharedJourneyService : ISharedJourneyService
         return SharedJourneyOperationResult.Success(journeyId);
     }
 
+    /// <summary>
+    /// Ejecuta la operación RevokeInvitationAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Persiste los cambios mediante Entity Framework Core al invocar SaveChangesAsync. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="journeyId">Entrada utilizada por RevokeInvitationAsync.</param>
+    /// <param name="userId">Entrada utilizada por RevokeInvitationAsync.</param>
+    /// <param name="invitationId">Entrada utilizada por RevokeInvitationAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por RevokeInvitationAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<SharedJourneyOperationResult> RevokeInvitationAsync(
         int journeyId,
         Guid userId,
@@ -367,12 +431,26 @@ public sealed class SharedJourneyService : ISharedJourneyService
         return SharedJourneyOperationResult.Success(journeyId);
     }
 
+    /// <summary>
+    /// Ejecuta la operación AcceptInvitationAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Persiste los cambios mediante Entity Framework Core al invocar SaveChangesAsync. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="userId">Entrada utilizada por AcceptInvitationAsync.</param>
+    /// <param name="invitationId">Entrada utilizada por AcceptInvitationAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por AcceptInvitationAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public Task<SharedJourneyOperationResult> AcceptInvitationAsync(
         Guid userId,
         int invitationId,
         CancellationToken cancellationToken = default) =>
         CompleteInvitationAsync(userId, invitationId, accept: true, cancellationToken);
 
+    /// <summary>
+    /// Ejecuta la operación RejectInvitationAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Persiste los cambios mediante Entity Framework Core al invocar SaveChangesAsync. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="userId">Entrada utilizada por RejectInvitationAsync.</param>
+    /// <param name="invitationId">Entrada utilizada por RejectInvitationAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por RejectInvitationAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public Task<SharedJourneyOperationResult> RejectInvitationAsync(
         Guid userId,
         int invitationId,

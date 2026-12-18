@@ -1,3 +1,4 @@
+@* Pantalla «Cápsula sellada»: presenta los datos de TimeCapsuleDetailsViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model TimeCapsuleDetailsViewModel
 @{
     ViewData["Title"] = Model.Title;
@@ -22,6 +23,7 @@
     </a>
 </div>
 
+@* La condición «(Model.Status == TimeCapsuleStatus.Sealed)» determina si se presenta este bloque. *@
 @if (Model.Status == TimeCapsuleStatus.Sealed)
 {
     <header class="tc-page-header">
@@ -133,6 +135,7 @@ else if (Model.CanOpen)
             </span>
         </div>
 
+        @* Formulario de la acción Open: envía los datos necesarios para completar esta operación. *@
         <form asp-action="Open" asp-route-id="@Model.Id" method="post">
             @Html.AntiForgeryToken()
             <button type="submit" class="btn tc-wax-button px-4">
@@ -170,6 +173,7 @@ else
 
         <div class="font-editorial tc-reading-measure text-break" style="font-size: 1rem; white-space: pre-wrap;">@Model.Content</div>
 
+        @* La condición «(Model.GoalTitle is not null)» determina si se presenta este bloque. *@
         @if (Model.GoalTitle is not null)
         {
             <div class="pt-2">
@@ -195,7 +199,9 @@ else
     </article>
 }
 
+@* Recursos de scripts para las interacciones complementarias de esta página. *@
 @section Scripts {
+    @* La condición «(Model.Status == TimeCapsuleStatus.Sealed)» determina si se presenta este bloque. *@
     @if (Model.Status == TimeCapsuleStatus.Sealed)
     {
         <script>

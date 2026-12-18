@@ -1,3 +1,4 @@
+@* Pantalla «Objetivos»: presenta los datos de GoalListViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model GoalListViewModel
 @{
     ViewData["Title"] = "Objetivos";
@@ -25,6 +26,7 @@
     var isSharedTab = Model.Filter.Scope == GoalScopeFilter.Shared;
 }
 
+@* Recursos de estilos específicos de esta página. *@
 @section Styles {
     <link rel="stylesheet" href="~/css/goals.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/milestones.css" asp-append-version="true" />
@@ -43,14 +45,17 @@
     </div>
 </header>
 
+@* La condición «(Model.PendingInvitations.Count > 0)» determina si se presenta este bloque. *@
 @if (Model.PendingInvitations.Count > 0)
 {
     @Html.AntiForgeryToken()
+    @* Sección «Invitaciones a objetivos»: organiza la información relacionada de este bloque. *@
     <section class="tc-card p-4 mb-4" aria-labelledby="goal-invitations-heading">
         <h2 id="goal-invitations-heading" class="font-editorial fw-bold h5 mb-3">
             Invitaciones a objetivos
         </h2>
         <div class="d-grid gap-2">
+            @* Itera sobre «(var invitation in Model.PendingInvitations)» para presentar cada elemento disponible. *@
             @foreach (var invitation in Model.PendingInvitations)
             {
                 <article class="tc-surface-inset p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -76,6 +81,7 @@
     </section>
 }
 
+@* Sección «Filtros de objetivos»: organiza la información relacionada de este bloque. *@
 <section class="tc-card p-3 p-md-4 mb-4" aria-label="Filtros de objetivos">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div class="d-flex flex-wrap gap-2" role="navigation" aria-label="Vistas rápidas de objetivos">
@@ -86,6 +92,7 @@
         </div>
     </div>
 
+    @* Formulario de la acción Index: envía los datos necesarios para completar esta operación. *@
     <form asp-action="Index" method="get">
         <div class="row g-3 align-items-end">
             <div class="col-12 col-md-4">
@@ -129,6 +136,7 @@
     </form>
 </section>
 
+@* La condición «(Model.Items.Count == 0)» determina si se presenta este bloque. *@
 @if (Model.Items.Count == 0)
 {
     ViewData["EmptyStateTitle"] = "Todavía no hay objetivos para mostrar";
@@ -145,12 +153,14 @@
 else
 {
     <div class="row g-3">
+        @* Itera sobre «(var goal in Model.Items)» para presentar cada elemento disponible. *@
         @foreach (var goal in Model.Items)
         {
             <div class="col-12 col-md-6 col-xl-4">
                 <article class="tc-goal-card-v2 h-100">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <div class="d-flex flex-wrap align-items-center gap-1">
+                            @* La condición «(goal.IsShared)» determina si se presenta este bloque. *@
                             @if (goal.IsShared)
                             {
                                 <span class="tc-pill tc-pill-shared">
@@ -176,6 +186,7 @@ else
                         </a>
                     </h2>
 
+                    @* La condición «(!string.IsNullOrWhiteSpace(goal.DescriptionSummary))» determina si se presenta este bloque. *@
                     @if (!string.IsNullOrWhiteSpace(goal.DescriptionSummary))
                     {
                         <p class="small tc-muted-aa mb-0">@goal.DescriptionSummary</p>
@@ -197,6 +208,7 @@ else
                             </span>
                             <div class="d-flex gap-2">
                                 <a asp-action="Details" asp-route-id="@goal.Id" class="btn tc-btn-outline btn-sm">Ver</a>
+                                @* La condición «(goal.CanEdit)» determina si se presenta este bloque. *@
                                 @if (goal.CanEdit)
                                 {
                                     <a asp-action="Edit" asp-route-id="@goal.Id" class="btn tc-btn-outline btn-sm">Editar</a>
@@ -219,6 +231,7 @@ else
         </div>
     </div>
 
+    @* La condición «(Model.TotalPages > 1)» determina si se presenta este bloque. *@
     @if (Model.TotalPages > 1)
     {
         <nav class="mt-4 d-flex justify-content-between align-items-center flex-wrap gap-2" aria-label="Paginación de objetivos">
@@ -249,6 +262,7 @@ else
     }
 }
 
+@* Recursos de scripts para las interacciones complementarias de esta página. *@
 @section Scripts {
     <script src="~/js/goals.js" asp-append-version="true"></script>
     <script>

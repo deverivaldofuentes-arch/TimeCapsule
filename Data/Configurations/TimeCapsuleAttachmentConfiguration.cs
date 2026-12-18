@@ -9,6 +9,10 @@ namespace TimeCapsule.Data.Configurations;
 /// </summary>
 public class TimeCapsuleAttachmentConfiguration : IEntityTypeConfiguration<TimeCapsuleAttachment>
 {
+    /// <summary>
+    /// Define metadatos de archivos privados asociados a cápsulas y los controles de integridad
+    /// que impiden rutas públicas o nombres duplicados.
+    /// </summary>
     public void Configure(EntityTypeBuilder<TimeCapsuleAttachment> builder)
     {
         builder.ToTable("time_capsule_attachments", table =>

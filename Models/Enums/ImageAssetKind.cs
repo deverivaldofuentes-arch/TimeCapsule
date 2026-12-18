@@ -1,5 +1,8 @@
 namespace TimeCapsule.Models.Enums;
 
+/// <summary>
+/// Contexto de uso asignado a una imagen almacenada.
+/// </summary>
 public enum ImageAssetKind
 {
     ProfilePhoto = 1,

@@ -9,6 +9,10 @@ namespace TimeCapsule.Data.Configurations;
 /// </summary>
 public class JournalEntryConfiguration : IEntityTypeConfiguration<JournalEntry>
 {
+    /// <summary>
+    /// Configura entradas del diario, sus asociaciones opcionales y controles de integridad
+    /// temporal y de contenido.
+    /// </summary>
     public void Configure(EntityTypeBuilder<JournalEntry> builder)
     {
         builder.ToTable("journal_entries", table =>

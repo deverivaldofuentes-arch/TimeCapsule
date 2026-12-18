@@ -1,0 +1,35 @@
+@* Pantalla «Código OTP de entrega única»: presenta los datos de AdminPhoneProofCodeViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
+@model AdminPhoneProofCodeViewModel
+@{
+    ViewData["Title"] = "Código OTP de entrega única";
+    ViewData["MobileHeaderTitle"] = "OTP de recuperación";
+}
+
+<header class="tc-page-header">
+    <div>
+        <h1 class="tc-page-title">Código OTP de entrega única</h1>
+        <p class="tc-page-subtitle">El código no se almacena en texto plano ni se registra en auditoría.</p>
+    </div>
+</header>
+
+@* Sección para organizar la información visible de este bloque. *@
+<section class="tc-card p-4 d-grid gap-3">
+    <p class="mb-0">Destinatario: <strong>@Model.RecipientName</strong></p>
+    <p class="mb-0">Enviar por WhatsApp a: <strong>@Model.RecipientPhoneNumber</strong></p>
+    <div>
+        <label for="verification-code" class="form-label fw-semibold">Código</label>
+        <input id="verification-code" class="form-control tc-input tc-tabular" value="@Model.VerificationCode" readonly />
+    </div>
+    <button type="button" class="btn tc-btn-outline" data-copy-target="verification-code">Copiar OTP</button>
+    <p id="one-time-secret-status" class="small tc-muted-aa" role="status" aria-live="polite"></p>
+    <p class="small tc-muted-aa mb-0">Vence el @Model.ExpiresAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm"). Copia y envía el código al teléfono registrado antes de registrar la entrega.</p>
+    @* Formulario de la acción PhoneProofDelivered: envía los datos necesarios para completar esta operación. *@
+    <form asp-action="PhoneProofDelivered" asp-route-id="@Model.RequestId" method="post" class="d-grid gap-2">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="challengeId" value="@Model.ChallengeId" />
+        <button type="submit" class="btn tc-btn-primary">Confirmar que envié el OTP</button>
+    </form>
+    <a asp-action="Details" asp-route-id="@Model.RequestId" class="btn tc-btn-ghost">Volver sin registrar entrega</a>
+</section>
+
+<script src="~/js/one-time-secret.js" asp-append-version="true"></script>

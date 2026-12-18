@@ -4,8 +4,15 @@ using TimeCapsule.Models.Entities;
 
 namespace TimeCapsule.Data.Configurations;
 
+/// <summary>
+/// Define la persistencia de los eventos de auditoría de recuperación y sus vínculos
+/// con la solicitud, el usuario objetivo y el actor administrativo.
+/// </summary>
 public class AccountRecoveryAuditEventConfiguration : IEntityTypeConfiguration<AccountRecoveryAuditEvent>
 {
+    /// <summary>
+    /// Mapea los datos auditables, relaciones e índice cronológico por solicitud.
+    /// </summary>
     public void Configure(EntityTypeBuilder<AccountRecoveryAuditEvent> builder)
     {
         builder.ToTable("account_recovery_audit_events");

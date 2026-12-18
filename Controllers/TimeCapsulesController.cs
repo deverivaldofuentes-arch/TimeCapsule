@@ -7,16 +7,29 @@ using TimeCapsule.Services.TimeCapsules;
 namespace TimeCapsule.Controllers;
 
 [Authorize]
+/// <summary>
+/// Controlador MVC que expone las operaciones HTTP del ámbito time capsules y traduce los datos y resultados a vistas, redirecciones o respuestas HTTP.
+/// </summary>
 public sealed class TimeCapsulesController : Controller
 {
     private readonly ITimeCapsuleService _timeCapsuleService;
 
+    /// <summary>
+    /// Ejecuta la operación TimeCapsulesController con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="timeCapsuleService">Entrada utilizada por TimeCapsulesController.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public TimeCapsulesController(ITimeCapsuleService timeCapsuleService)
     {
         _timeCapsuleService = timeCapsuleService;
     }
 
     [HttpGet]
+    /// <summary>
+    /// Obtiene y presenta la vista o colección principal. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="cancellationToken">Entrada utilizada por Index.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
         if (!TryGetCurrentUserId(out var userId))
@@ -28,6 +41,11 @@ public sealed class TimeCapsulesController : Controller
     }
 
     [HttpGet]
+    /// <summary>
+    /// Crea una entidad a partir de la entrada recibida o prepara el modelo de creación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="cancellationToken">Entrada utilizada por Create.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Create(CancellationToken cancellationToken)
     {
         if (!TryGetCurrentUserId(out var userId))
@@ -40,6 +58,12 @@ public sealed class TimeCapsulesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Crea una entidad a partir de la entrada recibida o prepara el modelo de creación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="model">Entrada utilizada por Create.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Create.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Create(
         TimeCapsuleFormViewModel model,
         CancellationToken cancellationToken)
@@ -68,6 +92,12 @@ public sealed class TimeCapsulesController : Controller
     }
 
     [HttpGet]
+    /// <summary>
+    /// Obtiene y presenta los datos detallados de la entidad solicitada. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="id">Entrada utilizada por Details.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Details.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Details(int id, CancellationToken cancellationToken)
     {
         if (!TryGetCurrentUserId(out var userId))
@@ -83,6 +113,12 @@ public sealed class TimeCapsulesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Ejecuta la operación Open con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="id">Entrada utilizada por Open.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Open.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Open(int id, CancellationToken cancellationToken)
     {
         if (!TryGetCurrentUserId(out var userId))

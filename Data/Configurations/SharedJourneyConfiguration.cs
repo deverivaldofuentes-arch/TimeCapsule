@@ -9,6 +9,9 @@ namespace TimeCapsule.Data.Configurations;
 /// </summary>
 public class SharedJourneyConfiguration : IEntityTypeConfiguration<SharedJourney>
 {
+    /// <summary>
+    /// Configura los viajes compartidos, su propietario y el indicador de archivo.
+    /// </summary>
     public void Configure(EntityTypeBuilder<SharedJourney> builder)
     {
         builder.ToTable("shared_journeys", table =>

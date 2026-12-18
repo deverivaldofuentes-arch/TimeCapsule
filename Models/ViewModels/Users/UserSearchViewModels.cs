@@ -1,5 +1,8 @@
 namespace TimeCapsule.Models.ViewModels.Users;
 
+/// <summary>
+/// Resultado de búsqueda de una cuenta registrada, con identificador público e imagen opcional.
+/// </summary>
 public sealed class RegisteredUserSearchItemViewModel
 {
     public Guid Id { get; set; }

@@ -1,5 +1,8 @@
 namespace TimeCapsule.Models.Entities;
 
+/// <summary>
+/// Evento de auditoría de una operación de recuperación, con actor, resultado y datos asociados.
+/// </summary>
 public class AccountRecoveryAuditEvent
 {
     public Guid Id { get; set; }

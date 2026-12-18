@@ -1,3 +1,4 @@
+@* Pantalla «Recuperar acceso»: presenta los datos de AccountRecoveryRequestViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model AccountRecoveryRequestViewModel
 @{
     Layout = "_AuthLayout";
@@ -6,9 +7,10 @@
 
 <h1 id="auth-page-title" class="font-editorial fw-bold fs-3 mb-1">Recuperar acceso</h1>
 <p class="tc-muted-aa small mb-4">
-    Necesitas tu correo o nombre de usuario, teléfono registrado y uno de tus códigos de recuperación. Sin un código válido, la recuperación queda bloqueada.
+    Necesitas tu correo o nombre de usuario, el teléfono registrado y uno de tus códigos de recuperación. El OTP enviado por el administrador confirmará la posesión del teléfono.
 </p>
 
+@* La condición «(!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)» determina si se presenta este bloque. *@
 @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
 {
     <div class="tc-alert-danger mb-3 d-flex align-items-start gap-2" role="alert">
@@ -17,6 +19,7 @@
     </div>
 }
 
+@* Formulario de la acción Submit: envía los datos necesarios para completar esta operación. *@
 <form asp-action="Submit" method="post" data-tc-auth-form novalidate>
     @Html.AntiForgeryToken()
     <div class="mb-3">
@@ -40,11 +43,15 @@
     </button>
 </form>
 
+<a asp-action="NoCodes" class="btn tc-btn-ghost w-100 mb-3">
+    No tengo mis códigos de recuperación
+</a>
 <a asp-controller="Account" asp-action="Login" class="btn tc-btn-ghost w-100">
     <partial name="_TcIcon" model='@("arrow-left")' />
     <span>Volver a iniciar sesión</span>
 </a>
 
+@* Recursos de scripts para las interacciones complementarias de esta página. *@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }

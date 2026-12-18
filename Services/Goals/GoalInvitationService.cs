@@ -7,12 +7,22 @@ using TimeCapsule.Models.ViewModels.Users;
 
 namespace TimeCapsule.Services.Goals;
 
+/// <summary>
+/// Servicio de aplicación que implementa la lógica del dominio representado por GoalInvitationService. Coordina consultas y persistencia mediante las dependencias inyectadas y prepara resultados para los controladores.
+/// </summary>
 public sealed class GoalInvitationService : IGoalInvitationService
 {
     private readonly ApplicationDbContext _db;
     private readonly GoalAuthorizationService _authorization;
     private readonly ILogger<GoalInvitationService> _logger;
 
+    /// <summary>
+    /// Ejecuta la operación GoalInvitationService con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="db">Entrada utilizada por GoalInvitationService.</param>
+    /// <param name="authorization">Entrada utilizada por GoalInvitationService.</param>
+    /// <param name="logger">Entrada utilizada por GoalInvitationService.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public GoalInvitationService(
         ApplicationDbContext db,
         GoalAuthorizationService authorization,
@@ -23,6 +33,13 @@ public sealed class GoalInvitationService : IGoalInvitationService
         _logger = logger;
     }
 
+    /// <summary>
+    /// Ejecuta la operación SearchUsersAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="currentUserId">Entrada utilizada por SearchUsersAsync.</param>
+    /// <param name="query">Entrada utilizada por SearchUsersAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por SearchUsersAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IReadOnlyList<RegisteredUserSearchItemViewModel>> SearchUsersAsync(
         Guid currentUserId,
         string? query,
@@ -58,6 +75,14 @@ public sealed class GoalInvitationService : IGoalInvitationService
             .ToList();
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetAvailableUsersAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="goalId">Entrada utilizada por GetAvailableUsersAsync.</param>
+    /// <param name="currentUserId">Entrada utilizada por GetAvailableUsersAsync.</param>
+    /// <param name="query">Entrada utilizada por GetAvailableUsersAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetAvailableUsersAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<GoalFetchResult<IReadOnlyList<RegisteredUserSearchItemViewModel>>> GetAvailableUsersAsync(
         int goalId,
         Guid currentUserId,
@@ -153,6 +178,14 @@ public sealed class GoalInvitationService : IGoalInvitationService
             result);
     }
 
+    /// <summary>
+    /// Ejecuta la operación InviteUsersAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="goalId">Entrada utilizada por InviteUsersAsync.</param>
+    /// <param name="currentUserId">Entrada utilizada por InviteUsersAsync.</param>
+    /// <param name="model">Entrada utilizada por InviteUsersAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por InviteUsersAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<GoalInvitationOperationResult> InviteUsersAsync(
         int goalId,
         Guid currentUserId,
@@ -285,6 +318,13 @@ public sealed class GoalInvitationService : IGoalInvitationService
         return GoalInvitationOperationResult.Ok(goalId, invitationIds);
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetGoalInvitationsAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="goalId">Entrada utilizada por GetGoalInvitationsAsync.</param>
+    /// <param name="currentUserId">Entrada utilizada por GetGoalInvitationsAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetGoalInvitationsAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<GoalFetchResult<IReadOnlyList<GoalInvitationViewModel>>> GetGoalInvitationsAsync(
         int goalId,
         Guid currentUserId,
@@ -337,6 +377,13 @@ public sealed class GoalInvitationService : IGoalInvitationService
             invitations);
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetGoalParticipantsAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="goalId">Entrada utilizada por GetGoalParticipantsAsync.</param>
+    /// <param name="currentUserId">Entrada utilizada por GetGoalParticipantsAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetGoalParticipantsAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<GoalFetchResult<IReadOnlyList<GoalParticipantViewModel>>> GetGoalParticipantsAsync(
         int goalId,
         Guid currentUserId,
@@ -382,6 +429,12 @@ public sealed class GoalInvitationService : IGoalInvitationService
             participants);
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetMyInvitationsAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="currentUserId">Entrada utilizada por GetMyInvitationsAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetMyInvitationsAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IReadOnlyList<GoalInvitationViewModel>> GetMyInvitationsAsync(
         Guid currentUserId,
         CancellationToken cancellationToken = default)
@@ -411,6 +464,13 @@ public sealed class GoalInvitationService : IGoalInvitationService
             .ToListAsync(cancellationToken);
     }
 
+    /// <summary>
+    /// Ejecuta la operación AcceptAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Persiste los cambios mediante Entity Framework Core al invocar SaveChangesAsync. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="invitationId">Entrada utilizada por AcceptAsync.</param>
+    /// <param name="currentUserId">Entrada utilizada por AcceptAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por AcceptAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<GoalInvitationOperationResult> AcceptAsync(
         Guid invitationId,
         Guid currentUserId,
@@ -484,6 +544,13 @@ public sealed class GoalInvitationService : IGoalInvitationService
         return GoalInvitationOperationResult.Ok(invitation.GoalId);
     }
 
+    /// <summary>
+    /// Ejecuta la operación RejectAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Persiste los cambios mediante Entity Framework Core al invocar SaveChangesAsync. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="invitationId">Entrada utilizada por RejectAsync.</param>
+    /// <param name="currentUserId">Entrada utilizada por RejectAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por RejectAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<GoalInvitationOperationResult> RejectAsync(
         Guid invitationId,
         Guid currentUserId,
@@ -521,6 +588,13 @@ public sealed class GoalInvitationService : IGoalInvitationService
         return GoalInvitationOperationResult.Ok(invitation.GoalId);
     }
 
+    /// <summary>
+    /// Ejecuta la operación RevokeAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Persiste los cambios mediante Entity Framework Core al invocar SaveChangesAsync. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="invitationId">Entrada utilizada por RevokeAsync.</param>
+    /// <param name="currentUserId">Entrada utilizada por RevokeAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por RevokeAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<GoalInvitationOperationResult> RevokeAsync(
         Guid invitationId,
         Guid currentUserId,

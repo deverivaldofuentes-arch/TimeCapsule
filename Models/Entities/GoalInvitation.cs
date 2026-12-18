@@ -2,6 +2,9 @@ using TimeCapsule.Models.Enums;
 
 namespace TimeCapsule.Models.Entities;
 
+/// <summary>
+/// Invitación de un usuario a participar en un objetivo con un rol y vigencia determinados.
+/// </summary>
 public class GoalInvitation
 {
     public Guid Id { get; set; }

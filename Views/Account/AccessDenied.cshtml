@@ -1,3 +1,4 @@
+@* Vista de acceso denegado: informa sobre la falta de permisos y ofrece rutas de retorno según la sesión. *@
 @{
     Layout = "_AuthLayout";
     ViewData["Title"] = "Acceso denegado";
@@ -19,6 +20,7 @@
         <partial name="_TcIcon" model='"arrow-left"' />
         <span>Volver al inicio</span>
     </a>
+    @* La condición «(User.Identity?.IsAuthenticated != true)» determina si se presenta este bloque. *@
     @if (User.Identity?.IsAuthenticated != true)
     {
         <a asp-controller="Account" asp-action="Login" class="btn tc-btn-outline">

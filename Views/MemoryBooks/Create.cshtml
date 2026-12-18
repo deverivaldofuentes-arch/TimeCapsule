@@ -1,3 +1,4 @@
+@* Pantalla «Crear libro»: presenta los datos de MemoryBookFormViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model MemoryBookFormViewModel
 @{
     ViewData["Title"] = "Crear libro";
@@ -11,6 +12,7 @@
 </header>
 
 <div class="tc-card p-4 p-md-5">
+    @* Formulario de la acción Create: envía los datos necesarios para completar esta operación. *@
     <form asp-action="Create" method="post" class="d-grid gap-3">
         @Html.AntiForgeryToken()
         <div>
@@ -30,6 +32,7 @@
     </form>
 </div>
 
+@* Recursos de scripts para las interacciones complementarias de esta página. *@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }

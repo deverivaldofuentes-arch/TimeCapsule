@@ -1,4 +1,6 @@
+@* Pantalla «Recuperación de cuentas»: presenta los datos de AccountRecoveryAdminListViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model AccountRecoveryAdminListViewModel
+@using TimeCapsule.Models.Enums
 @{
     ViewData["Title"] = "Recuperación de cuentas";
     ViewData["MobileHeaderTitle"] = "Recuperación";
@@ -6,53 +8,148 @@
 
 <header class="tc-page-header">
     <div>
-        <h1 class="tc-page-title">Recuperación de cuentas</h1>
-        <p class="tc-page-subtitle">Solicitudes con código de recuperación y revisión administrativa.</p>
+        <h1 class="tc-page-title">Panel de administración</h1>
+        <p class="tc-page-subtitle">Gestión de solicitudes de recuperación y asistencia de cuentas.</p>
     </div>
 </header>
 
+@* Sección para organizar la información visible de este bloque. *@
+<section class="tc-card p-4 mb-4">
+    <h2 class="font-editorial fw-bold h5 mb-3">Buscar solicitudes</h2>
+    @* Formulario de la acción Index: envía los datos necesarios para completar esta operación. *@
+    <form asp-action="Index" method="get" class="row g-3 align-items-end">
+        <div class="col-12 col-lg-4">
+            <label asp-for="Search" class="form-label fw-semibold small">Solicitud o cuenta</label>
+            <input asp-for="Search" class="form-control tc-input" placeholder="Identificador, usuario o correo" />
+        </div>
+        <div class="col-12 col-sm-4 col-lg-2">
+            <label asp-for="StatusFilter" class="form-label fw-semibold small">Estado</label>
+            <select asp-for="StatusFilter" asp-items="Html.GetEnumSelectList<AccountRecoveryStatus>()" class="form-select tc-input">
+                <option value="">Todos</option>
+            </select>
+        </div>
+        <div class="col-6 col-sm-4 col-lg-2">
+            <label asp-for="FromDate" class="form-label fw-semibold small">Desde (UTC)</label>
+            <input asp-for="FromDate" type="date" class="form-control tc-input" />
+        </div>
+        <div class="col-6 col-sm-4 col-lg-2">
+            <label asp-for="ToDate" class="form-label fw-semibold small">Hasta (UTC)</label>
+            <input asp-for="ToDate" type="date" class="form-control tc-input" />
+        </div>
+        <div class="col-12 col-lg-2 d-flex gap-2">
+            <button type="submit" class="btn tc-btn-primary flex-grow-1">Filtrar</button>
+            <a asp-action="Index" class="btn tc-btn-ghost">Limpiar</a>
+        </div>
+    </form>
+    @* La condición «(ViewData.ModelState[string.Empty]?.Errors.Count > 0)» determina si se presenta este bloque. *@
+    @if (ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+    {
+        <div asp-validation-summary="ModelOnly" class="tc-alert-danger mt-3 mb-0" role="alert"></div>
+    }
+</section>
+
+@* Sección para organizar la información visible de este bloque. *@
 <section class="tc-card p-4 mb-4">
     <h2 class="font-editorial fw-bold h5 mb-3">Solicitudes pendientes (@Model.Pending.Count)</h2>
+    @* La condición «(Model.Pending.Count == 0)» determina si se presenta este bloque. *@
     @if (Model.Pending.Count == 0)
     {
-        <p class="small tc-muted-aa mb-0">No hay solicitudes pendientes.</p>
+        <p class="small tc-muted-aa mb-0">No hay solicitudes pendientes para estos filtros.</p>
     }
     else
     {
-        <div class="d-grid gap-2">
-            @foreach (var item in Model.Pending)
-            {
-                <article class="tc-surface-inset p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
-                    <div>
-                        <p class="fw-semibold small mb-1">@item.AccountLabel</p>
-                        <p class="small tc-muted-aa mb-0">@item.MaskedPhone · @item.RequestedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
-                    </div>
-                    <a asp-action="Details" asp-route-id="@item.Id" class="btn tc-btn-outline btn-sm">Revisar</a>
-                </article>
-            }
+        <div class="table-responsive">
+            @* Sección para organizar la información visible de este bloque. *@
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Solicitud</th>
+                        <th scope="col">Cuenta</th>
+                        <th scope="col">Fecha UTC</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Código</th>
+                        <th scope="col">Teléfono</th>
+                        <th scope="col">OTP</th>
+                        <th scope="col">Asignado a</th>
+                        <th scope="col"><span class="visually-hidden">Acción</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @* Itera sobre «(var item in Model.Pending)» para presentar cada elemento disponible. *@
+                    @foreach (var item in Model.Pending)
+                    {
+                        <tr>
+                            <td class="small tc-tabular text-break" title="@item.Id">@item.Id</td>
+                            <td>
+                                <span class="small fw-semibold">@item.AccountLabel</span>
+                                <span class="d-block small tc-muted-aa">@item.RequestKind</span>
+                            </td>
+                            <td class="small tc-tabular">@item.RequestedAt.ToUniversalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@item.Status</td>
+                            <td class="small">@item.RecoveryCodeState</td>
+                            <td class="small">@(item.PhoneNumberConfirmed ? "Confirmado" : "No confirmado")</td>
+                            <td class="small">@item.PhoneProofState</td>
+                            <td class="small">@(item.AssignedAdminName ?? "Sin asignar")</td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn tc-btn-outline btn-sm">Revisar</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </div>
     }
 </section>
 
+@* Sección para organizar la información visible de este bloque. *@
 <section class="tc-card p-4">
-    <h2 class="font-editorial fw-bold h5 mb-3">Historial reciente</h2>
+    <h2 class="font-editorial fw-bold h5 mb-3">Historial reciente (@Model.History.Count)</h2>
+    @* La condición «(Model.History.Count == 0)» determina si se presenta este bloque. *@
     @if (Model.History.Count == 0)
     {
-        <p class="small tc-muted-aa mb-0">Todavía no hay solicitudes procesadas.</p>
+        <p class="small tc-muted-aa mb-0">No hay solicitudes procesadas para estos filtros.</p>
     }
     else
     {
-        <div class="d-grid gap-2">
-            @foreach (var item in Model.History)
-            {
-                <article class="tc-surface-inset p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
-                    <div>
-                        <p class="fw-semibold small mb-1">@item.AccountLabel</p>
-                        <p class="small tc-muted-aa mb-0">@item.Status · @item.UpdatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
-                    </div>
-                    <a asp-action="Details" asp-route-id="@item.Id" class="btn tc-btn-outline btn-sm">Ver historial</a>
-                </article>
-            }
+        <div class="table-responsive">
+            @* Sección para organizar la información visible de este bloque. *@
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Solicitud</th>
+                        <th scope="col">Cuenta</th>
+                        <th scope="col">Fecha UTC</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Código</th>
+                        <th scope="col">Teléfono</th>
+                        <th scope="col">OTP</th>
+                        <th scope="col">Asignado a</th>
+                        <th scope="col"><span class="visually-hidden">Acción</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @* Itera sobre «(var item in Model.History)» para presentar cada elemento disponible. *@
+                    @foreach (var item in Model.History)
+                    {
+                        <tr>
+                            <td class="small tc-tabular text-break" title="@item.Id">@item.Id</td>
+                            <td>
+                                <span class="small fw-semibold">@item.AccountLabel</span>
+                                <span class="d-block small tc-muted-aa">@item.RequestKind</span>
+                            </td>
+                            <td class="small tc-tabular">@item.RequestedAt.ToUniversalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@item.Status</td>
+                            <td class="small">@item.RecoveryCodeState</td>
+                            <td class="small">@(item.PhoneNumberConfirmed ? "Confirmado" : "No confirmado")</td>
+                            <td class="small">@item.PhoneProofState</td>
+                            <td class="small">@(item.AssignedAdminName ?? "Sin asignar")</td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn tc-btn-outline btn-sm">Ver</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </div>
     }
 </section>

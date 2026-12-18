@@ -1,3 +1,4 @@
+@* Pantalla «Recuerdo»: presenta los datos de JournalEntryDetailsViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model JournalEntryDetailsViewModel
 @{
     ViewData["Title"] = Model.Title;
@@ -19,9 +20,11 @@
         <span class="small fw-semibold text-uppercase tc-tabular" style="font-size: 0.6875rem; color: var(--tc-accent-interactive);">
             @Model.EntryDateLocal.ToString("dddd, dd 'de' MMMM 'de' yyyy · HH:mm") · @Model.AuthorDisplayName
         </span>
+        @* La condición «(Model.Tags.Count > 0)» determina si se presenta este bloque. *@
         @if (Model.Tags.Count > 0)
         {
             <div class="d-flex flex-wrap gap-2">
+                @* Itera sobre «(var tag in Model.Tags)» para presentar cada elemento disponible. *@
                 @foreach (var tag in Model.Tags)
                 {
                     <a asp-action="Index" asp-route-tag="@tag" class="tc-pill tc-pill-journal">#@tag</a>
@@ -36,6 +39,7 @@
 
     <div class="font-editorial tc-reading-measure text-break" style="font-size: 1rem; white-space: pre-wrap;">@Model.Content</div>
 
+    @* La condición «(Model.GoalId.HasValue)» determina si se presenta este bloque. *@
     @if (Model.GoalId.HasValue)
     {
         <div class="pt-2">
@@ -53,9 +57,11 @@
             <partial name="_TcIcon" model='"arrow-left"' />
             <span>Volver al diario</span>
         </a>
+        @* La condición «(Model.CanEdit || Model.CanDelete)» determina si se presenta este bloque. *@
         @if (Model.CanEdit || Model.CanDelete)
         {
             <div class="d-flex flex-wrap gap-2">
+                @* La condición «(Model.CanEdit)» determina si se presenta este bloque. *@
                 @if (Model.CanEdit)
                 {
                     <a asp-action="Edit" asp-route-id="@Model.Id" class="btn tc-btn-outline">
@@ -63,6 +69,7 @@
                         <span>Editar entrada</span>
                     </a>
                 }
+                @* La condición «(Model.CanDelete)» determina si se presenta este bloque. *@
                 @if (Model.CanDelete)
                 {
                     <a asp-action="Delete" asp-route-id="@Model.Id" class="btn tc-btn-danger">
@@ -75,6 +82,7 @@
     </div>
 </article>
 
+@* Recursos de estilos específicos de esta página. *@
 @section Styles {
     <link rel="stylesheet" href="~/css/goals.css" asp-append-version="true" />
 }

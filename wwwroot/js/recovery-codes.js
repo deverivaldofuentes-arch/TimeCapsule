@@ -1,3 +1,5 @@
+// Copia y descarga local de códigos de recuperación.
+// Inicializa las acciones para copiar o descargar los códigos de recuperación de un solo uso.
 (() => {
     const textArea = document.getElementById("recovery-codes");
     const status = document.getElementById("recovery-code-status");

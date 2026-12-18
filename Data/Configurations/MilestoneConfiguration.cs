@@ -10,6 +10,9 @@ namespace TimeCapsule.Data.Configurations;
 /// </summary>
 public class MilestoneConfiguration : IEntityTypeConfiguration<Milestone>
 {
+    /// <summary>
+    /// Mapea hitos de metas y restringe la coherencia entre su estado y la fecha de finalización.
+    /// </summary>
     public void Configure(EntityTypeBuilder<Milestone> builder)
     {
         builder.ToTable("milestones", table =>

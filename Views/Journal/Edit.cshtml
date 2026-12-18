@@ -1,3 +1,4 @@
+@* Pantalla «Editar recuerdo»: presenta los datos de JournalEntryFormViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model JournalEntryFormViewModel
 @{
     ViewData["Title"] = "Editar recuerdo";
@@ -19,6 +20,7 @@
     </div>
 </header>
 
+@* La condición «(!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)» determina si se presenta este bloque. *@
 @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
 {
     <div class="tc-alert-danger mb-3 d-flex align-items-start gap-2" role="alert">
@@ -27,6 +29,7 @@
     </div>
 }
 
+@* Formulario de la acción Edit: envía los datos necesarios para completar esta operación. *@
 <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
     @Html.AntiForgeryToken()
     <input asp-for="Id" type="hidden" />
@@ -34,6 +37,7 @@
     <partial name="_EntryForm" model="Model" />
 </form>
 
+@* Recursos de scripts para las interacciones complementarias de esta página. *@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>

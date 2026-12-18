@@ -3,6 +3,10 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace TimeCapsule.Security;
 
+/// <summary>
+/// Agrega el nonce de la solicitud a scripts Razor en línea para que cumplan la política CSP.
+/// No modifica scripts externos ni elementos que ya declaren un nonce.
+/// </summary>
 [HtmlTargetElement("script")]
 public sealed class CspScriptTagHelper : TagHelper
 {
@@ -10,6 +14,9 @@ public sealed class CspScriptTagHelper : TagHelper
     [HtmlAttributeNotBound]
     public ViewContext ViewContext { get; set; } = null!;
 
+    /// <summary>
+    /// Incorpora al elemento el nonce generado en el middleware, si corresponde.
+    /// </summary>
     public override void Process(TagHelperContext context, TagHelperOutput output)
     {
         if (output.Attributes.ContainsName("src"))

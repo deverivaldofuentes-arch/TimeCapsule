@@ -1,3 +1,4 @@
+@* Pantalla «Libros de recuerdos»: presenta los datos de IReadOnlyList<MemoryBookListItemViewModel>, las acciones disponibles y los estados condicionales de esta vista. *@
 @model IReadOnlyList<MemoryBookListItemViewModel>
 @{
     ViewData["Title"] = "Libros de recuerdos";
@@ -15,6 +16,7 @@
     </a>
 </header>
 
+@* La condición «(Model.Count == 0)» determina si se presenta este bloque. *@
 @if (Model.Count == 0)
 {
     ViewData["EmptyStateTitle"] = "Aún no tienes libros";
@@ -27,10 +29,12 @@
 else
 {
     <div class="row g-3">
+        @* Itera sobre «(var book in Model)» para presentar cada elemento disponible. *@
         @foreach (var book in Model)
         {
             <div class="col-12 col-md-6 col-xl-4">
                 <article class="tc-card tc-card-interactive p-4 h-100 d-grid gap-3">
+                    @* La condición «(book.CoverImageId.HasValue)» determina si se presenta este bloque. *@
                     @if (book.CoverImageId.HasValue)
                     {
                         <img src="/media/@book.CoverImageId"

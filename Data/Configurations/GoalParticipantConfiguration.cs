@@ -5,8 +5,14 @@ using TimeCapsule.Models.Enums;
 
 namespace TimeCapsule.Data.Configurations;
 
+/// <summary>
+/// Configura la pertenencia de usuarios a metas y el rol que determina sus permisos.
+/// </summary>
 public class GoalParticipantConfiguration : IEntityTypeConfiguration<GoalParticipant>
 {
+    /// <summary>
+    /// Mapea la relación meta-usuario y evita registros duplicados para la misma participación.
+    /// </summary>
     public void Configure(EntityTypeBuilder<GoalParticipant> builder)
     {
         builder.ToTable("goal_participants", table =>

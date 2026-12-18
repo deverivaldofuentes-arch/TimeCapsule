@@ -1,3 +1,5 @@
+/* Estilos de tarjetas, filtros y progreso de objetivos. */
+/* Tarjetas de objetivos, estados de interacción y progreso visual. */
 .tc-goal-card {
   background-color: var(--tc-surface-card);
   border: 1px solid var(--tc-border);
@@ -11,6 +13,7 @@
   box-shadow: 0 6px 20px rgba(53, 51, 47, 0.08);
 }
 
+/* Barras de progreso y etiquetas de estado o alcance. */
 .tc-progress-track {
   height: 10px;
   border-radius: 999px;
@@ -55,6 +58,7 @@
   border: 1px solid #C8D6E0;
 }
 
+/* Distribución de filtros, metadatos y datos tabulares. */
 .tc-goal-filter-bar {
   background-color: var(--tc-surface-card);
   border: 1px solid var(--tc-border);
@@ -78,6 +82,7 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Acciones destructivas y pie de las tarjetas de objetivos. */
 .tc-btn-danger {
   min-height: 44px;
   background-color: var(--tc-danger);

@@ -4,8 +4,15 @@ using TimeCapsule.Models.Entities;
 
 namespace TimeCapsule.Data.Configurations;
 
+/// <summary>
+/// Define el esquema de los intentos de recuperación, conservando identificadores e IP como hashes
+/// y habilitando consultas temporales para aplicar controles de abuso.
+/// </summary>
 public class AccountRecoveryAttemptConfiguration : IEntityTypeConfiguration<AccountRecoveryAttempt>
 {
+    /// <summary>
+    /// Configura columnas, restricciones de longitud e índices de consulta de los intentos.
+    /// </summary>
     public void Configure(EntityTypeBuilder<AccountRecoveryAttempt> builder)
     {
         builder.ToTable("account_recovery_attempts", table =>

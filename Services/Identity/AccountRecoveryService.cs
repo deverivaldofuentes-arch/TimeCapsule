@@ -1,5 +1,4 @@
 using System.Security.Cryptography;
-using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +10,9 @@ using TimeCapsule.Services.Security;
 
 namespace TimeCapsule.Services.Identity;
 
+/// <summary>
+/// Servicio de aplicación que implementa la lógica del dominio representado por AccountRecoveryService. Coordina consultas y persistencia mediante las dependencias inyectadas y prepara resultados para los controladores.
+/// </summary>
 public sealed class AccountRecoveryService : IAccountRecoveryService
 {
     private const int IdentifierAttemptLimit = 5;
@@ -22,6 +24,24 @@ public sealed class AccountRecoveryService : IAccountRecoveryService
     private readonly AccountRecoveryOptions _options;
     private readonly ILogger<AccountRecoveryService> _logger;
 
+    /// <summary>
+    /// Ejecuta la operación AccountRecoveryService con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="db">Entrada utilizada por AccountRecoveryService.</param>
+    /// <param name="userManager">Entrada utilizada por AccountRecoveryService.</param>
+    /// <param name="recoveryCodeService">Entrada utilizada por AccountRecoveryService.</param>
+    /// <param name="options">Entrada utilizada por AccountRecoveryService.</param>
+    /// <param name="logger">Entrada utilizada por AccountRecoveryService.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
+    /// <summary>
+    /// Ejecuta la operación AccountRecoveryService con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Persiste los cambios mediante Entity Framework Core al invocar SaveChangesAsync.
+    /// </summary>
+    /// <param name="db">Entrada utilizada por AccountRecoveryService.</param>
+    /// <param name="userManager">Entrada utilizada por AccountRecoveryService.</param>
+    /// <param name="recoveryCodeService">Entrada utilizada por AccountRecoveryService.</param>
+    /// <param name="options">Entrada utilizada por AccountRecoveryService.</param>
+    /// <param name="logger">Entrada utilizada por AccountRecoveryService.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public AccountRecoveryService(
         ApplicationDbContext db,
         UserManager<ApplicationUser> userManager,
@@ -36,12 +56,66 @@ public sealed class AccountRecoveryService : IAccountRecoveryService
         _logger = logger;
     }
 
+    /// <summary>
+    /// Ejecuta la operación RequestAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Aplica cambios al conjunto de entidades y los persiste según el flujo de la implementación.
+    /// </summary>
+    /// <param name="identifier">Entrada utilizada por RequestAsync.</param>
+    /// <param name="phoneNumber">Entrada utilizada por RequestAsync.</param>
+    /// <param name="recoveryCode">Entrada utilizada por RequestAsync.</param>
+    /// <param name="ipHash">Entrada utilizada por RequestAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por RequestAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
+    /// <summary>
+    /// Ejecuta la operación RequestAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Persiste los cambios mediante Entity Framework Core al invocar SaveChangesAsync.
+    /// </summary>
+    /// <param name="identifier">Entrada utilizada por RequestAsync.</param>
+    /// <param name="phoneNumber">Entrada utilizada por RequestAsync.</param>
+    /// <param name="recoveryCode">Entrada utilizada por RequestAsync.</param>
+    /// <param name="ipHash">Entrada utilizada por RequestAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por RequestAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<AccountRecoveryOperationResult> RequestAsync(
         string identifier,
         string phoneNumber,
         string recoveryCode,
         string ipHash,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        await RequestCoreAsync(
+            identifier,
+            phoneNumber,
+            recoveryCode,
+            ipHash,
+            AccountRecoveryRequestKind.PasswordRecovery,
+            cancellationToken);
+
+    /// <summary>
+    /// Ejecuta la operación RequestCodeRenewalAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Persiste los cambios mediante Entity Framework Core al invocar SaveChangesAsync.
+    /// </summary>
+    /// <param name="identifier">Entrada utilizada por RequestCodeRenewalAsync.</param>
+    /// <param name="phoneNumber">Entrada utilizada por RequestCodeRenewalAsync.</param>
+    /// <param name="ipHash">Entrada utilizada por RequestCodeRenewalAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por RequestCodeRenewalAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
+    public async Task<AccountRecoveryOperationResult> RequestCodeRenewalAsync(
+        string identifier,
+        string phoneNumber,
+        string ipHash,
+        CancellationToken cancellationToken = default) =>
+        await RequestCoreAsync(
+            identifier,
+            phoneNumber,
+            null,
+            ipHash,
+            AccountRecoveryRequestKind.RecoveryCodeRenewal,
+            cancellationToken);
+
+    private async Task<AccountRecoveryOperationResult> RequestCoreAsync(
+        string identifier,
+        string phoneNumber,
+        string? recoveryCode,
+        string ipHash,
+        AccountRecoveryRequestKind requestKind,
+        CancellationToken cancellationToken)
     {
         var now = DateTimeOffset.UtcNow;
         await ExpireExpiredRequestsAsync(cancellationToken);
@@ -95,11 +169,13 @@ public sealed class AccountRecoveryService : IAccountRecoveryService
             return GenericSuccess();
         }
 
-        var code = await _recoveryCodeService.FindAvailableCodeAsync(
-            user,
-            recoveryCode.Trim(),
-            cancellationToken);
-        if (code is null)
+        var code = requestKind == AccountRecoveryRequestKind.PasswordRecovery
+            ? await _recoveryCodeService.FindAvailableCodeAsync(
+                user,
+                recoveryCode?.Trim() ?? string.Empty,
+                cancellationToken)
+            : null;
+        if (requestKind == AccountRecoveryRequestKind.PasswordRecovery && code is null)
         {
             attempt.Outcome = "NoMatch";
             await _db.SaveChangesAsync(cancellationToken);
@@ -112,7 +188,10 @@ public sealed class AccountRecoveryService : IAccountRecoveryService
             Id = Guid.NewGuid(),
             RequestedUserId = user.Id,
             IdentifierHash = identifierHash,
-            Status = AccountRecoveryStatus.Pending,
+            RequestKind = requestKind,
+            Status = requestKind == AccountRecoveryRequestKind.RecoveryCodeRenewal
+                ? AccountRecoveryStatus.ManualReview
+                : AccountRecoveryStatus.Pending,
             RequestedAt = now,
             UpdatedAt = now,
             TokenHash = SecurityHash.Sha256(credential),
@@ -121,8 +200,11 @@ public sealed class AccountRecoveryService : IAccountRecoveryService
         };
 
         await using var transaction = await _db.Database.BeginTransactionAsync(cancellationToken);
-        code.ReservedByRequestId = request.Id;
-        code.Version = Guid.NewGuid();
+        if (code is not null)
+        {
+            code.ReservedByRequestId = request.Id;
+            code.Version = Guid.NewGuid();
+        }
 
         var priorRequests = await _db.AccountRecoveryRequests
             .Where(item =>
@@ -136,9 +218,12 @@ public sealed class AccountRecoveryService : IAccountRecoveryService
             prior.Status = AccountRecoveryStatus.Cancelled;
             prior.TokenHash = null;
             prior.TokenExpiresAt = null;
+            prior.PasswordResetAuthorizationHash = null;
+            prior.PasswordResetAuthorizationExpiresAt = null;
             prior.UpdatedAt = now;
             prior.Version = Guid.NewGuid();
             await ReleaseReservationAsync(prior.Id, cancellationToken);
+            await RevokeChallengesAsync(prior.Id, now, cancellationToken);
         }
 
         _db.AccountRecoveryRequests.Add(request);
@@ -148,9 +233,11 @@ public sealed class AccountRecoveryService : IAccountRecoveryService
             RecoveryRequestId = request.Id,
             TargetUserId = user.Id,
             Action = "Created",
-            Outcome = "Pending",
+            Outcome = request.Status.ToString(),
             OccurredAt = now,
-            Details = "Solicitud local creada con código de recuperación."
+            Details = requestKind == AccountRecoveryRequestKind.PasswordRecovery
+                ? "Solicitud local creada con código de recuperación."
+                : "Solicitud de renovación de códigos enviada a revisión manual."
         });
         attempt.Outcome = "Created";
 
@@ -165,6 +252,12 @@ public sealed class AccountRecoveryService : IAccountRecoveryService
             _logger.LogWarning("Concurrent recovery-code reservation was rejected.");
             return GenericSuccess();
         }
+        catch (DbUpdateException exception)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            _logger.LogWarning(exception, "The recovery request could not be persisted.");
+            return GenericSuccess();
+        }
 
         return new AccountRecoveryOperationResult(
             true,
@@ -172,6 +265,11 @@ public sealed class AccountRecoveryService : IAccountRecoveryService
             ContinuationCredential: credential);
     }
 
+    /// <summary>
+    /// Ejecuta la operación ExpireExpiredRequestsAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Persiste los cambios mediante Entity Framework Core al invocar SaveChangesAsync.
+    /// </summary>
+    /// <param name="cancellationToken">Entrada utilizada por ExpireExpiredRequestsAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<int> ExpireExpiredRequestsAsync(
         CancellationToken cancellationToken = default)
     {
@@ -179,8 +277,10 @@ public sealed class AccountRecoveryService : IAccountRecoveryService
         var expiredRequests = await _db.AccountRecoveryRequests
             .Where(request =>
                 (request.Status == AccountRecoveryStatus.Pending ||
-                 request.Status == AccountRecoveryStatus.Approved ||
-                 request.Status == AccountRecoveryStatus.ManualReview) &&
+                 request.Status == AccountRecoveryStatus.ManualReview ||
+                 (request.Status == AccountRecoveryStatus.Approved &&
+                  request.RequestKind == AccountRecoveryRequestKind.PasswordRecovery)) &&
+                request.TokenExpiresAt.HasValue &&
                 request.TokenExpiresAt <= now)
             .ToListAsync(cancellationToken);
 
@@ -189,9 +289,12 @@ public sealed class AccountRecoveryService : IAccountRecoveryService
             request.Status = AccountRecoveryStatus.Expired;
             request.TokenHash = null;
             request.TokenExpiresAt = null;
+            request.PasswordResetAuthorizationHash = null;
+            request.PasswordResetAuthorizationExpiresAt = null;
             request.UpdatedAt = now;
             request.Version = Guid.NewGuid();
             await ReleaseReservationAsync(request.Id, cancellationToken);
+            await RevokeChallengesAsync(request.Id, now, cancellationToken);
             _db.AccountRecoveryAuditEvents.Add(new AccountRecoveryAuditEvent
             {
                 Id = Guid.NewGuid(),
@@ -200,7 +303,7 @@ public sealed class AccountRecoveryService : IAccountRecoveryService
                 Action = "Expired",
                 Outcome = "Expired",
                 OccurredAt = now,
-                Details = "La credencial de continuación expiró."
+                Details = "La autorización de recuperación expiró antes de completarse."
             });
         }
 
@@ -221,6 +324,14 @@ public sealed class AccountRecoveryService : IAccountRecoveryService
         return expiredRequests.Count;
     }
 
+    /// <summary>
+    /// Ejecuta la operación ApproveAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="requestId">Entrada utilizada por ApproveAsync.</param>
+    /// <param name="adminUserId">Entrada utilizada por ApproveAsync.</param>
+    /// <param name="justification">Entrada utilizada por ApproveAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por ApproveAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<AccountRecoveryOperationResult> ApproveAsync(
         Guid requestId,
         Guid adminUserId,
@@ -239,6 +350,11 @@ public sealed class AccountRecoveryService : IAccountRecoveryService
         if (request.RequestedUserId == adminUserId)
         {
             return Failure("Un administrador no puede aprobar su propia solicitud.");
+        }
+
+        if (request.RequestKind != AccountRecoveryRequestKind.PasswordRecovery)
+        {
+            return Failure("Esta solicitud no corresponde a un restablecimiento de contraseña.");
         }
 
         if (request.Status is not (AccountRecoveryStatus.Pending or AccountRecoveryStatus.ManualReview))
@@ -264,22 +380,203 @@ public sealed class AccountRecoveryService : IAccountRecoveryService
             return Failure("La solicitud venció; la persona debe iniciar una nueva solicitud.");
         }
 
+        if (request.RequestedUser is null ||
+            string.IsNullOrWhiteSpace(request.RequestedUser.PhoneNumber))
+        {
+            return Failure("La cuenta no tiene un teléfono registrado para completar la verificación OTP.");
+        }
+
         var reservedCode = await _db.AccountRecoveryCodes
             .SingleOrDefaultAsync(
                 code => code.ReservedByRequestId == request.Id &&
                     code.ConsumedAt == null &&
                     code.RevokedAt == null,
                 cancellationToken);
-        if (reservedCode is null || request.RequestedUser is null)
+        if (reservedCode is null)
         {
             return Failure("La solicitud ya no tiene un código de recuperación disponible.");
         }
 
+        await using var transaction = await _db.Database.BeginTransactionAsync(cancellationToken);
         request.Status = AccountRecoveryStatus.Approved;
         request.AssignedAdminUserId ??= adminUserId;
         request.ReviewedByAdminUserId = adminUserId;
         request.ApprovedAt = now;
         request.ReviewJustification = justification.Trim();
+        request.TokenExpiresAt = now.AddMinutes(
+            Math.Clamp(_options.ContinuationLifetimeMinutes, 5, 1440));
+        request.PhoneProofVerifiedAt = null;
+        request.PasswordResetAuthorizationHash = null;
+        request.PasswordResetAuthorizationExpiresAt = null;
+        request.WhatsAppDeliveryStatus = WhatsAppDeliveryStatus.Pending;
+        request.WhatsAppSentAt = null;
+        request.WhatsAppFailureCode = null;
+        request.WhatsAppFailureMessage = null;
+        request.UpdatedAt = now;
+        request.Version = Guid.NewGuid();
+        await RevokeChallengesAsync(request.Id, now, cancellationToken);
+        _db.AccountRecoveryAuditEvents.Add(new AccountRecoveryAuditEvent
+        {
+            Id = Guid.NewGuid(),
+            RecoveryRequestId = request.Id,
+            TargetUserId = request.RequestedUserId,
+            ActorUserId = adminUserId,
+            Action = "Approved",
+            Outcome = "AwaitingPhoneProof",
+            OccurredAt = now,
+            Details = "Solicitud aprobada administrativamente; pendiente de validar el OTP para restablecer la contraseña."
+        });
+
+        try
+        {
+            await _db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            _logger.LogWarning("A concurrent account recovery approval was rejected.");
+            return Failure("La solicitud cambió durante la revisión. Recarga el detalle e inténtalo nuevamente.");
+        }
+
+        return new AccountRecoveryOperationResult(true, RequestId: request.Id);
+    }
+
+    /// <summary>
+    /// Ejecuta la operación ApproveCodeRenewalAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="requestId">Entrada utilizada por ApproveCodeRenewalAsync.</param>
+    /// <param name="adminUserId">Entrada utilizada por ApproveCodeRenewalAsync.</param>
+    /// <param name="justification">Entrada utilizada por ApproveCodeRenewalAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por ApproveCodeRenewalAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
+    public async Task<AccountRecoveryOperationResult> ApproveCodeRenewalAsync(
+        Guid requestId,
+        Guid adminUserId,
+        string justification,
+        CancellationToken cancellationToken = default)
+    {
+        var request = await _db.AccountRecoveryRequests
+            .Include(item => item.RequestedUser)
+            .SingleOrDefaultAsync(item => item.Id == requestId, cancellationToken);
+        if (request?.RequestedUser is null ||
+            request.RequestKind != AccountRecoveryRequestKind.RecoveryCodeRenewal)
+        {
+            return Failure("Solicitud de renovación no encontrada.");
+        }
+
+        if (request.RequestedUserId == adminUserId)
+        {
+            return Failure("Un administrador no puede resolver su propia solicitud.");
+        }
+
+        if (request.Status != AccountRecoveryStatus.ManualReview)
+        {
+            return Failure("La solicitud de renovación ya fue procesada.");
+        }
+
+        if (!request.AssignedAdminUserId.HasValue ||
+            request.AssignedAdminUserId == adminUserId)
+        {
+            return Failure("La revisión manual requiere un segundo administrador distinto.");
+        }
+
+        if (!request.RequestedUser.PhoneNumberConfirmed ||
+            request.PhoneProofVerifiedAt is null)
+        {
+            return Failure("La aprobación requiere una prueba válida del teléfono previamente confirmado.");
+        }
+
+        if (request.TokenExpiresAt is null || request.TokenExpiresAt <= DateTimeOffset.UtcNow)
+        {
+            await ExpireRequestAsync(request, DateTimeOffset.UtcNow, cancellationToken);
+            return Failure("La solicitud venció; la persona debe iniciar una nueva solicitud.");
+        }
+
+        if (string.IsNullOrWhiteSpace(justification))
+        {
+            return Failure("Registra el motivo de la renovación.");
+        }
+
+        var now = DateTimeOffset.UtcNow;
+        await using var transaction = await _db.Database.BeginTransactionAsync(cancellationToken);
+        request.Status = AccountRecoveryStatus.Approved;
+        request.ReviewedByAdminUserId = adminUserId;
+        request.ApprovedAt = now;
+        request.ReviewJustification = justification.Trim();
+        request.TokenHash = null;
+        request.PasswordResetAuthorizationHash = null;
+        request.PasswordResetAuthorizationExpiresAt = null;
+        request.WhatsAppDeliveryStatus = WhatsAppDeliveryStatus.Pending;
+        request.WhatsAppSentAt = null;
+        request.WhatsAppFailureCode = null;
+        request.WhatsAppFailureMessage = null;
+        request.UpdatedAt = now;
+        request.Version = Guid.NewGuid();
+
+        IReadOnlyList<string> recoveryCodes;
+        try
+        {
+            recoveryCodes = await _recoveryCodeService.GenerateAsync(
+                request.RequestedUser,
+                cancellationToken,
+                request.Id);
+            _db.AccountRecoveryAuditEvents.Add(new AccountRecoveryAuditEvent
+            {
+                Id = Guid.NewGuid(),
+                RecoveryRequestId = request.Id,
+                TargetUserId = request.RequestedUserId,
+                ActorUserId = adminUserId,
+                Action = "RecoveryCodesRenewedByAdmin",
+                Outcome = "PendingManualDelivery",
+                OccurredAt = now,
+                Details = justification.Trim()
+            });
+            await _db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            _logger.LogWarning("A concurrent administrator recovery-code renewal was rejected.");
+            return Failure("La solicitud cambió durante la revisión. Recarga el detalle e inténtalo nuevamente.");
+        }
+
+        return new AccountRecoveryOperationResult(
+            true,
+            RequestId: request.Id,
+            RecoveryCodes: recoveryCodes);
+    }
+
+    /// <summary>
+    /// Ejecuta la operación MarkSecretDeliveredAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Aplica cambios al conjunto de entidades y los persiste según el flujo de la implementación.
+    /// </summary>
+    /// <param name="requestId">Entrada utilizada por MarkSecretDeliveredAsync.</param>
+    /// <param name="adminUserId">Entrada utilizada por MarkSecretDeliveredAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por MarkSecretDeliveredAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
+    public async Task<AccountRecoveryOperationResult> MarkSecretDeliveredAsync(
+        Guid requestId,
+        Guid adminUserId,
+        CancellationToken cancellationToken = default)
+    {
+        var request = await _db.AccountRecoveryRequests
+            .Include(item => item.RequestedUser)
+            .SingleOrDefaultAsync(item => item.Id == requestId, cancellationToken);
+        if (request?.RequestedUser is null ||
+            request.RequestKind != AccountRecoveryRequestKind.RecoveryCodeRenewal ||
+            request.Status != AccountRecoveryStatus.Approved ||
+            request.ReviewedByAdminUserId != adminUserId ||
+            !request.RequestedUser.PhoneNumberConfirmed ||
+            request.WhatsAppDeliveryStatus != WhatsAppDeliveryStatus.Pending ||
+            request.WhatsAppSentAt.HasValue)
+        {
+            return Failure("No se puede registrar la entrega de esta solicitud.");
+        }
+
+        var now = DateTimeOffset.UtcNow;
+        request.WhatsAppDeliveryStatus = WhatsAppDeliveryStatus.Sent;
+        request.WhatsAppSentAt = now;
         request.UpdatedAt = now;
         request.Version = Guid.NewGuid();
         _db.AccountRecoveryAuditEvents.Add(new AccountRecoveryAuditEvent
@@ -288,20 +585,149 @@ public sealed class AccountRecoveryService : IAccountRecoveryService
             RecoveryRequestId = request.Id,
             TargetUserId = request.RequestedUserId,
             ActorUserId = adminUserId,
-            Action = "Approved",
-            Outcome = "Approved",
+            Action = "RecoveryCodesDelivered",
+            Outcome = "ManualWhatsApp",
             OccurredAt = now,
-            Details = justification.Trim()
+            Details = "El administrador confirmó el envío manual al teléfono confirmado de la cuenta."
         });
 
         if (!await SaveWithConcurrencyHandlingAsync(cancellationToken))
         {
-            return Failure("La solicitud cambió durante la revisión. Recarga el detalle e inténtalo nuevamente.");
+            return Failure("La solicitud cambió durante la operación. Recarga e inténtalo nuevamente.");
         }
 
         return new AccountRecoveryOperationResult(true, RequestId: request.Id);
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetPasswordResetContextAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="authorization">Entrada utilizada por GetPasswordResetContextAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetPasswordResetContextAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
+    public async Task<AccountRecoveryPasswordResetContext?> GetPasswordResetContextAsync(
+        string authorization,
+        CancellationToken cancellationToken = default)
+    {
+        var request = await FindPasswordResetRequestAsync(
+            authorization,
+            cancellationToken);
+        if (request is null)
+        {
+            return null;
+        }
+
+        return new AccountRecoveryPasswordResetContext(
+            request.RequestedUser!.Email ?? request.RequestedUser.UserName ?? string.Empty,
+            request.PasswordResetAuthorizationExpiresAt!.Value);
+    }
+
+    /// <summary>
+    /// Ejecuta la operación ResetPasswordAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="authorization">Entrada utilizada por ResetPasswordAsync.</param>
+    /// <param name="newPassword">Entrada utilizada por ResetPasswordAsync.</param>
+    /// <param name="ipHash">Entrada utilizada por ResetPasswordAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por ResetPasswordAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
+    public async Task<AccountRecoveryOperationResult> ResetPasswordAsync(
+        string authorization,
+        string newPassword,
+        string ipHash,
+        CancellationToken cancellationToken = default)
+    {
+        var request = await FindPasswordResetRequestAsync(
+            authorization,
+            cancellationToken);
+        if (request is null)
+        {
+            return Failure("La autorización de restablecimiento no es válida o expiró.");
+        }
+
+        var user = request.RequestedUser!;
+        var recoveryCode = await _db.AccountRecoveryCodes
+            .SingleOrDefaultAsync(code =>
+                code.ReservedByRequestId == request.Id &&
+                code.ConsumedAt == null &&
+                code.RevokedAt == null,
+                cancellationToken);
+        if (recoveryCode is null)
+        {
+            return Failure("El código de recuperación ya no está disponible.");
+        }
+
+        await using var transaction = await _db.Database.BeginTransactionAsync(cancellationToken);
+        var resetResult = await _userManager.ResetPasswordAsync(
+            user,
+            authorization,
+            newPassword);
+        if (!resetResult.Succeeded)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return new AccountRecoveryOperationResult(
+                false,
+                IdentityErrors: resetResult.Errors.ToArray());
+        }
+
+        var stampResult = await _userManager.UpdateSecurityStampAsync(user);
+        if (!stampResult.Succeeded)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return new AccountRecoveryOperationResult(
+                false,
+                IdentityErrors: stampResult.Errors.ToArray());
+        }
+
+        var now = DateTimeOffset.UtcNow;
+        recoveryCode.ConsumedAt = now;
+        recoveryCode.Version = Guid.NewGuid();
+        user.UpdatedAt = now;
+        request.Status = AccountRecoveryStatus.Used;
+        request.TokenUsedAt = now;
+        request.TokenHash = null;
+        request.TokenExpiresAt = null;
+        request.PasswordResetAuthorizationHash = null;
+        request.PasswordResetAuthorizationExpiresAt = null;
+        request.UpdatedAt = now;
+        request.Version = Guid.NewGuid();
+        _db.AccountRecoveryAuditEvents.Add(new AccountRecoveryAuditEvent
+        {
+            Id = Guid.NewGuid(),
+            RecoveryRequestId = request.Id,
+            TargetUserId = user.Id,
+            Action = "PasswordResetCompleted",
+            Outcome = "Success",
+            OccurredAt = now,
+            IpHash = ipHash,
+            Details = "La contraseña se restableció mediante Identity tras la aprobación y validación OTP."
+        });
+
+        try
+        {
+            await _db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            _logger.LogWarning("A concurrent account password reset was rejected.");
+            return Failure("La solicitud cambió durante el restablecimiento. Inicia una nueva solicitud.");
+        }
+
+        return new AccountRecoveryOperationResult(
+            true,
+            RequestId: request.Id,
+            Email: user.Email);
+    }
+
+    /// <summary>
+    /// Ejecuta la operación MarkForManualReviewAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Aplica cambios al conjunto de entidades y los persiste según el flujo de la implementación.
+    /// </summary>
+    /// <param name="requestId">Entrada utilizada por MarkForManualReviewAsync.</param>
+    /// <param name="adminUserId">Entrada utilizada por MarkForManualReviewAsync.</param>
+    /// <param name="justification">Entrada utilizada por MarkForManualReviewAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por MarkForManualReviewAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<AccountRecoveryOperationResult> MarkForManualReviewAsync(
         Guid requestId,
         Guid adminUserId,
@@ -357,6 +783,14 @@ public sealed class AccountRecoveryService : IAccountRecoveryService
         return new AccountRecoveryOperationResult(true, RequestId: request.Id);
     }
 
+    /// <summary>
+    /// Ejecuta la operación RejectAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Aplica cambios al conjunto de entidades y los persiste según el flujo de la implementación.
+    /// </summary>
+    /// <param name="requestId">Entrada utilizada por RejectAsync.</param>
+    /// <param name="adminUserId">Entrada utilizada por RejectAsync.</param>
+    /// <param name="reason">Entrada utilizada por RejectAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por RejectAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<AccountRecoveryOperationResult> RejectAsync(
         Guid requestId,
         Guid adminUserId,
@@ -380,6 +814,12 @@ public sealed class AccountRecoveryService : IAccountRecoveryService
             return Failure("Un administrador no puede resolver su propia solicitud.");
         }
 
+        if (request.Status == AccountRecoveryStatus.ManualReview &&
+            request.AssignedAdminUserId == adminUserId)
+        {
+            return Failure("La verificación manual requiere un segundo administrador.");
+        }
+
         if (string.IsNullOrWhiteSpace(reason))
         {
             return Failure("Registra el motivo del rechazo.");
@@ -392,9 +832,12 @@ public sealed class AccountRecoveryService : IAccountRecoveryService
         request.RejectionReason = reason.Trim();
         request.TokenHash = null;
         request.TokenExpiresAt = null;
+        request.PasswordResetAuthorizationHash = null;
+        request.PasswordResetAuthorizationExpiresAt = null;
         request.UpdatedAt = now;
         request.Version = Guid.NewGuid();
         await ReleaseReservationAsync(request.Id, cancellationToken);
+        await RevokeChallengesAsync(request.Id, now, cancellationToken);
         _db.AccountRecoveryAuditEvents.Add(new AccountRecoveryAuditEvent
         {
             Id = Guid.NewGuid(),
@@ -412,125 +855,6 @@ public sealed class AccountRecoveryService : IAccountRecoveryService
             return Failure("La solicitud cambió durante la revisión. Recarga el detalle e inténtalo nuevamente.");
         }
 
-        return new AccountRecoveryOperationResult(true, RequestId: request.Id);
-    }
-
-    public async Task<AccountRecoveryOperationResult> ResetPasswordAsync(
-        Guid requestId,
-        string continuationCredential,
-        string newPassword,
-        string ipHash,
-        CancellationToken cancellationToken = default)
-    {
-        if (requestId == Guid.Empty || string.IsNullOrWhiteSpace(continuationCredential))
-        {
-            return Failure("La solicitud o credencial no es válida.");
-        }
-
-        var request = await _db.AccountRecoveryRequests
-            .Include(item => item.RequestedUser)
-            .SingleOrDefaultAsync(item => item.Id == requestId, cancellationToken);
-        if (request?.RequestedUser is null ||
-            request.Status != AccountRecoveryStatus.Approved ||
-            !CredentialMatches(request.TokenHash, continuationCredential) ||
-            request.TokenExpiresAt is null ||
-            request.TokenExpiresAt <= DateTimeOffset.UtcNow)
-        {
-            if (request?.Status == AccountRecoveryStatus.Approved &&
-                request.TokenExpiresAt <= DateTimeOffset.UtcNow)
-            {
-                await ExpireRequestAsync(request, DateTimeOffset.UtcNow, cancellationToken);
-            }
-
-            return Failure("La solicitud o credencial no es válida o ha expirado.");
-        }
-
-        var user = request.RequestedUser;
-        var reservedCode = await _db.AccountRecoveryCodes
-            .SingleOrDefaultAsync(
-                code => code.ReservedByRequestId == request.Id &&
-                    code.ConsumedAt == null &&
-                    code.RevokedAt == null,
-                cancellationToken);
-        if (reservedCode is null)
-        {
-            return Failure("La solicitud o credencial no es válida o ha expirado.");
-        }
-
-        await using var transaction = await _db.Database.BeginTransactionAsync(cancellationToken);
-        try
-        {
-            var identityToken = await _userManager.GeneratePasswordResetTokenAsync(user);
-            var resetResult = await _userManager.ResetPasswordAsync(user, identityToken, newPassword);
-            if (!resetResult.Succeeded)
-            {
-                var message = resetResult.Errors.Any(error =>
-                    error.Code is "PasswordTooShort" or "PasswordRequiresDigit" or
-                        "PasswordRequiresLower" or "PasswordRequiresUpper" or
-                        "PasswordRequiresNonAlphanumeric" or "PasswordRequiresUniqueChars")
-                    ? "La contraseña no cumple las políticas de seguridad configuradas."
-                    : "No fue posible actualizar la contraseña.";
-                await transaction.RollbackAsync(cancellationToken);
-                return Failure(message);
-            }
-
-            var stampResult = await _userManager.UpdateSecurityStampAsync(user);
-            if (!stampResult.Succeeded)
-            {
-                await transaction.RollbackAsync(cancellationToken);
-                return Failure("No fue posible invalidar las sesiones anteriores.");
-            }
-
-            var now = DateTimeOffset.UtcNow;
-            request.Status = AccountRecoveryStatus.Used;
-            request.TokenUsedAt = now;
-            request.TokenHash = null;
-            request.UpdatedAt = now;
-            request.Version = Guid.NewGuid();
-            reservedCode.ConsumedAt = now;
-            reservedCode.Version = Guid.NewGuid();
-
-            var otherRequests = await _db.AccountRecoveryRequests
-                .Where(item =>
-                    item.RequestedUserId == user.Id &&
-                    item.Id != request.Id &&
-                    (item.Status == AccountRecoveryStatus.Pending ||
-                     item.Status == AccountRecoveryStatus.Approved ||
-                     item.Status == AccountRecoveryStatus.ManualReview))
-                .ToListAsync(cancellationToken);
-            foreach (var otherRequest in otherRequests)
-            {
-                otherRequest.Status = AccountRecoveryStatus.Cancelled;
-                otherRequest.TokenHash = null;
-                otherRequest.TokenExpiresAt = null;
-                otherRequest.UpdatedAt = now;
-                otherRequest.Version = Guid.NewGuid();
-                await ReleaseReservationAsync(otherRequest.Id, cancellationToken);
-            }
-
-            _db.AccountRecoveryAuditEvents.Add(new AccountRecoveryAuditEvent
-            {
-                Id = Guid.NewGuid(),
-                RecoveryRequestId = request.Id,
-                TargetUserId = user.Id,
-                ActorUserId = user.Id,
-                Action = "PasswordChanged",
-                Outcome = "Success",
-                OccurredAt = now,
-                IpHash = ipHash
-            });
-
-            await _db.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            await transaction.RollbackAsync(cancellationToken);
-            _logger.LogWarning("A concurrent account recovery operation was rejected.");
-            return Failure("La solicitud ya fue procesada. Vuelve a iniciar el proceso si aún necesitas ayuda.");
-        }
-
-        _logger.LogInformation("Account recovery completed for user {UserId}.", user.Id);
         return new AccountRecoveryOperationResult(true, RequestId: request.Id);
     }
 
@@ -558,6 +882,24 @@ public sealed class AccountRecoveryService : IAccountRecoveryService
         }
     }
 
+    private async Task RevokeChallengesAsync(
+        Guid requestId,
+        DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
+        var challenges = await _db.AccountRecoveryVerificationChallenges
+            .Where(challenge =>
+                challenge.RecoveryRequestId == requestId &&
+                challenge.ConsumedAt == null &&
+                challenge.RevokedAt == null)
+            .ToListAsync(cancellationToken);
+        foreach (var challenge in challenges)
+        {
+            challenge.RevokedAt = now;
+            challenge.Version = Guid.NewGuid();
+        }
+    }
+
     private async Task ExpireRequestAsync(
         AccountRecoveryRequest request,
         DateTimeOffset now,
@@ -566,9 +908,12 @@ public sealed class AccountRecoveryService : IAccountRecoveryService
         request.Status = AccountRecoveryStatus.Expired;
         request.TokenHash = null;
         request.TokenExpiresAt = null;
+        request.PasswordResetAuthorizationHash = null;
+        request.PasswordResetAuthorizationExpiresAt = null;
         request.UpdatedAt = now;
         request.Version = Guid.NewGuid();
         await ReleaseReservationAsync(request.Id, cancellationToken);
+        await RevokeChallengesAsync(request.Id, now, cancellationToken);
         _db.AccountRecoveryAuditEvents.Add(new AccountRecoveryAuditEvent
         {
             Id = Guid.NewGuid(),
@@ -609,17 +954,46 @@ public sealed class AccountRecoveryService : IAccountRecoveryService
     private static string CreateCredential() =>
         WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
 
-    private static bool CredentialMatches(string? storedHash, string credential)
+    private async Task<AccountRecoveryRequest?> FindPasswordResetRequestAsync(
+        string authorization,
+        CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(storedHash))
+        if (string.IsNullOrWhiteSpace(authorization))
         {
-            return false;
+            return null;
         }
 
-        var suppliedHash = SecurityHash.Sha256(credential);
-        return CryptographicOperations.FixedTimeEquals(
-            Encoding.UTF8.GetBytes(storedHash),
-            Encoding.UTF8.GetBytes(suppliedHash));
+        var authorizationHash = SecurityHash.Sha256(authorization);
+        var request = await _db.AccountRecoveryRequests
+            .Include(item => item.RequestedUser)
+            .SingleOrDefaultAsync(
+                item => item.PasswordResetAuthorizationHash == authorizationHash,
+                cancellationToken);
+        if (request?.RequestedUser is null ||
+            request.RequestKind != AccountRecoveryRequestKind.PasswordRecovery ||
+            request.Status != AccountRecoveryStatus.Approved ||
+            !request.PhoneProofVerifiedAt.HasValue ||
+            !request.RequestedUser.PhoneNumberConfirmed ||
+            request.TokenUsedAt.HasValue ||
+            request.PasswordResetAuthorizationExpiresAt <= DateTimeOffset.UtcNow ||
+            !SecurityHash.MatchesSha256(
+                request.PasswordResetAuthorizationHash,
+                authorization))
+        {
+            return null;
+        }
+
+        var hasReservedCode = await _db.AccountRecoveryCodes.AnyAsync(code =>
+            code.ReservedByRequestId == request.Id &&
+            code.ConsumedAt == null &&
+            code.RevokedAt == null,
+            cancellationToken);
+        if (!hasReservedCode)
+        {
+            return null;
+        }
+
+        return request;
     }
 
     private static AccountRecoveryOperationResult GenericSuccess() =>

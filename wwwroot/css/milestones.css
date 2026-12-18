@@ -1,3 +1,5 @@
+/* Estilos de hitos y modos de progreso. */
+/* Estructura y estados visuales de los hitos. */
 .tc-milestone-item {
   background-color: var(--tc-surface-inset);
   border: 1px solid var(--tc-border);
@@ -28,6 +30,7 @@
   border: 1px solid #C5D4BF;
 }
 
+/* Insignias que distinguen el modo de cálculo del progreso. */
 .tc-mode-badge-manual {
   background-color: var(--tc-surface-subtle);
   color: var(--tc-text-primary);

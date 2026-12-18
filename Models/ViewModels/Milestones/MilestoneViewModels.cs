@@ -3,6 +3,9 @@ using TimeCapsule.Models.Enums;
 
 namespace TimeCapsule.Models.ViewModels.Milestones;
 
+/// <summary>
+/// Datos de la lista de hitos de un objetivo, incluido su progreso y permisos de gestión.
+/// </summary>
 public class MilestoneListViewModel
 {
     public int GoalId { get; set; }
@@ -24,6 +27,9 @@ public class MilestoneListViewModel
     public IReadOnlyList<MilestoneListItemViewModel> Items { get; set; } = [];
 }
 
+/// <summary>
+/// Hito resumido para mostrarlo en la lista de un objetivo.
+/// </summary>
 public class MilestoneListItemViewModel
 {
     public int Id { get; set; }
@@ -41,6 +47,9 @@ public class MilestoneListItemViewModel
     public long UpdatedAtTicks { get; set; }
 }
 
+/// <summary>
+/// Formulario de creación de un hito; valida título de 2 a 200 caracteres y descripción de hasta 2000.
+/// </summary>
 public class CreateMilestoneViewModel
 {
     [Required]
@@ -67,6 +76,9 @@ public class CreateMilestoneViewModel
     public GoalProgressMode GoalProgressMode { get; set; }
 }
 
+/// <summary>
+/// Formulario de edición de un hito; valida título de 2 a 200 caracteres y descripción de hasta 2000.
+/// </summary>
 public class EditMilestoneViewModel
 {
     public int Id { get; set; }
@@ -86,6 +98,9 @@ public class EditMilestoneViewModel
     [Display(Name = "Fecha límite (opcional)")]
     public DateOnly? DueDate { get; set; }
 
+    /// <summary>
+    /// Marca temporal esperada que permite detectar cambios concurrentes al editar el hito.
+    /// </summary>
     public long ExpectedUpdatedAtTicks { get; set; }
 
     // Informativos para la vista
@@ -98,6 +113,9 @@ public class EditMilestoneViewModel
     public GoalProgressMode GoalProgressMode { get; set; }
 }
 
+/// <summary>
+/// Datos de detalle de un hito, su objetivo, evidencias y permisos de edición.
+/// </summary>
 public class MilestoneDetailsViewModel
 {
     public int Id { get; set; }
@@ -135,6 +153,9 @@ public class MilestoneDetailsViewModel
     public int EvidenceCount { get; set; }
 }
 
+/// <summary>
+/// Datos de confirmación de eliminación de un hito y de sus evidencias asociadas.
+/// </summary>
 public class DeleteMilestoneViewModel
 {
     public int Id { get; set; }
@@ -151,6 +172,9 @@ public class DeleteMilestoneViewModel
 
     public int EvidenceCount { get; set; }
 
+    /// <summary>
+    /// Marca temporal esperada que permite detectar cambios concurrentes antes de eliminar el hito.
+    /// </summary>
     public long ExpectedUpdatedAtTicks { get; set; }
 
     public bool HasDependencies => EvidenceCount > 0;

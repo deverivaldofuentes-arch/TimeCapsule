@@ -1,9 +1,11 @@
+@* Pantalla «Nuevo hito»: presenta los datos de CreateMilestoneViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model CreateMilestoneViewModel
 @{
     ViewData["Title"] = "Nuevo hito";
     ViewData["MobileHeaderTitle"] = "Nuevo hito";
 }
 
+@* Recursos de estilos específicos de esta página. *@
 @section Styles {
     <link rel="stylesheet" href="~/css/goals.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/milestones.css" asp-append-version="true" />
@@ -27,12 +29,14 @@
             </div>
             <p class="tc-muted-aa small mb-4">
                 Objetivo: <strong>@Model.GoalTitle</strong>.
+                @* La condición «(Model.GoalProgressMode == GoalProgressMode.Automatic)» determina si se presenta este bloque. *@
                 @if (Model.GoalProgressMode == GoalProgressMode.Automatic)
                 {
                     <span>Al crear este hito, el porcentaje del objetivo se recalculará automáticamente.</span>
                 }
             </p>
 
+            @* La condición «(!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)» determina si se presenta este bloque. *@
             @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
             {
                 <div class="tc-alert-danger mb-3 d-flex align-items-start gap-2" role="alert">
@@ -41,6 +45,7 @@
                 </div>
             }
 
+            @* Formulario de la acción Create: envía los datos necesarios para completar esta operación. *@
             <form asp-action="Create" method="post" data-tc-milestone-form novalidate>
                 @Html.AntiForgeryToken()
                 <input asp-for="GoalId" type="hidden" />
@@ -78,6 +83,7 @@
     </div>
 </div>
 
+@* Recursos de scripts para las interacciones complementarias de esta página. *@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script src="~/js/milestones.js" asp-append-version="true"></script>

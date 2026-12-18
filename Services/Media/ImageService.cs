@@ -6,6 +6,9 @@ using TimeCapsule.Models.Enums;
 
 namespace TimeCapsule.Services.Media;
 
+/// <summary>
+/// Servicio de aplicación que implementa la lógica del dominio representado por ImageService. Coordina consultas y persistencia mediante las dependencias inyectadas y prepara resultados para los controladores.
+/// </summary>
 public sealed class ImageService : IImageService
 {
     private const long MaxUploadBytes = 10 * 1024 * 1024;
@@ -15,12 +18,26 @@ public sealed class ImageService : IImageService
     private readonly ApplicationDbContext _db;
     private readonly ILogger<ImageService> _logger;
 
+    /// <summary>
+    /// Ejecuta la operación ImageService con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="db">Entrada utilizada por ImageService.</param>
+    /// <param name="logger">Entrada utilizada por ImageService.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public ImageService(ApplicationDbContext db, ILogger<ImageService> logger)
     {
         _db = db;
         _logger = logger;
     }
 
+    /// <summary>
+    /// Ejecuta la operación UploadAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="ownerUserId">Entrada utilizada por UploadAsync.</param>
+    /// <param name="file">Entrada utilizada por UploadAsync.</param>
+    /// <param name="kind">Entrada utilizada por UploadAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por UploadAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<ImageOperationResult> UploadAsync(
         Guid ownerUserId,
         IFormFile file,
@@ -117,6 +134,13 @@ public sealed class ImageService : IImageService
         }
     }
 
+    /// <summary>
+    /// Ejecuta la operación DeleteOwnedAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Persiste los cambios mediante Entity Framework Core al invocar SaveChangesAsync.
+    /// </summary>
+    /// <param name="ownerUserId">Entrada utilizada por DeleteOwnedAsync.</param>
+    /// <param name="imageId">Entrada utilizada por DeleteOwnedAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por DeleteOwnedAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<bool> DeleteOwnedAsync(
         Guid ownerUserId,
         Guid imageId,

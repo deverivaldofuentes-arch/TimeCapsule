@@ -15,6 +15,12 @@ public static class GoalProgressCalculator
         return new DateTimeOffset(truncatedTicks, TimeSpan.Zero);
     }
 
+    /// <summary>
+    /// Calcula el progreso automático a partir de hitos completados y totales.
+    /// </summary>
+    /// <param name="completedMilestones">Entrada utilizada por CalculateAutomaticProgress.</param>
+    /// <param name="totalMilestones">Entrada utilizada por CalculateAutomaticProgress.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public static int CalculateAutomaticProgress(int completedMilestones, int totalMilestones)
     {
         if (totalMilestones <= 0 || completedMilestones <= 0)
@@ -71,6 +77,14 @@ public static class GoalProgressCalculator
         }
     }
 
+    /// <summary>
+    /// Reactiva el estado automático cuando corresponde según la regla definida.
+    /// </summary>
+    /// <param name="goal">Entrada utilizada por ReactivateAutomaticGoalState.</param>
+    /// <param name="completedMilestones">Entrada utilizada por ReactivateAutomaticGoalState.</param>
+    /// <param name="totalMilestones">Entrada utilizada por ReactivateAutomaticGoalState.</param>
+    /// <param name="now">Entrada utilizada por ReactivateAutomaticGoalState.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public static void ReactivateAutomaticGoalState(
         Goal goal,
         int completedMilestones,

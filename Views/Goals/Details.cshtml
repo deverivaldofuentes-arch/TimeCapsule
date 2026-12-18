@@ -1,3 +1,4 @@
+@* Pantalla «Detalle de meta»: presenta los datos de GoalDetailsViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model GoalDetailsViewModel
 @{
     ViewData["Title"] = Model.Title;
@@ -40,6 +41,7 @@
         : Model.Progress == 100;
 }
 
+@* Recursos de estilos específicos de esta página. *@
 @section Styles {
     <link rel="stylesheet" href="~/css/goals.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/milestones.css" asp-append-version="true" />
@@ -62,6 +64,7 @@
         </p>
     </div>
     <div class="tc-page-actions">
+        @* La condición «(Model.CanEdit)» determina si se presenta este bloque. *@
         @if (Model.CanEdit)
         {
             <a asp-action="Edit" asp-route-id="@Model.Id" class="btn tc-btn-primary">
@@ -69,6 +72,7 @@
                 <span>Editar objetivo</span>
             </a>
         }
+        @* La condición «(Model.CanDelete)» determina si se presenta este bloque. *@
         @if (Model.CanDelete)
         {
             <a asp-action="Delete" asp-route-id="@Model.Id" class="btn tc-btn-outline" style="color: var(--tc-danger); border-color: var(--tc-danger);">
@@ -79,16 +83,19 @@
     </div>
 </header>
 
+@* Sección «Resumen del objetivo»: organiza la información relacionada de este bloque. *@
 <section class="tc-card p-4 mb-4" aria-label="Resumen del objetivo">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-4">
         <div class="flex-grow-1 w-100">
             <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                @* La condición «(Model.IsShared)» determina si se presenta este bloque. *@
                 @if (Model.IsShared)
                 {
                     <span class="tc-pill tc-pill-shared">
                         <partial name="_TcIcon" model='"users"' />
                         <span>Compartido: @Model.SharedJourneyName</span>
                     </span>
+                    @* La condición «(Model.CurrentUserJourneyRole.HasValue)» determina si se presenta este bloque. *@
                     @if (Model.CurrentUserJourneyRole.HasValue)
                     {
                         <span class="tc-pill tc-pill-neutral">Tu rol: @Model.CurrentUserJourneyRole.Value</span>
@@ -107,6 +114,7 @@
                 </span>
             </div>
 
+            @* La condición «(!string.IsNullOrWhiteSpace(Model.Description))» determina si se presenta este bloque. *@
             @if (!string.IsNullOrWhiteSpace(Model.Description))
             {
                 <p class="font-editorial tc-muted-aa tc-reading-measure mb-3">@Model.Description</p>
@@ -120,6 +128,7 @@
                 <div class="tc-goal-progress-fill" data-tc-progress-bar="@Model.Progress" style="width: @Model.Progress%;"></div>
             </div>
             <p class="small tc-muted-aa mb-0">
+                @* La condición «(Model.ProgressMode == GoalProgressMode.Automatic)» determina si se presenta este bloque. *@
                 @if (Model.ProgressMode == GoalProgressMode.Automatic)
                 {
                     <span>Calculado automáticamente a partir de @Model.CompletedMilestoneCount de @Model.MilestoneCount hitos completados.</span>
@@ -154,6 +163,7 @@
             <div class="tc-muted-aa mb-1">Creado el</div>
             <div class="fw-semibold">@Model.CreatedAt.UtcDateTime.ToString("dd/MM/yyyy HH:mm") UTC</div>
         </div>
+        @* La condición «(Model.CompletedAt.HasValue)» determina si se presenta este bloque. *@
         @if (Model.CompletedAt.HasValue)
         {
             <div class="tc-goal-meta-item">
@@ -166,6 +176,7 @@
 
 <div class="row g-4">
     <div class="col-lg-8">
+        @* Sección «Gestión de hitos»: organiza la información relacionada de este bloque. *@
         <section class="tc-card p-4" aria-labelledby="milestones-heading">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                 <div>
@@ -174,6 +185,7 @@
                         @Model.CompletedMilestoneCount de @Model.MilestoneCount completados
                     </p>
                 </div>
+                @* La condición «(Model.CanEdit)» determina si se presenta este bloque. *@
                 @if (Model.CanEdit)
                 {
                     <a asp-controller="Milestones" asp-action="Create" asp-route-goalId="@Model.Id" class="btn tc-btn-primary btn-sm">
@@ -183,6 +195,7 @@
                 }
             </div>
 
+            @* La condición «(Model.Milestones.Count == 0)» determina si se presenta este bloque. *@
             @if (Model.Milestones.Count == 0)
             {
                 <div class="tc-milestone-row-pending text-center py-4">
@@ -190,6 +203,7 @@
                     <p class="small tc-muted-aa mb-3">
                         Divide este objetivo en pasos concretos para hacer seguimiento@(Model.ProgressMode == GoalProgressMode.Automatic ? " y calcular el progreso automáticamente" : "").
                     </p>
+                    @* La condición «(Model.CanEdit)» determina si se presenta este bloque. *@
                     @if (Model.CanEdit)
                     {
                         <a asp-controller="Milestones" asp-action="Create" asp-route-goalId="@Model.Id" class="btn tc-btn-outline btn-sm">
@@ -201,6 +215,7 @@
             else
             {
                 <div class="d-grid gap-3">
+                    @* Itera sobre «(var milestone in Model.Milestones)» para presentar cada elemento disponible. *@
                     @foreach (var milestone in Model.Milestones)
                     {
                         var isDone = milestone.Status == MilestoneStatus.Completed;
@@ -216,6 +231,7 @@
                                                 @milestone.Title
                                             </a>
                                         </h3>
+                                        @* La condición «(!string.IsNullOrWhiteSpace(milestone.Description))» determina si se presenta este bloque. *@
                                         @if (!string.IsNullOrWhiteSpace(milestone.Description))
                                         {
                                             <p class="small tc-muted-aa mb-0">@milestone.Description</p>
@@ -230,6 +246,7 @@
                             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
                                 <div class="small tc-muted-aa tc-tabular">
                                     <span>@(milestone.DueDate.HasValue ? $"Límite: {milestone.DueDate.Value:dd/MM/yyyy}" : "Sin fecha límite")</span>
+                                    @* La condición «(milestone.CompletedAt.HasValue)» determina si se presenta este bloque. *@
                                     @if (milestone.CompletedAt.HasValue)
                                     {
                                         <span class="ms-2">&middot; Completado: @milestone.CompletedAt.Value.UtcDateTime.ToString("dd/MM/yyyy") UTC</span>
@@ -239,12 +256,16 @@
                                 <div class="d-flex flex-wrap gap-2">
                                     <a asp-controller="Milestones" asp-action="Details" asp-route-id="@milestone.Id" class="btn tc-btn-outline btn-sm">Ver</a>
 
+                                    @* La condición «(Model.CanEdit)» determina si se presenta este bloque. *@
                                     @if (Model.CanEdit)
                                     {
+                                        @* La condición «(milestone.Status != MilestoneStatus.Completed)» determina si se presenta este bloque. *@
                                         @if (milestone.Status != MilestoneStatus.Completed)
                                         {
+                                            @* La condición «(milestone.Status == MilestoneStatus.Pending)» determina si se presenta este bloque. *@
                                             @if (milestone.Status == MilestoneStatus.Pending)
                                             {
+                                                @* Formulario de la acción Milestones/ChangeStatus: envía los datos necesarios para completar esta operación. *@
                                                 <form asp-controller="Milestones" asp-action="ChangeStatus" method="post" data-tc-milestone-form class="d-inline">
                                                     @Html.AntiForgeryToken()
                                                     <input type="hidden" name="id" value="@milestone.Id" />
@@ -254,6 +275,7 @@
                                                     <button type="submit" class="btn tc-btn-outline btn-sm" data-tc-loading-text="Iniciando...">En progreso</button>
                                                 </form>
                                             }
+                                            @* Formulario de la acción Milestones/ChangeStatus: envía los datos necesarios para completar esta operación. *@
                                             <form asp-controller="Milestones" asp-action="ChangeStatus" method="post" data-tc-milestone-form class="d-inline">
                                                 @Html.AntiForgeryToken()
                                                 <input type="hidden" name="id" value="@milestone.Id" />
@@ -265,6 +287,7 @@
                                         }
                                         else
                                         {
+                                            @* Formulario de la acción Milestones/ChangeStatus: envía los datos necesarios para completar esta operación. *@
                                             <form asp-controller="Milestones" asp-action="ChangeStatus" method="post" data-tc-milestone-form class="d-inline">
                                                 @Html.AntiForgeryToken()
                                                 <input type="hidden" name="id" value="@milestone.Id" />
@@ -278,6 +301,7 @@
                                         <a asp-controller="Milestones" asp-action="Edit" asp-route-id="@milestone.Id" class="btn tc-btn-outline btn-sm">Editar</a>
                                     }
 
+                                    @* La condición «(Model.CanDelete)» determina si se presenta este bloque. *@
                                     @if (Model.CanDelete)
                                     {
                                         <a asp-controller="Milestones" asp-action="Delete" asp-route-id="@milestone.Id" class="btn tc-btn-danger btn-sm">Eliminar</a>
@@ -292,17 +316,21 @@
     </div>
 
     <div class="col-lg-4 d-grid gap-3 align-content-start">
+        @* Sección «Progreso híbrido»: organiza la información relacionada de este bloque. *@
         <section class="tc-card p-4" aria-labelledby="progress-panel-title">
             <h2 id="progress-panel-title" class="font-editorial fw-bold h5 mb-2">Progreso híbrido</h2>
 
+            @* La condición «(Model.ProgressMode == GoalProgressMode.Manual)» determina si se presenta este bloque. *@
             @if (Model.ProgressMode == GoalProgressMode.Manual)
             {
                 <p class="small tc-muted-aa mb-3">
                     Modo <strong>Manual</strong>: el porcentaje se administra directamente entre 0% y 100%.
                 </p>
 
+                @* La condición «(Model.CanEdit)» determina si se presenta este bloque. *@
                 @if (Model.CanEdit)
                 {
+                    @* Formulario de la acción UpdateProgress: envía los datos necesarios para completar esta operación. *@
                     <form asp-action="UpdateProgress" method="post" data-tc-goal-form class="mb-3">
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="GoalId" value="@Model.Id" />
@@ -319,6 +347,7 @@
                         </button>
                     </form>
 
+                    @* Formulario de la acción ChangeProgressMode: envía los datos necesarios para completar esta operación. *@
                     <form asp-action="ChangeProgressMode" method="post" data-tc-goal-form>
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="id" value="@Model.Id" />
@@ -336,8 +365,10 @@
                     Modo <strong>Automático</strong>: el progreso (@Model.Progress%) se calcula con <code>(@Model.CompletedMilestoneCount / @Model.MilestoneCount) &times; 100</code> y no admite edición manual directa.
                 </div>
 
+                @* La condición «(Model.CanEdit)» determina si se presenta este bloque. *@
                 @if (Model.CanEdit)
                 {
+                    @* Formulario de la acción ChangeProgressMode: envía los datos necesarios para completar esta operación. *@
                     <form asp-action="ChangeProgressMode" method="post" data-tc-goal-form>
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="id" value="@Model.Id" />
@@ -351,13 +382,17 @@
             }
         </section>
 
+        @* La condición «(Model.CanEdit)» determina si se presenta este bloque. *@
         @if (Model.CanEdit)
         {
+            @* Sección «Cambiar estado»: organiza la información relacionada de este bloque. *@
             <section class="tc-card p-4" aria-labelledby="status-panel-title">
                 <h2 id="status-panel-title" class="font-editorial fw-bold h5 mb-3">Cambiar estado</h2>
                 <div class="d-grid gap-2">
+                    @* La condición «(Model.Status == GoalStatus.Active)» determina si se presenta este bloque. *@
                     @if (Model.Status == GoalStatus.Active)
                     {
+                        @* Formulario de la acción ChangeStatus: envía los datos necesarios para completar esta operación. *@
                         <form asp-action="ChangeStatus" method="post" data-tc-goal-form>
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@Model.Id" />
@@ -367,6 +402,7 @@
                                 Marcar como completado
                             </button>
                         </form>
+                        @* La condición «(!canCompleteInCurrentMode)» determina si se presenta este bloque. *@
                         @if (!canCompleteInCurrentMode)
                         {
                             <p class="small tc-muted-aa mb-1">
@@ -376,6 +412,7 @@
                             </p>
                         }
 
+                        @* Formulario de la acción ChangeStatus: envía los datos necesarios para completar esta operación. *@
                         <form asp-action="ChangeStatus" method="post" data-tc-goal-form>
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@Model.Id" />
@@ -387,8 +424,10 @@
                         </form>
                     }
 
+                    @* La condición «(Model.Status is GoalStatus.Paused or GoalStatus.Completed)» determina si se presenta este bloque. *@
                     @if (Model.Status is GoalStatus.Paused or GoalStatus.Completed)
                     {
+                        @* Formulario de la acción ChangeStatus: envía los datos necesarios para completar esta operación. *@
                         <form asp-action="ChangeStatus" method="post" data-tc-goal-form>
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@Model.Id" />
@@ -403,6 +442,7 @@
             </section>
         }
 
+        @* Sección «Reflexiones y registros»: organiza la información relacionada de este bloque. *@
         <section class="tc-card p-4" aria-labelledby="relations-panel-title">
             <h2 id="relations-panel-title" class="font-editorial fw-bold h5 mb-3">Reflexiones y registros</h2>
             <ul class="list-unstyled small mb-3 d-grid gap-2 tc-tabular">
@@ -425,10 +465,13 @@
             </a>
         </section>
 
+        @* La condición «(Model.IsShared)» determina si se presenta este bloque. *@
         @if (Model.IsShared)
         {
+            @* Sección «Participantes»: organiza la información relacionada de este bloque. *@
             <section class="tc-card p-4" aria-labelledby="goal-participants-heading">
                 <h2 id="goal-participants-heading" class="font-editorial fw-bold h5 mb-3">Participantes</h2>
+                @* La condición «(Model.Participants.Count == 0)» determina si se presenta este bloque. *@
                 @if (Model.Participants.Count == 0)
                 {
                     <p class="small tc-muted-aa mb-0">Todavía no hay participantes invitados.</p>
@@ -436,6 +479,7 @@
                 else
                 {
                     <div class="d-grid gap-2 mb-3">
+                        @* Itera sobre «(var participant in Model.Participants)» para presentar cada elemento disponible. *@
                         @foreach (var participant in Model.Participants)
                         {
                             <div class="tc-surface-inset p-2 d-flex justify-content-between align-items-center gap-2">
@@ -446,10 +490,12 @@
                     </div>
                 }
 
+                @* La condición «(Model.Invitations.Count > 0)» determina si se presenta este bloque. *@
                 @if (Model.Invitations.Count > 0)
                 {
                     <h3 class="font-editorial fw-bold h6 mb-2">Invitaciones</h3>
                     <div class="d-grid gap-2">
+                        @* Itera sobre «(var invitation in Model.Invitations)» para presentar cada elemento disponible. *@
                         @foreach (var invitation in Model.Invitations)
                         {
                             <div class="tc-surface-inset p-2 d-grid gap-1">
@@ -458,8 +504,10 @@
                                     <span class="tc-pill tc-pill-neutral">@invitation.Status</span>
                                 </div>
                                 <span class="small tc-muted-aa">@invitation.Role · vence @invitation.ExpiresAt.ToLocalTime().ToString("dd/MM/yyyy")</span>
+                                @* La condición «(Model.CanEdit && invitation.Status == GoalInvitationStatus.Pending)» determina si se presenta este bloque. *@
                                 @if (Model.CanEdit && invitation.Status == GoalInvitationStatus.Pending)
                                 {
+                                    @* Formulario de esta vista: envía los datos necesarios para completar esta operación. *@
                                     <form method="post" action="/api/invitations/@invitation.Id/revoke" data-tc-goal-invitation-revoke>
                                         @Html.AntiForgeryToken()
                                         <button type="submit" class="btn tc-btn-outline btn-sm mt-2">Revocar</button>
@@ -474,6 +522,7 @@
     </div>
 </div>
 
+@* Recursos de scripts para las interacciones complementarias de esta página. *@
 @section Scripts {
     <script src="~/js/goals.js" asp-append-version="true"></script>
     <script src="~/js/milestones.js" asp-append-version="true"></script>

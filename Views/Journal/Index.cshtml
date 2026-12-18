@@ -1,3 +1,4 @@
+@* Pantalla «Diario»: presenta los datos de JournalIndexViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
 @model JournalIndexViewModel
 @{
     ViewData["Title"] = "Diario";
@@ -22,6 +23,7 @@
     </div>
 </header>
 
+@* Sección «Herramientas y búsqueda del diario»: organiza la información relacionada de este bloque. *@
 <section class="tc-card p-3 p-md-4 mb-4" aria-label="Herramientas y búsqueda del diario">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
         <div class="d-flex flex-wrap align-items-center gap-2">
@@ -33,6 +35,7 @@
                 <partial name="_TcIcon" model='"layout-dashboard"' />
                 <span>Tarjetas</span>
             </button>
+            @* Itera sobre «(var tagItem in distinctTags)» para presentar cada elemento disponible. *@
             @foreach (var tagItem in distinctTags)
             {
                 var isSelected = string.Equals(Model.Tag, tagItem, StringComparison.OrdinalIgnoreCase);
@@ -45,6 +48,7 @@
         </div>
     </div>
 
+    @* Formulario de la acción Index: envía los datos necesarios para completar esta operación. *@
     <form asp-action="Index" method="get" aria-label="Buscar recuerdos">
         <div class="row g-3 align-items-end">
             <div class="col-12 col-md-7">
@@ -66,6 +70,7 @@
     </form>
 </section>
 
+@* La condición «(Model.Entries.Count == 0)» determina si se presenta este bloque. *@
 @if (Model.Entries.Count == 0)
 {
     ViewData["EmptyStateTitle"] = "Todavía no hay recuerdos";
@@ -88,6 +93,7 @@ else
                 <div class="tc-timeline-date tc-tabular" aria-hidden="true">
                     <span class="tc-timeline-day">@entry.EntryDateLocal.ToString("dd")</span>
                     <span class="tc-timeline-month">@entry.EntryDateLocal.ToString("MMM yyyy")</span>
+                    @* La condición «(!isLast)» determina si se presenta este bloque. *@
                     @if (!isLast)
                     {
                         <span class="tc-timeline-line"></span>
@@ -97,6 +103,7 @@ else
                 <article class="tc-card tc-card-interactive p-4">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                         <div class="d-flex flex-wrap align-items-center gap-2">
+                            @* Itera sobre «(var tag in entry.Tags)» para presentar cada elemento disponible. *@
                             @foreach (var tag in entry.Tags)
                             {
                                 <a asp-action="Index" asp-route-tag="@tag" class="tc-pill tc-pill-journal">
@@ -104,6 +111,7 @@ else
                                     <span>#@tag</span>
                                 </a>
                             }
+                            @* La condición «(!string.IsNullOrWhiteSpace(entry.SharedJourneyName))» determina si se presenta este bloque. *@
                             @if (!string.IsNullOrWhiteSpace(entry.SharedJourneyName))
                             {
                                 <span class="tc-pill tc-pill-shared">
@@ -131,6 +139,7 @@ else
     </div>
 
     <div id="tc-journal-cards" class="row g-3 d-none">
+        @* Itera sobre «(var entry in Model.Entries)» para presentar cada elemento disponible. *@
         @foreach (var entry in Model.Entries)
         {
             <div class="col-12 col-md-6 col-xl-4">
@@ -139,6 +148,7 @@ else
                         <span class="small fw-semibold text-uppercase tc-tabular" style="font-size: 0.6875rem; color: var(--tc-accent-interactive);">
                             @entry.EntryDateLocal.ToString("dd 'de' MMMM, yyyy")
                         </span>
+                        @* La condición «(entry.Tags.Count > 0)» determina si se presenta este bloque. *@
                         @if (entry.Tags.Count > 0)
                         {
                             <a asp-action="Index" asp-route-tag="@entry.Tags[0]" class="tc-pill tc-pill-journal">#@entry.Tags[0]</a>
@@ -157,15 +167,18 @@ else
         }
     </div>
 
+    @* La condición «(Model.TotalPages > 1)» determina si se presenta este bloque. *@
     @if (Model.TotalPages > 1)
     {
         <nav class="mt-4 d-flex justify-content-between align-items-center flex-wrap gap-2" aria-label="Paginación del diario">
             <span class="small tc-muted-aa tc-tabular">Página @Model.Page de @Model.TotalPages (@Model.TotalCount recuerdos)</span>
             <div class="d-flex gap-2">
+                @* La condición «(Model.Page > 1)» determina si se presenta este bloque. *@
                 @if (Model.Page > 1)
                 {
                     <a asp-action="Index" asp-route-search="@Model.Search" asp-route-tag="@Model.Tag" asp-route-page="@(Model.Page - 1)" class="btn tc-btn-outline btn-sm">Anterior</a>
                 }
+                @* La condición «(Model.Page < Model.TotalPages)» determina si se presenta este bloque. *@
                 @if (Model.Page < Model.TotalPages)
                 {
                     <a asp-action="Index" asp-route-search="@Model.Search" asp-route-tag="@Model.Tag" asp-route-page="@(Model.Page + 1)" class="btn tc-btn-outline btn-sm">Siguiente</a>
@@ -175,6 +188,7 @@ else
     }
 }
 
+@* Recursos de scripts para las interacciones complementarias de esta página. *@
 @section Scripts {
     <script>
         (function () {

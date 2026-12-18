@@ -1,5 +1,8 @@
 namespace TimeCapsule.Models.ViewModels.Profile;
 
+/// <summary>
+/// Datos públicos de perfil que se muestran en la página de una persona usuaria.
+/// </summary>
 public sealed class PublicProfileViewModel
 {
     public string PublicSlug { get; set; } = string.Empty;

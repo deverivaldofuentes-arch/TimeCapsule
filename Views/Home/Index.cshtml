@@ -1,3 +1,4 @@
+@* Inicio público: presenta un saludo y accesos rápidos al espacio de TimeCapsule. *@
 @{
     ViewData["Title"] = "Inicio";
     var displayName = User.Identity?.Name ?? "tu espacio";
@@ -21,6 +22,7 @@
     </div>
 </header>
 
+@* Sección «Accesos rápidos»: organiza la información relacionada de este bloque. *@
 <section class="tc-quick-strip" aria-label="Accesos rápidos">
     <a asp-controller="Journal" asp-action="Index" class="tc-quick-card">
         <span class="tc-quick-icon tc-quick-icon-journal" aria-hidden="true">

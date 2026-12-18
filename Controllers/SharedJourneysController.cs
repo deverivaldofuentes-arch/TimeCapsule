@@ -8,16 +8,29 @@ using TimeCapsule.Services.SharedJourneys;
 namespace TimeCapsule.Controllers;
 
 [Authorize]
+/// <summary>
+/// Controlador MVC que expone las operaciones HTTP del ámbito shared journeys y traduce los datos y resultados a vistas, redirecciones o respuestas HTTP.
+/// </summary>
 public sealed class SharedJourneysController : Controller
 {
     private readonly ISharedJourneyService _journeyService;
 
+    /// <summary>
+    /// Ejecuta la operación SharedJourneysController con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="journeyService">Entrada utilizada por SharedJourneysController.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public SharedJourneysController(ISharedJourneyService journeyService)
     {
         _journeyService = journeyService;
     }
 
     [HttpGet]
+    /// <summary>
+    /// Obtiene y presenta la vista o colección principal. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="cancellationToken">Entrada utilizada por Index.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
         if (!TryGetCurrentUserId(out var userId))
@@ -29,10 +42,20 @@ public sealed class SharedJourneysController : Controller
     }
 
     [HttpGet]
+    /// <summary>
+    /// Crea una entidad a partir de la entrada recibida o prepara el modelo de creación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public IActionResult Create() => View(new CreateSharedJourneyViewModel());
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Crea una entidad a partir de la entrada recibida o prepara el modelo de creación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="model">Entrada utilizada por Create.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Create.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Create(
         CreateSharedJourneyViewModel model,
         CancellationToken cancellationToken)
@@ -59,6 +82,12 @@ public sealed class SharedJourneysController : Controller
     }
 
     [HttpGet]
+    /// <summary>
+    /// Obtiene y presenta los datos detallados de la entidad solicitada. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="id">Entrada utilizada por Details.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Details.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Details(int id, CancellationToken cancellationToken)
     {
         if (!TryGetCurrentUserId(out var userId))
@@ -77,6 +106,13 @@ public sealed class SharedJourneysController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Valida y crea invitaciones para los destinatarios indicados. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="id">Entrada utilizada por Invite.</param>
+    /// <param name="model">Entrada utilizada por Invite.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Invite.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Invite(
         int id,
         [Bind(Prefix = "Invite")] InviteSharedJourneyMemberViewModel model,
@@ -122,6 +158,14 @@ public sealed class SharedJourneysController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Valida y modifica el rol de un miembro del viaje compartido. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="id">Entrada utilizada por ChangeMemberRole.</param>
+    /// <param name="memberUserId">Entrada utilizada por ChangeMemberRole.</param>
+    /// <param name="role">Entrada utilizada por ChangeMemberRole.</param>
+    /// <param name="cancellationToken">Entrada utilizada por ChangeMemberRole.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> ChangeMemberRole(
         int id,
         Guid memberUserId,
@@ -145,6 +189,13 @@ public sealed class SharedJourneysController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Revoca la invitación indicada y actualiza su estado. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="id">Entrada utilizada por RevokeInvitation.</param>
+    /// <param name="invitationId">Entrada utilizada por RevokeInvitation.</param>
+    /// <param name="cancellationToken">Entrada utilizada por RevokeInvitation.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> RevokeInvitation(
         int id,
         int invitationId,
@@ -165,6 +216,12 @@ public sealed class SharedJourneysController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Acepta una invitación válida y actualiza la participación correspondiente. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="invitationId">Entrada utilizada por Accept.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Accept.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Accept(
         int invitationId,
         CancellationToken cancellationToken)
@@ -197,6 +254,12 @@ public sealed class SharedJourneysController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Rechaza la solicitud y registra el estado requerido. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="invitationId">Entrada utilizada por Reject.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Reject.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Reject(
         int invitationId,
         CancellationToken cancellationToken)

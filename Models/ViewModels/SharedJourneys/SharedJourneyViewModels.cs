@@ -3,6 +3,9 @@ using TimeCapsule.Models.Enums;
 
 namespace TimeCapsule.Models.ViewModels.SharedJourneys;
 
+/// <summary>
+/// Formulario para crear un recorrido compartido; exige nombre de 2 a 150 caracteres y limita la descripción a 2000.
+/// </summary>
 public sealed class CreateSharedJourneyViewModel
 {
     [Required(ErrorMessage = "El nombre del recorrido es obligatorio.")]
@@ -15,6 +18,9 @@ public sealed class CreateSharedJourneyViewModel
     public string? Description { get; set; }
 }
 
+/// <summary>
+/// Formulario para invitar una cuenta registrada a un recorrido; valida correo y rol permitido.
+/// </summary>
 public sealed class InviteSharedJourneyMemberViewModel
 {
     public int SharedJourneyId { get; set; }
@@ -30,6 +36,9 @@ public sealed class InviteSharedJourneyMemberViewModel
     public SharedJourneyRole Role { get; set; } = SharedJourneyRole.Reader;
 }
 
+/// <summary>
+/// Datos de la página de recorridos compartidos, con recorridos accesibles e invitaciones pendientes.
+/// </summary>
 public sealed class SharedJourneyIndexViewModel
 {
     public IReadOnlyList<SharedJourneyListItemViewModel> Journeys { get; set; } = [];
@@ -37,6 +46,9 @@ public sealed class SharedJourneyIndexViewModel
     public IReadOnlyList<PendingJourneyInvitationViewModel> Invitations { get; set; } = [];
 }
 
+/// <summary>
+/// Recorrido compartido resumido para su listado, con rol actual, miembros y objetivos.
+/// </summary>
 public sealed class SharedJourneyListItemViewModel
 {
     public int Id { get; set; }
@@ -54,6 +66,9 @@ public sealed class SharedJourneyListItemViewModel
     public bool IsArchived { get; set; }
 }
 
+/// <summary>
+/// Invitación pendiente a un recorrido, presentada a la persona invitada.
+/// </summary>
 public sealed class PendingJourneyInvitationViewModel
 {
     public int Id { get; set; }
@@ -69,6 +84,9 @@ public sealed class PendingJourneyInvitationViewModel
     public DateTimeOffset ExpiresAt { get; set; }
 }
 
+/// <summary>
+/// Datos de detalle de un recorrido compartido, miembros, objetivos, invitaciones y formulario de invitación.
+/// </summary>
 public sealed class SharedJourneyDetailsViewModel
 {
     public int Id { get; set; }
@@ -92,6 +110,9 @@ public sealed class SharedJourneyDetailsViewModel
     public InviteSharedJourneyMemberViewModel Invite { get; set; } = new();
 }
 
+/// <summary>
+/// Miembro de un recorrido compartido, con identidad y rol asignado.
+/// </summary>
 public sealed class SharedJourneyMemberViewModel
 {
     public Guid UserId { get; set; }
@@ -103,6 +124,9 @@ public sealed class SharedJourneyMemberViewModel
     public SharedJourneyRole Role { get; set; }
 }
 
+/// <summary>
+/// Objetivo de un recorrido compartido presentado en su página de detalle.
+/// </summary>
 public sealed class SharedJourneyGoalViewModel
 {
     public int Id { get; set; }
@@ -114,6 +138,9 @@ public sealed class SharedJourneyGoalViewModel
     public int Progress { get; set; }
 }
 
+/// <summary>
+/// Invitación emitida para un recorrido, con destinatario, rol y vencimiento.
+/// </summary>
 public sealed class SharedJourneyInvitationViewModel
 {
     public int Id { get; set; }

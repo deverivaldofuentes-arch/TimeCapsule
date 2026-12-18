@@ -1,0 +1,28 @@
+@* Pantalla «Verificar teléfono»: presenta los datos de AccountRecoveryPhoneProofViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
+@model AccountRecoveryPhoneProofViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Verificar teléfono";
+}
+
+<h1 id="auth-page-title" class="font-editorial fw-bold fs-3 mb-3">Verificar teléfono</h1>
+<p class="small tc-muted-aa mb-4">El código solo es válido durante diez minutos y se bloquea después de cinco intentos fallidos.</p>
+
+<div asp-validation-summary="All" class="tc-alert-danger mb-3" role="alert"></div>
+@* Formulario de la acción VerifyPhoneProof: envía los datos necesarios para completar esta operación. *@
+<form asp-action="VerifyPhoneProof" method="post" data-tc-auth-form novalidate>
+    @Html.AntiForgeryToken()
+    <input asp-for="RequestId" type="hidden" />
+    <input asp-for="ContinuationCredential" type="hidden" />
+    <div class="mb-4">
+        <label asp-for="VerificationCode" class="form-label fw-semibold small"></label>
+        <input asp-for="VerificationCode" class="form-control tc-input" inputmode="numeric" autocomplete="one-time-code" maxlength="8" />
+        <span asp-validation-for="VerificationCode"></span>
+    </div>
+    <button type="submit" class="btn tc-btn-primary w-100">Verificar teléfono</button>
+</form>
+
+@* Recursos de scripts para las interacciones complementarias de esta página. *@
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

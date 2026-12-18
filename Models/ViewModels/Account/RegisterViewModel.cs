@@ -2,6 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace TimeCapsule.Models.ViewModels.Account;
 
+/// <summary>
+/// Formulario de registro; valida nombre, identificador permitido, correo, teléfono internacional y contraseña de al menos ocho caracteres con confirmación.
+/// </summary>
 public class RegisterViewModel
 {
     [Required(ErrorMessage = "Ingresa tu nombre visible.")]

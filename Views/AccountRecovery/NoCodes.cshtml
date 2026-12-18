@@ -1,0 +1,44 @@
+@* Pantalla «No tengo mis códigos»: presenta los datos de AccountRecoveryCodeRenewalRequestViewModel, las acciones disponibles y los estados condicionales de esta vista. *@
+@model AccountRecoveryCodeRenewalRequestViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "No tengo mis códigos";
+}
+
+<h1 id="auth-page-title" class="font-editorial fw-bold fs-3 mb-1">Solicitar nuevos códigos</h1>
+<p class="tc-muted-aa small mb-4">
+    La renovación requiere verificar la posesión del teléfono registrado mediante OTP y la aprobación de dos administradores. No se cambiará el teléfono de la cuenta.
+</p>
+
+@* La condición «(!ViewData.ModelState.IsValid)» determina si se presenta este bloque. *@
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="tc-alert-danger mb-3" role="alert">
+        <div asp-validation-summary="All"></div>
+    </div>
+}
+
+@* Formulario de la acción NoCodes: envía los datos necesarios para completar esta operación. *@
+<form asp-action="NoCodes" method="post" data-tc-auth-form novalidate>
+    @Html.AntiForgeryToken()
+    <div class="mb-3">
+        <label asp-for="Identifier" class="form-label fw-semibold small"></label>
+        <input asp-for="Identifier" class="form-control tc-input" autocomplete="username" />
+        <span asp-validation-for="Identifier"></span>
+    </div>
+    <div class="mb-4">
+        <label asp-for="PhoneNumber" class="form-label fw-semibold small"></label>
+        <input asp-for="PhoneNumber" class="form-control tc-input" autocomplete="tel" inputmode="tel" placeholder="+59170000000" />
+        <span asp-validation-for="PhoneNumber"></span>
+    </div>
+    <button type="submit" class="btn tc-btn-primary w-100 mb-3" data-tc-loading-text="Enviando solicitud...">
+        Solicitar renovación
+    </button>
+</form>
+
+<a asp-action="Start" class="btn tc-btn-ghost w-100">Tengo un código</a>
+
+@* Recursos de scripts para las interacciones complementarias de esta página. *@
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

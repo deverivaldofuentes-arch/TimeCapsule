@@ -6,15 +6,29 @@ using TimeCapsule.Services.Time;
 
 namespace TimeCapsule.Services.Dashboard;
 
+/// <summary>
+/// Servicio de aplicación que implementa la lógica del dominio representado por DashboardService. Coordina consultas y persistencia mediante las dependencias inyectadas y prepara resultados para los controladores.
+/// </summary>
 public sealed class DashboardService : IDashboardService
 {
     private readonly ApplicationDbContext _db;
 
+    /// <summary>
+    /// Ejecuta la operación DashboardService con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="db">Entrada utilizada por DashboardService.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public DashboardService(ApplicationDbContext db)
     {
         _db = db;
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación.
+    /// </summary>
+    /// <param name="userId">Entrada utilizada por GetAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<DashboardViewModel> GetAsync(
         Guid userId,
         CancellationToken cancellationToken = default)

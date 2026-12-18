@@ -1,5 +1,8 @@
 namespace TimeCapsule.Models.Enums;
 
+/// <summary>
+/// Estados del ciclo de vida de una invitación a un objetivo.
+/// </summary>
 public enum GoalInvitationStatus
 {
     Pending = 1,

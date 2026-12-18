@@ -14,12 +14,22 @@ using TimeCapsule.Models.Enums;
 namespace TimeCapsule.Controllers;
 
 [Authorize]
+/// <summary>
+/// Controlador MVC que expone las operaciones HTTP del ámbito profile y traduce los datos y resultados a vistas, redirecciones o respuestas HTTP.
+/// </summary>
 public sealed class ProfileController : Controller
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly ApplicationDbContext _db;
     private readonly IImageService _imageService;
 
+    /// <summary>
+    /// Ejecuta la operación ProfileController con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="userManager">Entrada utilizada por ProfileController.</param>
+    /// <param name="db">Entrada utilizada por ProfileController.</param>
+    /// <param name="imageService">Entrada utilizada por ProfileController.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public ProfileController(
         UserManager<ApplicationUser> userManager,
         ApplicationDbContext db,
@@ -31,6 +41,11 @@ public sealed class ProfileController : Controller
     }
 
     [HttpGet]
+    /// <summary>
+    /// Obtiene y presenta la vista o colección principal. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="cancellationToken">Entrada utilizada por Index.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
         var user = await GetCurrentUserAsync(cancellationToken);
@@ -44,6 +59,12 @@ public sealed class ProfileController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Obtiene y presenta la vista o colección principal. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="model">Entrada utilizada por Index.</param>
+    /// <param name="cancellationToken">Entrada utilizada por Index.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> Index(
         ProfileViewModel model,
         CancellationToken cancellationToken)
@@ -125,6 +146,12 @@ public sealed class ProfileController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [EnableRateLimiting("auth")]
+    /// <summary>
+    /// Ejecuta la operación UpdatePhone con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="model">Entrada utilizada por UpdatePhone.</param>
+    /// <param name="cancellationToken">Entrada utilizada por UpdatePhone.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> UpdatePhone(
         PhoneNumberUpdateViewModel model,
         CancellationToken cancellationToken)
@@ -241,6 +268,12 @@ public sealed class ProfileController : Controller
     [HttpGet]
     [AllowAnonymous]
     [Route("/u/{slug}")]
+    /// <summary>
+    /// Obtiene el perfil público visible para la identidad solicitada. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="slug">Entrada utilizada por PublicProfile.</param>
+    /// <param name="cancellationToken">Entrada utilizada por PublicProfile.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> PublicProfile(
         string slug,
         CancellationToken cancellationToken)
@@ -272,6 +305,12 @@ public sealed class ProfileController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Valida y almacena la fotografía de perfil recibida. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="file">Entrada utilizada por UploadPhoto.</param>
+    /// <param name="cancellationToken">Entrada utilizada por UploadPhoto.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> UploadPhoto(
         IFormFile file,
         CancellationToken cancellationToken)
@@ -313,6 +352,12 @@ public sealed class ProfileController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Valida y almacena la imagen de portada recibida. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="file">Entrada utilizada por UploadCover.</param>
+    /// <param name="cancellationToken">Entrada utilizada por UploadCover.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> UploadCover(
         IFormFile file,
         CancellationToken cancellationToken)
@@ -355,6 +400,11 @@ public sealed class ProfileController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Elimina la fotografía de perfil propiedad del usuario autenticado. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="cancellationToken">Entrada utilizada por RemovePhoto.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> RemovePhoto(CancellationToken cancellationToken)
     {
         var user = await GetCurrentUserAsync(cancellationToken);
@@ -379,6 +429,11 @@ public sealed class ProfileController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Elimina la imagen de portada o la asociación actual. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
+    /// </summary>
+    /// <param name="cancellationToken">Entrada utilizada por RemoveCover.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<IActionResult> RemoveCover(CancellationToken cancellationToken)
     {
         var user = await GetCurrentUserAsync(cancellationToken);

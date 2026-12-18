@@ -48,6 +48,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
 
     public DbSet<AccountRecoveryAuditEvent> AccountRecoveryAuditEvents => Set<AccountRecoveryAuditEvent>();
 
+    public DbSet<AccountRecoveryVerificationChallenge> AccountRecoveryVerificationChallenges =>
+        Set<AccountRecoveryVerificationChallenge>();
+
     public DbSet<GoalParticipant> GoalParticipants => Set<GoalParticipant>();
 
     public DbSet<GoalInvitation> GoalInvitations => Set<GoalInvitation>();
@@ -56,6 +59,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
 
     public DbSet<ImageAsset> ImageAssets => Set<ImageAsset>();
 
+    /// <summary>
+    /// Registra las configuraciones relacionales declaradas en el ensamblado y aplica
+    /// la convención snake_case necesaria para los nombres de Identity en PostgreSQL.
+    /// </summary>
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -65,6 +72,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
         NormalizeRelationalNamesToSnakeCase(builder);
     }
 
+    /// <summary>
+    /// Normaliza a snake_case los nombres de tabla y columna de Identity, además
+    /// de los nombres de claves, relaciones e índices del modelo.
+    /// </summary>
     private static void NormalizeRelationalNamesToSnakeCase(ModelBuilder builder)
     {
         foreach (var entity in builder.Model.GetEntityTypes())
@@ -124,6 +135,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
         }
     }
 
+    /// <summary>
+    /// Convierte una cadena PascalCase o camelCase a snake_case sin alterar separadores existentes.
+    /// </summary>
     private static string ToSnakeCase(string input)
     {
         if (string.IsNullOrEmpty(input))

@@ -17,6 +17,13 @@ public sealed class MilestoneService : IMilestoneService
     private readonly GoalAuthorizationService _authService;
     private readonly ILogger<MilestoneService> _logger;
 
+    /// <summary>
+    /// Ejecuta la operación MilestoneService con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="db">Entrada utilizada por MilestoneService.</param>
+    /// <param name="authService">Entrada utilizada por MilestoneService.</param>
+    /// <param name="logger">Entrada utilizada por MilestoneService.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public MilestoneService(
         ApplicationDbContext db,
         GoalAuthorizationService authService,
@@ -27,6 +34,13 @@ public sealed class MilestoneService : IMilestoneService
         _logger = logger;
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetCreateContextAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="goalId">Entrada utilizada por GetCreateContextAsync.</param>
+    /// <param name="userId">Entrada utilizada por GetCreateContextAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetCreateContextAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<GoalFetchResult<CreateMilestoneViewModel>> GetCreateContextAsync(
         int goalId,
         Guid userId,
@@ -74,6 +88,13 @@ public sealed class MilestoneService : IMilestoneService
             });
     }
 
+    /// <summary>
+    /// Ejecuta la operación CreateMilestoneAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="userId">Entrada utilizada por CreateMilestoneAsync.</param>
+    /// <param name="model">Entrada utilizada por CreateMilestoneAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por CreateMilestoneAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<MilestoneOperationResult> CreateMilestoneAsync(
         Guid userId,
         CreateMilestoneViewModel model,
@@ -154,6 +175,13 @@ public sealed class MilestoneService : IMilestoneService
         }
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetMilestoneDetailsAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="milestoneId">Entrada utilizada por GetMilestoneDetailsAsync.</param>
+    /// <param name="userId">Entrada utilizada por GetMilestoneDetailsAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetMilestoneDetailsAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<GoalFetchResult<MilestoneDetailsViewModel>> GetMilestoneDetailsAsync(
         int milestoneId,
         Guid userId,
@@ -224,6 +252,13 @@ public sealed class MilestoneService : IMilestoneService
             });
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetMilestoneForEditAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="milestoneId">Entrada utilizada por GetMilestoneForEditAsync.</param>
+    /// <param name="userId">Entrada utilizada por GetMilestoneForEditAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetMilestoneForEditAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<GoalFetchResult<EditMilestoneViewModel>> GetMilestoneForEditAsync(
         int milestoneId,
         Guid userId,
@@ -283,6 +318,14 @@ public sealed class MilestoneService : IMilestoneService
             });
     }
 
+    /// <summary>
+    /// Ejecuta la operación UpdateMilestoneAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="milestoneId">Entrada utilizada por UpdateMilestoneAsync.</param>
+    /// <param name="userId">Entrada utilizada por UpdateMilestoneAsync.</param>
+    /// <param name="model">Entrada utilizada por UpdateMilestoneAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por UpdateMilestoneAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<MilestoneOperationResult> UpdateMilestoneAsync(
         int milestoneId,
         Guid userId,
@@ -370,6 +413,24 @@ public sealed class MilestoneService : IMilestoneService
         }
     }
 
+    /// <summary>
+    /// Ejecuta la operación ChangeStatusAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="milestoneId">Entrada utilizada por ChangeStatusAsync.</param>
+    /// <param name="userId">Entrada utilizada por ChangeStatusAsync.</param>
+    /// <param name="newStatus">Entrada utilizada por ChangeStatusAsync.</param>
+    /// <param name="expectedUpdatedAtTicks">Entrada utilizada por ChangeStatusAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por ChangeStatusAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
+    /// <summary>
+    /// Ejecuta la operación ChangeStatusAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="milestoneId">Entrada utilizada por ChangeStatusAsync.</param>
+    /// <param name="userId">Entrada utilizada por ChangeStatusAsync.</param>
+    /// <param name="newStatus">Entrada utilizada por ChangeStatusAsync.</param>
+    /// <param name="expectedUpdatedAtTicks">Entrada utilizada por ChangeStatusAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por ChangeStatusAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<MilestoneOperationResult> ChangeStatusAsync(
         int milestoneId,
         Guid userId,
@@ -450,6 +511,13 @@ public sealed class MilestoneService : IMilestoneService
         }
     }
 
+    /// <summary>
+    /// Ejecuta la operación GetMilestoneForDeleteAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="milestoneId">Entrada utilizada por GetMilestoneForDeleteAsync.</param>
+    /// <param name="userId">Entrada utilizada por GetMilestoneForDeleteAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por GetMilestoneForDeleteAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<GoalFetchResult<DeleteMilestoneViewModel>> GetMilestoneForDeleteAsync(
         int milestoneId,
         Guid userId,
@@ -505,6 +573,14 @@ public sealed class MilestoneService : IMilestoneService
             });
     }
 
+    /// <summary>
+    /// Ejecuta la operación DeleteMilestoneAsync con las entradas indicadas y aplica las reglas de validación y autorización de la implementación. Comprueba permisos antes de ejecutar efectos.
+    /// </summary>
+    /// <param name="milestoneId">Entrada utilizada por DeleteMilestoneAsync.</param>
+    /// <param name="userId">Entrada utilizada por DeleteMilestoneAsync.</param>
+    /// <param name="expectedUpdatedAtTicks">Entrada utilizada por DeleteMilestoneAsync.</param>
+    /// <param name="cancellationToken">Entrada utilizada por DeleteMilestoneAsync.</param>
+    /// <returns>Resultado de la operación según el estado y las reglas de la implementación.</returns>
     public async Task<MilestoneOperationResult> DeleteMilestoneAsync(
         int milestoneId,
         Guid userId,

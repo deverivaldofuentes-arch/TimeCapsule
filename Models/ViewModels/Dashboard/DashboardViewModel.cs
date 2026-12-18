@@ -2,6 +2,9 @@ using TimeCapsule.Models.Enums;
 
 namespace TimeCapsule.Models.ViewModels.Dashboard;
 
+/// <summary>
+/// Datos agregados de la pantalla principal: metas, próximos hitos, entradas recientes y cápsulas.
+/// </summary>
 public sealed class DashboardViewModel
 {
     public string DisplayName { get; set; } = string.Empty;
@@ -19,6 +22,9 @@ public sealed class DashboardViewModel
     public IReadOnlyList<DashboardCapsuleViewModel> Capsules { get; set; } = [];
 }
 
+/// <summary>
+/// Resumen de un objetivo y su progreso para el panel principal.
+/// </summary>
 public sealed class DashboardGoalViewModel
 {
     public int Id { get; set; }
@@ -32,6 +38,9 @@ public sealed class DashboardGoalViewModel
     public string? SharedJourneyName { get; set; }
 }
 
+/// <summary>
+/// Hito próximo junto con el objetivo al que pertenece.
+/// </summary>
 public sealed class DashboardMilestoneViewModel
 {
     public int Id { get; set; }
@@ -45,6 +54,9 @@ public sealed class DashboardMilestoneViewModel
     public DateOnly DueDate { get; set; }
 }
 
+/// <summary>
+/// Entrada reciente del diario presentada en el panel principal.
+/// </summary>
 public sealed class DashboardJournalEntryViewModel
 {
     public int Id { get; set; }
@@ -54,6 +66,9 @@ public sealed class DashboardJournalEntryViewModel
     public DateTimeOffset EntryDateLocal { get; set; }
 }
 
+/// <summary>
+/// Resumen de una cápsula temporal y su fecha de apertura para el panel principal.
+/// </summary>
 public sealed class DashboardCapsuleViewModel
 {
     public int Id { get; set; }

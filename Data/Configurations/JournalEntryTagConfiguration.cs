@@ -9,6 +9,9 @@ namespace TimeCapsule.Data.Configurations;
 /// </summary>
 public class JournalEntryTagConfiguration : IEntityTypeConfiguration<JournalEntryTag>
 {
+    /// <summary>
+    /// Mapea la tabla de unión con clave compuesta y eliminación en cascada desde entrada o etiqueta.
+    /// </summary>
     public void Configure(EntityTypeBuilder<JournalEntryTag> builder)
     {
         builder.ToTable("journal_entry_tags");
