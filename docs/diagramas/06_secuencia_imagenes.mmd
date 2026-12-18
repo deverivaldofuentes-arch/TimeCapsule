@@ -1,0 +1,37 @@
+sequenceDiagram
+    autonumber
+    actor U as Usuario autenticado
+    participant F as Formulario Razor
+    participant C as ProfileController / MemoryBooksController
+    participant S as ImageService
+    participant DB as ApplicationDbContext / PostgreSQL
+    participant M as MediaController
+
+    U->>F: Selecciona imagen y envía formulario
+    F->>C: POST con archivo y antiforgery
+    C->>S: Validar y procesar imagen
+    S->>S: Validar bytes, formato y dimensiones
+    alt Archivo válido
+        S->>S: Convertir imagen a WebP
+        S->>DB: Guardar ImageAsset y metadatos
+        DB-->>S: ImageAsset persistido
+        S-->>C: Identificador del activo
+        C-->>F: Confirmar actualización de perfil o portada
+    else Archivo inválido
+        S-->>C: Error de validación
+        C-->>F: Mostrar error
+    end
+
+    U->>M: Solicita /media/{guid}
+    M->>DB: Buscar ImageAsset y propietario
+    DB-->>M: Activo y metadatos
+    alt Foto/portada habilitada como pública
+        M-->>U: Devolver imagen
+    else Recurso privado
+        M->>M: Comprobar propietario autenticado
+        alt Usuario propietario
+            M-->>U: Devolver imagen
+        else Sin autorización
+            M-->>U: 404 Not Found
+        end
+    end

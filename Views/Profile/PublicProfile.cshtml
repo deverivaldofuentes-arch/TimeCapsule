@@ -1,0 +1,35 @@
+@model PublicProfileViewModel
+@{
+    ViewData["Title"] = Model.DisplayName;
+    ViewData["MobileHeaderTitle"] = Model.DisplayName;
+}
+
+<article class="tc-card tc-card-lg d-grid gap-4">
+    @if (Model.ProfileCoverImageId.HasValue)
+    {
+        <img src="/media/@Model.ProfileCoverImageId"
+             alt="Portada de @Model.DisplayName"
+             class="w-100"
+             style="height: 220px; object-fit: cover; border-radius: 12px;" />
+    }
+    <div class="d-flex flex-wrap align-items-center gap-3 px-2 px-md-4">
+        @if (Model.ProfilePhotoImageId.HasValue)
+        {
+            <img src="/media/@Model.ProfilePhotoImageId"
+                 alt="Fotografía de @Model.DisplayName"
+                 class="tc-user-avatar-lg"
+                 style="width: 96px; height: 96px; object-fit: cover; border-radius: 999px;" />
+        }
+        <div>
+            <h1 class="tc-page-title mb-1">@Model.DisplayName</h1>
+            <p class="small tc-muted-aa mb-0">@Model.PublicSlug</p>
+        </div>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Model.PublicBio))
+    {
+        <p class="font-editorial tc-reading-measure px-2 px-md-4 mb-0">@Model.PublicBio</p>
+    }
+    <p class="small tc-muted-aa px-2 px-md-4 mb-0">
+        Miembro desde @Model.JoinedAt.ToLocalTime().ToString("MMMM yyyy")
+    </p>
+</article>

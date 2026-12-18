@@ -1,0 +1,61 @@
+@{
+    ViewData["Title"] = "Inicio";
+    var displayName = User.Identity?.Name ?? "tu espacio";
+    ViewData["MobileHeaderTitle"] = $"Hola, {displayName}";
+}
+
+<header class="tc-page-header">
+    <div>
+        <h1 class="tc-page-title">Hola, @displayName</h1>
+        <p class="tc-page-subtitle">Tu archivo íntimo para metas, recuerdos y cápsulas del tiempo.</p>
+    </div>
+    <div class="tc-page-actions">
+        <button type="button" class="btn tc-icon-btn d-none d-xl-inline-flex"
+                data-tc-theme-toggle aria-label="Cambiar tema">
+            <span aria-hidden="true" data-tc-theme-icon>◐</span>
+        </button>
+        <a asp-controller="Journal" asp-action="Create" class="btn tc-btn-primary">
+            <partial name="_TcIcon" model='"pencil"' />
+            <span>Nueva entrada</span>
+        </a>
+    </div>
+</header>
+
+<section class="tc-quick-strip" aria-label="Accesos rápidos">
+    <a asp-controller="Journal" asp-action="Index" class="tc-quick-card">
+        <span class="tc-quick-icon tc-quick-icon-journal" aria-hidden="true">
+            <partial name="_TcIcon" model='"book-open"' />
+        </span>
+        <span class="d-flex flex-column">
+            <span class="fw-semibold small">Diario</span>
+            <span class="small tc-muted-aa">Memorias y línea temporal</span>
+        </span>
+    </a>
+    <a asp-controller="Goals" asp-action="Index" class="tc-quick-card">
+        <span class="tc-quick-icon tc-quick-icon-goals" aria-hidden="true">
+            <partial name="_TcIcon" model='"target"' />
+        </span>
+        <span class="d-flex flex-column">
+            <span class="fw-semibold small">Objetivos</span>
+            <span class="small tc-muted-aa">Metas e hitos</span>
+        </span>
+    </a>
+    <a asp-controller="SharedJourneys" asp-action="Index" class="tc-quick-card">
+        <span class="tc-quick-icon tc-quick-icon-shared" aria-hidden="true">
+            <partial name="_TcIcon" model='"users"' />
+        </span>
+        <span class="d-flex flex-column">
+            <span class="fw-semibold small">Compartidos</span>
+            <span class="small tc-muted-aa">Espacios colaborativos</span>
+        </span>
+    </a>
+    <a asp-controller="TimeCapsules" asp-action="Index" class="tc-quick-card">
+        <span class="tc-quick-icon tc-quick-icon-capsule" aria-hidden="true">
+            <partial name="_TcIcon" model='"hourglass"' />
+        </span>
+        <span class="d-flex flex-column">
+            <span class="fw-semibold small">Cápsulas</span>
+            <span class="small tc-muted-aa">Cartas al futuro</span>
+        </span>
+    </a>
+</section>

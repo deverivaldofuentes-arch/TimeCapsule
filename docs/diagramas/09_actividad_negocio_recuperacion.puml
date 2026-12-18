@@ -1,0 +1,50 @@
+@startuml
+title Proceso de negocio: recuperación asistida de cuenta
+
+start
+:Usuario solicita recuperación;
+:Registrar intento y solicitud;
+:Mostrar respuesta genérica;
+
+note right
+La respuesta no debe revelar
+si la cuenta existe.
+end note
+
+:Evaluar si corresponde reservar\nun código de recuperación;
+
+if (¿Código disponible y reservable?) then (Sí)
+  :Reservar código para la solicitud;
+else (No)
+  :Mantener respuesta controlada;
+endif
+
+:Administrador accede al módulo;
+:Verificar rol Admin;
+:Consultar solicitud;
+
+if (¿Requiere revisión manual?) then (Sí)
+  :Verificar que el revisor sea\nun segundo administrador;
+  if (¿Revisión permitida?) then (Sí)
+    :Registrar decisión y auditoría;
+  else (No)
+    :Bloquear revisión;
+    stop
+  endif
+else (No)
+  :Continuar según estado de solicitud;
+endif
+
+:Usuario presenta credencial temporal\ny nueva contraseña;
+:Validar vigencia, reserva y uso único;
+
+if (¿Autorización válida?) then (Sí)
+  :Actualizar contraseña mediante Identity;
+  :Marcar credencial como consumida;
+  :Registrar auditoría;
+  :Confirmar restablecimiento;
+else (No)
+  :Rechazar restablecimiento;
+endif
+stop
+@enduml

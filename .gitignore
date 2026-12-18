@@ -1,0 +1,11 @@
+bin/
+obj/
+TestResults/
+.vs/
+*.user
+*.suo
+*.cache
+*.trx
+appsettings.*.json
+
+!appsettings.Development.json

@@ -1,0 +1,40 @@
+@startuml
+title Despliegue lógico de TimeCapsule
+
+node "Dispositivo del usuario" {
+  artifact "Navegador web" as Browser
+}
+
+node "Entorno de ejecución ASP.NET Core" {
+  artifact "Aplicación TimeCapsule" as App
+  component "Middleware y rutas MVC/API" as Pipeline
+  component "Controladores y vistas Razor" as MVC
+  component "Servicios de aplicación" as Services
+  component "ASP.NET Core Identity" as Identity
+  component "EF Core / Npgsql" as EF
+  App -- Pipeline
+  Pipeline -- MVC
+  MVC -- Services
+  MVC -- Identity
+  Services -- EF
+  Identity -- EF
+}
+
+database "PostgreSQL" as DB
+
+Browser --> App : HTTPS / HTTP\nCookies y antiforgery
+EF --> DB : Npgsql
+
+note right of DB
+  Incluye tablas de dominio
+  y tablas de ASP.NET Core Identity.
+  Las imágenes WebP y algunos adjuntos
+  se almacenan en PostgreSQL.
+end note
+
+note bottom of App
+  Diagrama lógico: el inventario no identifica
+  un proveedor cloud ni una topología física
+  de producción concreta.
+end note
+@enduml

@@ -1,0 +1,97 @@
+erDiagram
+    ApplicationUser {
+        uuid Id PK
+        string UserName
+        string Email
+        string DisplayName
+        uuid ProfilePhotoImageId FK
+        uuid ProfileCoverImageId FK
+    }
+    Goal {
+        int Id PK
+        uuid OwnerId FK
+        int SharedJourneyId FK
+        string Title
+        date StartDate
+        date TargetDate
+        string Status
+        int Progress
+    }
+    GoalInvitation {
+        int Id PK
+        int GoalId FK
+        uuid InvitedByUserId FK
+        uuid InvitedUserId FK
+        string Role
+        string Status
+    }
+    Evidence {
+        int Id PK
+        int JournalEntryId FK
+        int MilestoneId FK
+        uuid UploadedByUserId FK
+        string OriginalFileName
+        long FileSize
+    }
+    AccountRecoveryRequest {
+        uuid Id PK
+        uuid RequestedUserId FK
+        uuid AssignedAdminUserId FK
+        uuid ReviewedByAdminUserId FK
+        string Status
+    }
+    AccountRecoveryCode {
+        uuid Id PK
+        uuid UserId FK
+        uuid ReservedByRequestId FK
+        string CodeHash
+    }
+    AccountRecoveryAuditEvent {
+        uuid Id PK
+        uuid RecoveryRequestId FK
+        uuid ActorUserId FK
+        uuid TargetUserId FK
+        datetime OccurredAt
+    }
+    AccountRecoveryAttempt {
+        uuid Id PK
+        string IdentifierHash
+        string IpHash
+        datetime AttemptedAt
+        string Outcome
+    }
+    ImageAsset {
+        uuid Id PK
+        uuid OwnerUserId FK
+        string Kind
+        string MimeType
+        long SizeBytes
+    }
+    SharedJourney {
+        int Id PK
+        uuid OwnerId FK
+    }
+    JournalEntry {
+        int Id PK
+    }
+    Milestone {
+        int Id PK
+        int GoalId FK
+    }
+    ApplicationUser ||--o{ Goal : owns
+    SharedJourney o|--o{ Goal : groups
+    Goal ||--o{ GoalInvitation : receives
+    ApplicationUser ||--o{ GoalInvitation : sends
+    ApplicationUser ||--o{ GoalInvitation : receives
+    ApplicationUser ||--o{ Evidence : uploads
+    JournalEntry o|--o{ Evidence : optional_evidence
+    Milestone o|--o{ Evidence : optional_evidence
+    AccountRecoveryRequest o|--o{ AccountRecoveryAuditEvent : records
+    ApplicationUser ||--o{ AccountRecoveryCode : owns
+    AccountRecoveryRequest o|--o| AccountRecoveryCode : reserves
+    ApplicationUser o|--o{ AccountRecoveryRequest : requested_user
+    ApplicationUser o|--o{ AccountRecoveryRequest : assigned_admin
+    ApplicationUser o|--o{ AccountRecoveryRequest : reviewing_admin
+    ApplicationUser o|--o{ AccountRecoveryAuditEvent : actor
+    ApplicationUser o|--o{ AccountRecoveryAuditEvent : target
+    ApplicationUser o|--o{ ImageAsset : owns

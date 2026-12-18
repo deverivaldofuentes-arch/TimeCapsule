@@ -1,0 +1,27 @@
+@model AccountRecoveryConfirmationViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Solicitud recibida";
+}
+
+<h1 id="auth-page-title" class="font-editorial fw-bold fs-3 mb-3">Solicitud registrada</h1>
+<div class="tc-alert-success mb-4 d-flex align-items-start gap-2" role="status">
+    <span class="mt-1" aria-hidden="true"><partial name="_TcIcon" model='@("circle-check")' /></span>
+    <span>Si los datos corresponden a una cuenta, la solicitud seguirá revisión administrativa. La respuesta es igual para todos los casos.</span>
+</div>
+<p class="small tc-muted-aa mb-4">
+    Conserva ambos valores. Si la solicitud coincide con una cuenta, se necesitarán después de la aprobación. Esta credencial solo se muestra ahora.
+</p>
+<div class="mb-3">
+    <label for="request-id" class="form-label fw-semibold small">Identificador de solicitud</label>
+    <input id="request-id" class="form-control tc-input" value="@Model.RequestId" readonly />
+</div>
+<div class="mb-4">
+    <label for="continuation-credential" class="form-label fw-semibold small">Credencial de continuación</label>
+    <input id="continuation-credential" class="form-control tc-input" value="@Model.ContinuationCredential" readonly />
+</div>
+<p class="small tc-muted-aa mb-4">Sin un código de recuperación válido no se crea una solicitud ni existe una vía alternativa automatizada.</p>
+<a asp-controller="Account" asp-action="Login" class="btn tc-btn-primary w-100">
+    <partial name="_TcIcon" model='@("arrow-left")' />
+    <span>Volver a iniciar sesión</span>
+</a>

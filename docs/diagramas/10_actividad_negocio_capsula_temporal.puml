@@ -1,0 +1,29 @@
+@startuml
+title Proceso de negocio: creación y apertura de cápsula temporal
+
+start
+:Usuario autenticado accede\na cápsulas temporales;
+:Crear cápsula;
+:Introducir título y contenido;
+:Definir fecha de apertura;
+:Asociar opcionalmente recorrido\ncompartido u objetivo;
+:Guardar cápsula y adjuntos;
+
+:Consultar cápsulas propias;
+
+if (¿Ya llegó la fecha de apertura?) then (Sí)
+  :Solicitar apertura;
+  :Validar propietario y fecha;
+  if (¿Cumple las reglas?) then (Sí)
+    :Registrar apertura;
+    :Establecer fecha de apertura efectiva;
+    :Mostrar contenido;
+  else (No)
+    :Denegar apertura;
+  endif
+else (No)
+  :Mantener cápsula pendiente;
+  :Mostrar fecha programada;
+endif
+stop
+@enduml

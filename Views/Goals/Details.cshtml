@@ -1,0 +1,502 @@
+@model GoalDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    ViewData["MobileHeaderTitle"] = "Detalle de meta";
+
+    string StatusLabel(GoalStatus status) => status switch
+    {
+        GoalStatus.Active => "Activo",
+        GoalStatus.Paused => "Pausado",
+        GoalStatus.Completed => "Completado",
+        _ => status.ToString()
+    };
+
+    string StatusBadgeClass(GoalStatus status) => status switch
+    {
+        GoalStatus.Active => "tc-pill-goals",
+        GoalStatus.Paused => "tc-pill-subtle",
+        GoalStatus.Completed => "tc-pill-unlocked",
+        _ => "tc-pill-goals"
+    };
+
+    string MilestoneStatusLabel(MilestoneStatus status) => status switch
+    {
+        MilestoneStatus.Pending => "Pendiente",
+        MilestoneStatus.InProgress => "En progreso",
+        MilestoneStatus.Completed => "Completado",
+        _ => status.ToString()
+    };
+
+    string MilestoneBadgeClass(MilestoneStatus status) => status switch
+    {
+        MilestoneStatus.Pending => "tc-pill-neutral",
+        MilestoneStatus.InProgress => "tc-pill-journal",
+        MilestoneStatus.Completed => "tc-pill-unlocked",
+        _ => "tc-pill-neutral"
+    };
+
+    var canCompleteInCurrentMode = Model.ProgressMode == GoalProgressMode.Automatic
+        ? Model.MilestoneCount > 0 && Model.CompletedMilestoneCount == Model.MilestoneCount
+        : Model.Progress == 100;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/goals.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/milestones.css" asp-append-version="true" />
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="small fw-semibold text-decoration-none d-inline-flex align-items-center gap-1">
+        <partial name="_TcIcon" model='"arrow-left"' />
+        <span>Volver a objetivos</span>
+    </a>
+</div>
+
+<header class="tc-page-header">
+    <div>
+        <h1 class="tc-page-title">@Model.Title</h1>
+        <p class="tc-page-subtitle tc-tabular">
+            @(Model.IsShared ? $"Objetivo compartido · {Model.SharedJourneyName}" : "Objetivo personal")
+            · @(Model.TargetDate.HasValue ? $"Meta: {Model.TargetDate.Value:dd MMM yyyy}" : "Sin fecha límite")
+            · @Model.CompletedMilestoneCount de @Model.MilestoneCount completados
+        </p>
+    </div>
+    <div class="tc-page-actions">
+        @if (Model.CanEdit)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn tc-btn-primary">
+                <partial name="_TcIcon" model='"pencil"' />
+                <span>Editar objetivo</span>
+            </a>
+        }
+        @if (Model.CanDelete)
+        {
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn tc-btn-outline" style="color: var(--tc-danger); border-color: var(--tc-danger);">
+                <partial name="_TcIcon" model='"trash-2"' />
+                <span>Retirar</span>
+            </a>
+        }
+    </div>
+</header>
+
+<section class="tc-card p-4 mb-4" aria-label="Resumen del objetivo">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-4">
+        <div class="flex-grow-1 w-100">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                @if (Model.IsShared)
+                {
+                    <span class="tc-pill tc-pill-shared">
+                        <partial name="_TcIcon" model='"users"' />
+                        <span>Compartido: @Model.SharedJourneyName</span>
+                    </span>
+                    @if (Model.CurrentUserJourneyRole.HasValue)
+                    {
+                        <span class="tc-pill tc-pill-neutral">Tu rol: @Model.CurrentUserJourneyRole.Value</span>
+                    }
+                }
+                else
+                {
+                    <span class="tc-pill tc-pill-goals">
+                        <partial name="_TcIcon" model='"target"' />
+                        <span>Objetivo personal</span>
+                    </span>
+                }
+                <span class="tc-pill @StatusBadgeClass(Model.Status)">@StatusLabel(Model.Status)</span>
+                <span class="tc-pill tc-pill-subtle">
+                    @(Model.ProgressMode == GoalProgressMode.Automatic ? "Progreso Automático" : "Progreso Manual")
+                </span>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Description))
+            {
+                <p class="font-editorial tc-muted-aa tc-reading-measure mb-3">@Model.Description</p>
+            }
+            else
+            {
+                <p class="small tc-muted-aa fst-italic mb-3">Este objetivo no tiene descripción detallada.</p>
+            }
+
+            <div class="tc-goal-progress-track mb-2" style="height: 10px;" role="progressbar" aria-valuenow="@Model.Progress" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso del objetivo">
+                <div class="tc-goal-progress-fill" data-tc-progress-bar="@Model.Progress" style="width: @Model.Progress%;"></div>
+            </div>
+            <p class="small tc-muted-aa mb-0">
+                @if (Model.ProgressMode == GoalProgressMode.Automatic)
+                {
+                    <span>Calculado automáticamente a partir de @Model.CompletedMilestoneCount de @Model.MilestoneCount hitos completados.</span>
+                }
+                else
+                {
+                    <span>Administrado manualmente. Los hitos acompañan el seguimiento sin modificar el porcentaje.</span>
+                }
+            </p>
+        </div>
+
+        <div class="tc-goal-ring align-self-center align-self-md-auto" aria-label="Porcentaje de avance: @Model.Progress%">
+            <span class="font-editorial fw-bold fs-3 tc-tabular">@Model.Progress%</span>
+            <span class="small" style="font-size: 0.6875rem;">avance</span>
+        </div>
+    </div>
+
+    <div class="tc-goal-meta-grid small tc-tabular mt-4">
+        <div class="tc-goal-meta-item">
+            <div class="tc-muted-aa mb-1">Propietario</div>
+            <div class="fw-semibold">@Model.OwnerDisplayName</div>
+        </div>
+        <div class="tc-goal-meta-item">
+            <div class="tc-muted-aa mb-1">Fecha de inicio</div>
+            <div class="fw-semibold">@Model.StartDate.ToString("dd/MM/yyyy")</div>
+        </div>
+        <div class="tc-goal-meta-item">
+            <div class="tc-muted-aa mb-1">Fecha objetivo</div>
+            <div class="fw-semibold">@(Model.TargetDate.HasValue ? Model.TargetDate.Value.ToString("dd/MM/yyyy") : "Sin definir")</div>
+        </div>
+        <div class="tc-goal-meta-item">
+            <div class="tc-muted-aa mb-1">Creado el</div>
+            <div class="fw-semibold">@Model.CreatedAt.UtcDateTime.ToString("dd/MM/yyyy HH:mm") UTC</div>
+        </div>
+        @if (Model.CompletedAt.HasValue)
+        {
+            <div class="tc-goal-meta-item">
+                <div class="tc-muted-aa mb-1">Completado el</div>
+                <div class="fw-semibold">@Model.CompletedAt.Value.UtcDateTime.ToString("dd/MM/yyyy HH:mm") UTC</div>
+            </div>
+        }
+    </div>
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <section class="tc-card p-4" aria-labelledby="milestones-heading">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                    <h2 id="milestones-heading" class="font-editorial fw-bold h5 mb-1">Gestión de hitos</h2>
+                    <p class="small tc-muted-aa mb-0 tc-tabular">
+                        @Model.CompletedMilestoneCount de @Model.MilestoneCount completados
+                    </p>
+                </div>
+                @if (Model.CanEdit)
+                {
+                    <a asp-controller="Milestones" asp-action="Create" asp-route-goalId="@Model.Id" class="btn tc-btn-primary btn-sm">
+                        <partial name="_TcIcon" model='"plus"' />
+                        <span>Agregar hito</span>
+                    </a>
+                }
+            </div>
+
+            @if (Model.Milestones.Count == 0)
+            {
+                <div class="tc-milestone-row-pending text-center py-4">
+                    <p class="fw-semibold mb-1 small">Todavía no hay hitos registrados</p>
+                    <p class="small tc-muted-aa mb-3">
+                        Divide este objetivo en pasos concretos para hacer seguimiento@(Model.ProgressMode == GoalProgressMode.Automatic ? " y calcular el progreso automáticamente" : "").
+                    </p>
+                    @if (Model.CanEdit)
+                    {
+                        <a asp-controller="Milestones" asp-action="Create" asp-route-goalId="@Model.Id" class="btn tc-btn-outline btn-sm">
+                            Crear primer hito
+                        </a>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="d-grid gap-3">
+                    @foreach (var milestone in Model.Milestones)
+                    {
+                        var isDone = milestone.Status == MilestoneStatus.Completed;
+                        <article class="@(isDone ? "tc-milestone-row-done" : "tc-milestone-row-pending")">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                                <div class="d-flex align-items-start gap-2">
+                                    <span class="mt-1" style="color: @(isDone ? "var(--tc-success-text)" : "var(--tc-text-secondary)");" aria-hidden="true">
+                                        <partial name="_TcIcon" model='@(isDone ? "circle-check" : "target")' />
+                                    </span>
+                                    <div>
+                                        <h3 class="fw-semibold mb-1" style="font-size: 0.9375rem;">
+                                            <a asp-controller="Milestones" asp-action="Details" asp-route-id="@milestone.Id" class="text-decoration-none text-reset">
+                                                @milestone.Title
+                                            </a>
+                                        </h3>
+                                        @if (!string.IsNullOrWhiteSpace(milestone.Description))
+                                        {
+                                            <p class="small tc-muted-aa mb-0">@milestone.Description</p>
+                                        }
+                                    </div>
+                                </div>
+                                <span class="tc-pill @MilestoneBadgeClass(milestone.Status)">
+                                    @MilestoneStatusLabel(milestone.Status)
+                                </span>
+                            </div>
+
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
+                                <div class="small tc-muted-aa tc-tabular">
+                                    <span>@(milestone.DueDate.HasValue ? $"Límite: {milestone.DueDate.Value:dd/MM/yyyy}" : "Sin fecha límite")</span>
+                                    @if (milestone.CompletedAt.HasValue)
+                                    {
+                                        <span class="ms-2">&middot; Completado: @milestone.CompletedAt.Value.UtcDateTime.ToString("dd/MM/yyyy") UTC</span>
+                                    }
+                                </div>
+
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a asp-controller="Milestones" asp-action="Details" asp-route-id="@milestone.Id" class="btn tc-btn-outline btn-sm">Ver</a>
+
+                                    @if (Model.CanEdit)
+                                    {
+                                        @if (milestone.Status != MilestoneStatus.Completed)
+                                        {
+                                            @if (milestone.Status == MilestoneStatus.Pending)
+                                            {
+                                                <form asp-controller="Milestones" asp-action="ChangeStatus" method="post" data-tc-milestone-form class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@milestone.Id" />
+                                                    <input type="hidden" name="newStatus" value="@MilestoneStatus.InProgress" />
+                                                    <input type="hidden" name="expectedUpdatedAtTicks" value="@milestone.UpdatedAtTicks" />
+                                                    <input type="hidden" name="returnToGoalDetails" value="true" />
+                                                    <button type="submit" class="btn tc-btn-outline btn-sm" data-tc-loading-text="Iniciando...">En progreso</button>
+                                                </form>
+                                            }
+                                            <form asp-controller="Milestones" asp-action="ChangeStatus" method="post" data-tc-milestone-form class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@milestone.Id" />
+                                                <input type="hidden" name="newStatus" value="@MilestoneStatus.Completed" />
+                                                <input type="hidden" name="expectedUpdatedAtTicks" value="@milestone.UpdatedAtTicks" />
+                                                <input type="hidden" name="returnToGoalDetails" value="true" />
+                                                <button type="submit" class="btn tc-btn-primary btn-sm" data-tc-loading-text="Completando...">Completar</button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <form asp-controller="Milestones" asp-action="ChangeStatus" method="post" data-tc-milestone-form class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@milestone.Id" />
+                                                <input type="hidden" name="newStatus" value="@MilestoneStatus.Pending" />
+                                                <input type="hidden" name="expectedUpdatedAtTicks" value="@milestone.UpdatedAtTicks" />
+                                                <input type="hidden" name="returnToGoalDetails" value="true" />
+                                                <button type="submit" class="btn tc-btn-outline btn-sm" data-tc-loading-text="Reabriendo...">Reabrir</button>
+                                            </form>
+                                        }
+
+                                        <a asp-controller="Milestones" asp-action="Edit" asp-route-id="@milestone.Id" class="btn tc-btn-outline btn-sm">Editar</a>
+                                    }
+
+                                    @if (Model.CanDelete)
+                                    {
+                                        <a asp-controller="Milestones" asp-action="Delete" asp-route-id="@milestone.Id" class="btn tc-btn-danger btn-sm">Eliminar</a>
+                                    }
+                                </div>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+
+    <div class="col-lg-4 d-grid gap-3 align-content-start">
+        <section class="tc-card p-4" aria-labelledby="progress-panel-title">
+            <h2 id="progress-panel-title" class="font-editorial fw-bold h5 mb-2">Progreso híbrido</h2>
+
+            @if (Model.ProgressMode == GoalProgressMode.Manual)
+            {
+                <p class="small tc-muted-aa mb-3">
+                    Modo <strong>Manual</strong>: el porcentaje se administra directamente entre 0% y 100%.
+                </p>
+
+                @if (Model.CanEdit)
+                {
+                    <form asp-action="UpdateProgress" method="post" data-tc-goal-form class="mb-3">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="GoalId" value="@Model.Id" />
+                        <input type="hidden" name="ExpectedUpdatedAtTicks" value="@Model.UpdatedAt.UtcTicks" />
+
+                        <div class="mb-3">
+                            <label for="goal-progress-number" class="form-label small fw-semibold">Porcentaje (%)</label>
+                            <input id="goal-progress-range" type="range" min="0" max="100" value="@Model.Progress" class="form-range mb-2" aria-label="Selector deslizante de progreso" />
+                            <input id="goal-progress-number" name="Progress" type="number" min="0" max="100" value="@Model.Progress" class="form-control tc-input tc-tabular" required />
+                        </div>
+
+                        <button type="submit" class="btn tc-btn-primary w-100" data-tc-loading-text="Actualizando...">
+                            Guardar progreso manual
+                        </button>
+                    </form>
+
+                    <form asp-action="ChangeProgressMode" method="post" data-tc-goal-form>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="progressMode" value="@GoalProgressMode.Automatic" />
+                        <input type="hidden" name="expectedUpdatedAtTicks" value="@Model.UpdatedAt.UtcTicks" />
+                        <button type="submit" class="btn tc-btn-outline w-100" data-tc-loading-text="Cambiando modo...">
+                            Cambiar a modo Automático
+                        </button>
+                    </form>
+                }
+            }
+            else
+            {
+                <div class="tc-alert-info mb-3 small">
+                    Modo <strong>Automático</strong>: el progreso (@Model.Progress%) se calcula con <code>(@Model.CompletedMilestoneCount / @Model.MilestoneCount) &times; 100</code> y no admite edición manual directa.
+                </div>
+
+                @if (Model.CanEdit)
+                {
+                    <form asp-action="ChangeProgressMode" method="post" data-tc-goal-form>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="progressMode" value="@GoalProgressMode.Manual" />
+                        <input type="hidden" name="expectedUpdatedAtTicks" value="@Model.UpdatedAt.UtcTicks" />
+                        <button type="submit" class="btn tc-btn-outline w-100" data-tc-loading-text="Cambiando modo...">
+                            Cambiar a modo Manual (conservar @Model.Progress%)
+                        </button>
+                    </form>
+                }
+            }
+        </section>
+
+        @if (Model.CanEdit)
+        {
+            <section class="tc-card p-4" aria-labelledby="status-panel-title">
+                <h2 id="status-panel-title" class="font-editorial fw-bold h5 mb-3">Cambiar estado</h2>
+                <div class="d-grid gap-2">
+                    @if (Model.Status == GoalStatus.Active)
+                    {
+                        <form asp-action="ChangeStatus" method="post" data-tc-goal-form>
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <input type="hidden" name="newStatus" value="@GoalStatus.Completed" />
+                            <input type="hidden" name="expectedUpdatedAtTicks" value="@Model.UpdatedAt.UtcTicks" />
+                            <button type="submit" class="btn tc-btn-primary w-100" disabled="@(!canCompleteInCurrentMode)" data-tc-loading-text="Completando...">
+                                Marcar como completado
+                            </button>
+                        </form>
+                        @if (!canCompleteInCurrentMode)
+                        {
+                            <p class="small tc-muted-aa mb-1">
+                                @(Model.ProgressMode == GoalProgressMode.Automatic
+                                    ? "Requiere al menos un hito y todos los hitos completados."
+                                    : "Requiere alcanzar el 100% de progreso para completar el objetivo.")
+                            </p>
+                        }
+
+                        <form asp-action="ChangeStatus" method="post" data-tc-goal-form>
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <input type="hidden" name="newStatus" value="@GoalStatus.Paused" />
+                            <input type="hidden" name="expectedUpdatedAtTicks" value="@Model.UpdatedAt.UtcTicks" />
+                            <button type="submit" class="btn tc-btn-outline w-100" data-tc-loading-text="Pausando...">
+                                Pausar objetivo
+                            </button>
+                        </form>
+                    }
+
+                    @if (Model.Status is GoalStatus.Paused or GoalStatus.Completed)
+                    {
+                        <form asp-action="ChangeStatus" method="post" data-tc-goal-form>
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <input type="hidden" name="newStatus" value="@GoalStatus.Active" />
+                            <input type="hidden" name="expectedUpdatedAtTicks" value="@Model.UpdatedAt.UtcTicks" />
+                            <button type="submit" class="btn tc-btn-outline w-100" data-tc-loading-text="Reactivando...">
+                                Reactivar objetivo
+                            </button>
+                        </form>
+                    }
+                </div>
+            </section>
+        }
+
+        <section class="tc-card p-4" aria-labelledby="relations-panel-title">
+            <h2 id="relations-panel-title" class="font-editorial fw-bold h5 mb-3">Reflexiones y registros</h2>
+            <ul class="list-unstyled small mb-3 d-grid gap-2 tc-tabular">
+                <li class="d-flex justify-content-between">
+                    <span class="tc-muted-aa">Hitos</span>
+                    <span class="fw-semibold">@Model.MilestoneCount</span>
+                </li>
+                <li class="d-flex justify-content-between">
+                    <span class="tc-muted-aa">Entradas de diario</span>
+                    <span class="fw-semibold">@Model.JournalEntryCount</span>
+                </li>
+                <li class="d-flex justify-content-between">
+                    <span class="tc-muted-aa">Cápsulas temporales</span>
+                    <span class="fw-semibold">@Model.TimeCapsuleCount</span>
+                </li>
+            </ul>
+            <a asp-controller="Journal" asp-action="Create" class="btn tc-btn-outline w-100">
+                <partial name="_TcIcon" model='"book-open"' />
+                <span>Registrar avance en diario</span>
+            </a>
+        </section>
+
+        @if (Model.IsShared)
+        {
+            <section class="tc-card p-4" aria-labelledby="goal-participants-heading">
+                <h2 id="goal-participants-heading" class="font-editorial fw-bold h5 mb-3">Participantes</h2>
+                @if (Model.Participants.Count == 0)
+                {
+                    <p class="small tc-muted-aa mb-0">Todavía no hay participantes invitados.</p>
+                }
+                else
+                {
+                    <div class="d-grid gap-2 mb-3">
+                        @foreach (var participant in Model.Participants)
+                        {
+                            <div class="tc-surface-inset p-2 d-flex justify-content-between align-items-center gap-2">
+                                <span class="small fw-semibold">@participant.DisplayName</span>
+                                <span class="tc-pill tc-pill-neutral">@participant.Role</span>
+                            </div>
+                        }
+                    </div>
+                }
+
+                @if (Model.Invitations.Count > 0)
+                {
+                    <h3 class="font-editorial fw-bold h6 mb-2">Invitaciones</h3>
+                    <div class="d-grid gap-2">
+                        @foreach (var invitation in Model.Invitations)
+                        {
+                            <div class="tc-surface-inset p-2 d-grid gap-1">
+                                <div class="d-flex justify-content-between align-items-center gap-2">
+                                    <span class="small fw-semibold">@invitation.InvitedUserName</span>
+                                    <span class="tc-pill tc-pill-neutral">@invitation.Status</span>
+                                </div>
+                                <span class="small tc-muted-aa">@invitation.Role · vence @invitation.ExpiresAt.ToLocalTime().ToString("dd/MM/yyyy")</span>
+                                @if (Model.CanEdit && invitation.Status == GoalInvitationStatus.Pending)
+                                {
+                                    <form method="post" action="/api/invitations/@invitation.Id/revoke" data-tc-goal-invitation-revoke>
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn tc-btn-outline btn-sm mt-2">Revocar</button>
+                                    </form>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/goals.js" asp-append-version="true"></script>
+    <script src="~/js/milestones.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            document.querySelectorAll('[data-tc-goal-invitation-revoke]').forEach(function (form) {
+                form.addEventListener('submit', async function (event) {
+                    event.preventDefault();
+                    var token = form.querySelector('input[name="__RequestVerificationToken"]');
+                    var response = await fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'RequestVerificationToken': token ? token.value : ''
+                        }
+                    });
+                    if (response.ok) {
+                        window.location.reload();
+                    } else {
+                        var payload = await response.json();
+                        alert(payload.error || 'No fue posible revocar la invitación.');
+                    }
+                });
+            });
+        })();
+    </script>
+}

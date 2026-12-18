@@ -1,0 +1,32 @@
+@startuml
+title Herencia identificada en TimeCapsule
+
+skinparam classAttributeIconSize 0
+
+class IdentityUser~Guid~ {
+  +Id: Guid
+  +UserName: string
+  +Email: string
+}
+
+class ApplicationUser {
+  +DisplayName: string
+  +FirstName: string
+  +LastName: string
+  +TimeZoneId: string
+  +PublicProfileEnabled: bool
+  +PublicSlug: string
+  +PublicBio: string
+  +CreatedAt: DateTimeOffset
+  +UpdatedAt: DateTimeOffset
+}
+
+IdentityUser~Guid~ <|-- ApplicationUser
+
+note right of ApplicationUser
+  Herencia real del modelo:
+  ApplicationUser deriva de
+  IdentityUser<Guid>.
+end note
+
+@enduml

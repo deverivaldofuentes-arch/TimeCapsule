@@ -1,0 +1,51 @@
+@model IReadOnlyList<MemoryBookListItemViewModel>
+@{
+    ViewData["Title"] = "Libros de recuerdos";
+    ViewData["MobileHeaderTitle"] = "Libros";
+}
+
+<header class="tc-page-header">
+    <div>
+        <h1 class="tc-page-title">Libros de recuerdos</h1>
+        <p class="tc-page-subtitle">Organiza tus entradas en diarios privados.</p>
+    </div>
+    <a asp-action="Create" class="btn tc-btn-primary">
+        <partial name="_TcIcon" model='"plus"' />
+        <span>Crear libro</span>
+    </a>
+</header>
+
+@if (Model.Count == 0)
+{
+    ViewData["EmptyStateTitle"] = "Aún no tienes libros";
+    ViewData["EmptyStateDescription"] = "Crea tu primer libro para agrupar recuerdos relacionados.";
+    ViewData["EmptyStatePrimaryText"] = "Crear libro";
+    ViewData["EmptyStatePrimaryUrl"] = Url.Action("Create");
+    ViewData["EmptyStateIcon"] = "book-open";
+    <partial name="_EmptyStatePartial" />
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var book in Model)
+        {
+            <div class="col-12 col-md-6 col-xl-4">
+                <article class="tc-card tc-card-interactive p-4 h-100 d-grid gap-3">
+                    @if (book.CoverImageId.HasValue)
+                    {
+                        <img src="/media/@book.CoverImageId"
+                             alt="Portada de @book.Title"
+                             class="w-100"
+                             style="height: 180px; object-fit: cover; border-radius: 10px;" />
+                    }
+                    <h2 class="font-editorial fw-bold h5 mb-0">@book.Title</h2>
+                    <p class="small tc-muted-aa mb-0">@(!string.IsNullOrWhiteSpace(book.Description) ? book.Description : "Sin descripción.")</p>
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                        <span class="tc-pill tc-pill-neutral">@book.EntryCount entradas</span>
+                        <a asp-action="Edit" asp-route-id="@book.Id" class="btn tc-btn-outline btn-sm">Editar</a>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}

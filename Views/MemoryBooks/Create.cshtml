@@ -1,0 +1,35 @@
+@model MemoryBookFormViewModel
+@{
+    ViewData["Title"] = "Crear libro";
+}
+
+<header class="tc-page-header">
+    <div>
+        <h1 class="tc-page-title">Crear libro de recuerdos</h1>
+        <p class="tc-page-subtitle">Agrupa entradas relacionadas en un diario privado.</p>
+    </div>
+</header>
+
+<div class="tc-card p-4 p-md-5">
+    <form asp-action="Create" method="post" class="d-grid gap-3">
+        @Html.AntiForgeryToken()
+        <div>
+            <label asp-for="Title" class="form-label fw-semibold small"></label>
+            <input asp-for="Title" class="form-control tc-input" />
+            <span asp-validation-for="Title"></span>
+        </div>
+        <div>
+            <label asp-for="Description" class="form-label fw-semibold small"></label>
+            <textarea asp-for="Description" rows="4" class="form-control tc-input"></textarea>
+            <span asp-validation-for="Description"></span>
+        </div>
+        <div class="d-flex flex-wrap justify-content-end gap-2">
+            <a asp-action="Index" class="btn tc-btn-outline">Cancelar</a>
+            <button type="submit" class="btn tc-btn-primary">Crear libro</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

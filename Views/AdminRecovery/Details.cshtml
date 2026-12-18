@@ -1,0 +1,113 @@
+@model AccountRecoveryAdminDetailsViewModel
+@{
+    ViewData["Title"] = "Detalle de recuperación";
+    ViewData["MobileHeaderTitle"] = "Recuperación";
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="small fw-semibold text-decoration-none d-inline-flex align-items-center gap-1">
+        <partial name="_TcIcon" model='@("arrow-left")' />
+        <span>Volver a solicitudes</span>
+    </a>
+</div>
+
+<header class="tc-page-header">
+    <div>
+        <h1 class="tc-page-title">Solicitud de recuperación</h1>
+        <p class="tc-page-subtitle tc-tabular">Solicitada el @Model.RequestedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+    </div>
+</header>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-7 d-grid gap-4">
+        <section class="tc-card p-4 d-grid gap-3">
+            <h2 class="font-editorial fw-bold h5 mb-0">Identificación</h2>
+            <div class="tc-surface-inset p-3">
+                <p class="fw-semibold mb-1">@Model.FullName</p>
+                <p class="small tc-muted-aa mb-1">Usuario: @Model.UserName · Correo: @Model.Email</p>
+                <p class="small tc-muted-aa mb-1">Teléfono registrado: @Model.MaskedPhone</p>
+                <p class="small tc-muted-aa mb-1">Correo confirmado: @(Model.EmailConfirmed ? "Sí" : "No") · Teléfono confirmado: @(Model.PhoneNumberConfirmed ? "Sí" : "No")</p>
+                @if (Model.AccountCreatedAt.HasValue)
+                {
+                    <p class="small tc-muted-aa mb-1">Cuenta creada: @Model.AccountCreatedAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+                }
+                <p class="small tc-muted-aa mb-0">Bloqueo vigente: @(Model.LockoutEnd > DateTimeOffset.UtcNow ? Model.LockoutEnd.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm") : "No")</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="tc-pill tc-pill-neutral">Estado: @Model.Status</span>
+                <span class="tc-pill tc-pill-neutral">Código: @Model.RecoveryCodeState</span>
+            </div>
+            @if (!Model.PhoneNumberConfirmed)
+            {
+                <div class="tc-alert-warning small mb-0" role="status">El teléfono no está confirmado. No se envió un SMS; considérelo solo como coincidencia de datos, no como prueba de posesión.</div>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.ReviewJustification))
+            {
+                <p class="small tc-muted-aa mb-0">Justificación: @Model.ReviewJustification</p>
+            }
+        </section>
+
+        @if (Model.Status is AccountRecoveryStatus.Pending or AccountRecoveryStatus.ManualReview)
+        {
+            <section class="tc-card p-4 d-grid gap-3">
+                <h2 class="font-editorial fw-bold h5 mb-0">Revisión administrativa</h2>
+                @if (Model.TokenExpiresAt.HasValue)
+                {
+                    <p class="small tc-muted-aa mb-0">La credencial vence el @Model.TokenExpiresAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm").</p>
+                }
+                @if (Model.Status == AccountRecoveryStatus.ManualReview)
+                {
+                    <div class="tc-alert-warning small mb-0" role="status">La aprobación requiere un segundo administrador.</div>
+                }
+                <form asp-action="Approve" asp-route-id="@Model.Id" method="post" class="d-grid gap-2">
+                    @Html.AntiForgeryToken()
+                    <label for="approval-justification" class="form-label fw-semibold small">Motivo de aprobación</label>
+                    <textarea id="approval-justification" name="justification" rows="2" class="form-control tc-input" maxlength="500" required></textarea>
+                    <p class="small tc-muted-aa mb-0">No incluyas códigos, credenciales ni contraseñas en las notas.</p>
+                    <button type="submit" class="btn tc-btn-primary">Aprobar solicitud</button>
+                </form>
+                @if (Model.Status == AccountRecoveryStatus.Pending)
+                {
+                    <form asp-action="ManualReview" asp-route-id="@Model.Id" method="post" class="d-grid gap-2">
+                        @Html.AntiForgeryToken()
+                        <label for="manual-review-justification" class="form-label fw-semibold small">Motivo de revisión por dos administradores</label>
+                        <textarea id="manual-review-justification" name="justification" rows="2" class="form-control tc-input" maxlength="500" required></textarea>
+                        <button type="submit" class="btn tc-btn-outline">Solicitar segundo revisor</button>
+                    </form>
+                }
+                <form asp-action="Reject" asp-route-id="@Model.Id" method="post" class="d-grid gap-2">
+                    @Html.AntiForgeryToken()
+                    <label for="reason" class="form-label fw-semibold small">Motivo de rechazo</label>
+                    <textarea id="reason" name="reason" rows="3" class="form-control tc-input" maxlength="500" required></textarea>
+                    <button type="submit" class="btn tc-btn-outline">Rechazar solicitud</button>
+                </form>
+            </section>
+        }
+    </div>
+
+    <aside class="col-12 col-lg-5">
+        <section class="tc-card p-4">
+            <h2 class="font-editorial fw-bold h5 mb-3">Historial de auditoría</h2>
+            @if (Model.AuditEvents.Count == 0)
+            {
+                <p class="small tc-muted-aa mb-0">Sin eventos registrados.</p>
+            }
+            else
+            {
+                <div class="d-grid gap-2">
+                    @foreach (var audit in Model.AuditEvents)
+                    {
+                        <div class="tc-surface-inset p-3">
+                            <p class="fw-semibold small mb-1">@audit.Action · @audit.Outcome</p>
+                            <p class="small tc-muted-aa mb-0">@audit.OccurredAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")@if (!string.IsNullOrWhiteSpace(audit.ActorName)) { <span> · @audit.ActorName</span> }</p>
+                            @if (!string.IsNullOrWhiteSpace(audit.Details))
+                            {
+                                <p class="small mb-0 mt-1">@audit.Details</p>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    </aside>
+</div>

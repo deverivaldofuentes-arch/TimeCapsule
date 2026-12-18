@@ -1,0 +1,45 @@
+sequenceDiagram
+    autonumber
+    actor U as Usuario
+    participant C as AccountRecoveryController
+    participant S as AccountRecoveryService
+    participant R as RecoveryCodeService
+    participant DB as ApplicationDbContext / PostgreSQL
+    actor A as Administrador
+    participant I as ASP.NET Core Identity
+
+    U->>C: Solicita recuperación
+    C->>S: Procesar solicitud
+    S->>DB: Registrar intento y solicitud
+    Note over C,S: Respuesta genérica; no revelar si la cuenta existe.
+    S->>R: Reservar código de recuperación
+    R->>DB: Consultar y reservar código
+    DB-->>R: Resultado de reserva
+    R-->>S: Código reservado / resultado
+    S-->>C: Resultado controlado
+    C-->>U: Confirmación genérica
+
+    A->>C: Accede a revisión administrativa
+    Note over A,C: La ruta administrativa requiere rol Admin.
+    C->>S: Revisar solicitud
+    S->>DB: Validar estado, actor y reglas
+    DB-->>S: Datos de solicitud
+    Note over S,DB: La revisión manual requiere un segundo administrador.
+    S->>DB: Guardar revisión y evento de auditoría
+    S-->>C: Decisión registrada
+    C-->>A: Resultado de revisión
+
+    U->>C: Envía credencial temporal y nueva contraseña
+    C->>S: Validar autorización de restablecimiento
+    S->>DB: Verificar vigencia, reserva y uso único
+    DB-->>S: Resultado de validación
+    alt Autorización válida
+        S->>I: Restablecer contraseña con Identity
+        I-->>S: Resultado de actualización
+        S->>DB: Marcar credencial consumida y auditar
+        S-->>C: Restablecimiento completado
+        C-->>U: Confirmación
+    else Credencial inválida, vencida o reutilizada
+        S-->>C: Rechazar operación
+        C-->>U: Error controlado
+    end

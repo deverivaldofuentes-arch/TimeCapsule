@@ -1,0 +1,25 @@
+@model RecoveryCodesViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Códigos de recuperación";
+    var codeText = string.Join(Environment.NewLine, Model.Codes);
+    var continueUrl = Url.IsLocalUrl(Model.ReturnUrl)
+        ? Model.ReturnUrl
+        : Url.Action("Index", "Home");
+}
+
+<h1 id="auth-page-title" class="font-editorial fw-bold fs-3 mb-3">Guarda tus códigos de recuperación</h1>
+<div class="tc-alert-warning mb-3" role="alert">
+    Estos códigos se muestran una sola vez. Cada código permite una recuperación y debe guardarse fuera de TimeCapsule.
+</div>
+<label for="recovery-codes" class="form-label fw-semibold small">Tus 10 códigos</label>
+<textarea id="recovery-codes" class="form-control tc-input mb-3" rows="11" readonly aria-describedby="recovery-code-help">@codeText</textarea>
+<p id="recovery-code-help" class="small tc-muted-aa">No los compartas. TimeCapsule almacena únicamente hashes y no puede volver a mostrarlos.</p>
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <button id="copy-recovery-codes" type="button" class="btn tc-btn-outline">Copiar códigos</button>
+    <button id="download-recovery-codes" type="button" class="btn tc-btn-outline">Descargar archivo</button>
+</div>
+<p id="recovery-code-status" class="small tc-muted-aa" role="status" aria-live="polite"></p>
+<a href="@continueUrl" class="btn tc-btn-primary w-100">Ya los guardé, continuar</a>
+
+<script src="~/js/recovery-codes.js" asp-append-version="true"></script>

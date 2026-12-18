@@ -1,0 +1,43 @@
+sequenceDiagram
+    autonumber
+    actor O as Propietario / Editor autorizado
+    participant UI as Vista / cliente web
+    participant C as GoalInvitationsController o SharedJourneysController
+    participant AUTH as Servicio de autorización
+    participant S as GoalInvitationService / SharedJourneyService
+    participant DB as ApplicationDbContext / PostgreSQL
+    actor D as Destinatario
+
+    O->>UI: Selecciona usuario y rol
+    UI->>C: POST de creación de invitación
+    Note over UI,C: Requiere autenticación y antiforgery.
+    C->>AUTH: Comprobar permiso del emisor
+    AUTH->>DB: Consultar propietario, miembro y permisos
+    DB-->>AUTH: Resultado
+    AUTH-->>C: Autorizado / denegado
+    alt Emisor autorizado
+        C->>S: Crear invitación
+        S->>DB: Guardar invitación pendiente
+        DB-->>S: Invitación persistida
+        S-->>C: Invitación creada
+        C-->>UI: Confirmación
+    else Emisor no autorizado
+        C-->>UI: Rechazar operación
+    end
+
+    D->>UI: Abre invitación y elige aceptar o rechazar
+    UI->>C: POST de respuesta autenticada
+    C->>S: Procesar respuesta
+    S->>DB: Verificar destinatario, estado y expiración
+    DB-->>S: Resultado
+    alt Invitación válida y aceptada
+        S->>DB: Crear GoalParticipant o SharedJourneyMember con rol
+        S->>DB: Actualizar estado de invitación
+        DB-->>S: Cambios guardados
+        S-->>C: Aceptación completada
+        C-->>UI: Confirmación
+    else Rechazada, vencida o no autorizada
+        S->>DB: Actualizar estado si corresponde
+        S-->>C: Resultado controlado
+        C-->>UI: Mostrar resultado
+    end

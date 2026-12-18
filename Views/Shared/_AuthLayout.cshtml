@@ -1,0 +1,93 @@
+@{
+    var authQuote = ViewData["AuthQuote"] as string
+        ?? "«Los recuerdos que escribimos hoy son las cartas que nuestro yo futuro agradecerá encontrar mañana.»";
+    var authQuoteCap = ViewData["AuthQuoteCap"] as string
+        ?? "Diario personal · Hitos compartidos · Cápsulas selladas en el tiempo";
+}
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - TimeCapsule</title>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('tc-theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var theme = (saved === 'dark' || saved === 'light') ? saved : (prefersDark ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-bs-theme', theme);
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/timecapsule-theme.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="tc-auth-shell">
+        <button type="button" class="btn tc-theme-toggle tc-auth-theme-toggle tc-touch-target"
+                data-tc-theme-toggle aria-label="Cambiar tema">
+            <span aria-hidden="true" data-tc-theme-icon>◐</span>
+            <span data-tc-theme-label class="d-none d-sm-inline">Tema claro</span>
+        </button>
+
+        <aside class="tc-auth-aside d-none d-lg-flex" aria-label="Presentación editorial de TimeCapsule">
+            <div>
+                <a class="tc-brand-mark" asp-controller="Account" asp-action="Login">
+                    <span class="tc-wax-badge" aria-hidden="true">
+                        <partial name="_TcIcon" model='"hourglass"' />
+                    </span>
+                    <span class="font-editorial fw-bold fs-4">TimeCapsule</span>
+                </a>
+            </div>
+
+            <div class="tc-auth-quote d-grid gap-3">
+                <div>
+                    <span class="tc-pill tc-pill-journal">
+                        <partial name="_TcIcon" model='"sparkles"' />
+                        <span>Cuaderno de memoria y propósito</span>
+                    </span>
+                </div>
+                <p class="tc-auth-quote-text mb-0">
+                    @authQuote
+                </p>
+                <hr class="tc-divider my-1" />
+                <span class="small tc-muted-aa">@authQuoteCap</span>
+            </div>
+
+            <p class="small tc-muted-aa mb-0">
+                ASP.NET Core Identity · Datos cifrados y privados por defecto
+            </p>
+        </aside>
+
+        <main class="tc-auth-main" role="main">
+            <div class="d-lg-none mb-4">
+                <a class="tc-brand-mark" asp-controller="Account" asp-action="Login">
+                    <span class="tc-wax-badge tc-wax-badge-sm" aria-hidden="true">
+                        <partial name="_TcIcon" model='"hourglass"' />
+                    </span>
+                    <span class="font-editorial fw-bold fs-4">TimeCapsule</span>
+                </a>
+            </div>
+
+            <section class="tc-card tc-auth-card" aria-labelledby="auth-page-title">
+                @RenderBody()
+            </section>
+
+            <footer class="mt-4 text-center small tc-muted-aa">
+                &copy; @DateTime.UtcNow.Year TimeCapsule &middot;
+                <a asp-controller="Home" asp-action="Privacy" class="text-decoration-none">Privacidad</a>
+            </footer>
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/auth.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

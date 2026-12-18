@@ -1,0 +1,38 @@
+@startuml
+title Proceso de negocio: invitar a un usuario a un objetivo
+
+start
+:Propietario o usuario autorizado\nselecciona un objetivo;
+:Selecciona usuario destinatario\ny rol de invitación;
+
+:Enviar solicitud autenticada;
+:Validar antiforgery;
+:Comprobar permisos del emisor;
+
+if (¿Tiene permiso para invitar?) then (Sí)
+  :Validar destinatario y rol;
+  :Crear invitación pendiente;
+  :Guardar invitación en PostgreSQL;
+  :Informar que la invitación fue creada;
+
+  :Destinatario consulta sus invitaciones;
+  :Selecciona aceptar o rechazar;
+  :Validar destinatario, estado\ny vigencia;
+
+  if (¿Invitación válida?) then (Sí)
+    if (¿Acepta?) then (Sí)
+      :Crear participación en el objetivo\ncon rol autorizado;
+      :Actualizar estado de invitación;
+      :Confirmar incorporación;
+    else (No)
+      :Registrar rechazo;
+      :Informar resultado;
+    endif
+  else (No)
+    :Rechazar acción por estado,\nexpiración o falta de autorización;
+  endif
+else (No)
+  :Rechazar operación;
+endif
+stop
+@enduml

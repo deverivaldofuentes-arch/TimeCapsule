@@ -1,0 +1,34 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+    ViewData["MobileHeaderTitle"] = "Error";
+}
+
+<div class="py-4">
+    <section class="tc-card tc-fault-card d-grid gap-3">
+        <div class="tc-fault-icon" style="background-color: var(--tc-accent-soft); color: var(--tc-accent-interactive);" aria-hidden="true">
+            <partial name="_TcIcon" model='"compass"' />
+        </div>
+        <div>
+            <span class="tc-pill tc-pill-journal">Estado del sistema</span>
+        </div>
+        <h1 class="font-editorial fw-bold h3 mb-0">Algo no salió como esperábamos</h1>
+        <p class="small tc-muted-aa mb-0">
+            No pudimos completar tu solicitud en este momento. Puedes volver a tu espacio principal sin perder tu sesión.
+        </p>
+
+        @if (Model.ShowRequestId)
+        {
+            <p class="small tc-muted-aa tc-tabular mb-0">
+                <strong>Referencia:</strong> <code>@Model.RequestId</code>
+            </p>
+        }
+
+        <div class="pt-2">
+            <a asp-controller="Dashboard" asp-action="Index" class="btn tc-btn-primary">
+                <partial name="_TcIcon" model='"arrow-left"' />
+                <span>Volver al inicio</span>
+            </a>
+        </div>
+    </section>
+</div>

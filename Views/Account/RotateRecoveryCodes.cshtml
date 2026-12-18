@@ -1,0 +1,25 @@
+@model RotateRecoveryCodesViewModel
+@{
+    ViewData["Title"] = "Rotar códigos de recuperación";
+    ViewData["MobileHeaderTitle"] = "Códigos de recuperación";
+}
+
+<header class="tc-page-header">
+    <div>
+        <h1 class="tc-page-title">Rotar códigos de recuperación</h1>
+        <p class="tc-page-subtitle">Los códigos anteriores se revocarán. Los nuevos se mostrarán una sola vez.</p>
+    </div>
+</header>
+
+<section class="tc-card p-4">
+    <form asp-action="RotateRecoveryCodes" method="post" class="d-grid gap-3">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="tc-alert-danger" role="alert"></div>
+        <div>
+            <label asp-for="CurrentPassword" class="form-label fw-semibold small"></label>
+            <input asp-for="CurrentPassword" class="form-control tc-input" autocomplete="current-password" />
+            <span asp-validation-for="CurrentPassword"></span>
+        </div>
+        <button type="submit" class="btn tc-btn-primary">Generar códigos nuevos</button>
+    </form>
+</section>

@@ -1,0 +1,89 @@
+@model RegisterViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Crear cuenta";
+    ViewData["AuthQuote"] = "«Cada gran historia empieza con una página en blanco y una fecha marcada en el calendario.»";
+    ViewData["AuthQuoteCap"] = "Cuenta local · Sin mensajes externos · Tu legado es tuyo";
+}
+
+<h1 id="auth-page-title" class="font-editorial fw-bold mb-1" style="font-size: 1.625rem;">Crea tu TimeCapsule</h1>
+<p class="tc-muted-aa small mb-4">Comienza un archivo íntimo de experiencias, metas y cápsulas futuras.</p>
+
+@if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+{
+    <div class="tc-alert-danger mb-3 d-flex align-items-start gap-2" role="alert">
+        <span class="mt-1" aria-hidden="true"><partial name="_TcIcon" model='"circle-alert"' /></span>
+        <div asp-validation-summary="ModelOnly" class="flex-grow-1"></div>
+    </div>
+}
+
+<form asp-action="Register" method="post" data-tc-auth-form novalidate>
+    @Html.AntiForgeryToken()
+    <input asp-for="ReturnUrl" type="hidden" />
+
+    <div class="mb-3">
+        <label asp-for="DisplayName" class="form-label fw-semibold small">Nombre completo *</label>
+        <input asp-for="DisplayName" class="form-control tc-input" autocomplete="name" placeholder="Tu nombre o seudónimo" />
+        <span asp-validation-for="DisplayName"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="UserName" class="form-label fw-semibold small"></label>
+        <input asp-for="UserName" class="form-control tc-input" autocomplete="username" placeholder="tu.usuario" />
+        <span asp-validation-for="UserName"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label fw-semibold small">Correo electrónico *</label>
+        <input asp-for="Email" class="form-control tc-input" autocomplete="email" inputmode="email" placeholder="nombre@ejemplo.com" />
+        <span asp-validation-for="Email"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="PhoneNumber" class="form-label fw-semibold small"></label>
+        <input asp-for="PhoneNumber" class="form-control tc-input" autocomplete="tel" inputmode="tel" placeholder="+59170000000" />
+        <span asp-validation-for="PhoneNumber"></span>
+        <div class="form-text small tc-muted-aa">El registro no confirma el teléfono; se usa junto con un código de recuperación cuando solicitas ayuda.</div>
+    </div>
+
+    <div class="mb-3">
+        <label for="register-password" class="form-label fw-semibold small">Contraseña *</label>
+        <div class="input-group">
+            <input asp-for="Password" id="register-password" class="form-control tc-input" autocomplete="new-password" aria-describedby="password-requirements" />
+            <button type="button" class="btn tc-toggle-password" data-tc-toggle-password="register-password" aria-pressed="false">
+                Mostrar
+            </button>
+        </div>
+        <div id="password-requirements" class="form-text small tc-muted-aa">
+            Mínimo 8 caracteres, incluyendo mayúscula, minúscula, número y símbolo.
+        </div>
+        <span asp-validation-for="Password"></span>
+    </div>
+
+    <div class="mb-4">
+        <label for="register-confirm-password" class="form-label fw-semibold small">Confirmar contraseña *</label>
+        <div class="input-group">
+            <input asp-for="ConfirmPassword" id="register-confirm-password" class="form-control tc-input" autocomplete="new-password" />
+            <button type="button" class="btn tc-toggle-password" data-tc-toggle-password="register-confirm-password" aria-pressed="false">
+                Mostrar
+            </button>
+        </div>
+        <span asp-validation-for="ConfirmPassword"></span>
+    </div>
+
+    <button type="submit" class="btn tc-btn-primary w-100 mb-3" data-tc-loading-text="Creando cuenta...">
+        <partial name="_TcIcon" model='"sparkles"' />
+        <span>Crear mi cuenta</span>
+    </button>
+</form>
+
+<hr class="tc-divider my-3" />
+
+<p class="text-center small tc-muted-aa mb-0">
+    ¿Ya tienes cuenta?
+    <a asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl" class="fw-semibold text-decoration-none">Iniciar sesión</a>
+</p>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,58 @@
+@model AccountRecoveryAdminListViewModel
+@{
+    ViewData["Title"] = "Recuperación de cuentas";
+    ViewData["MobileHeaderTitle"] = "Recuperación";
+}
+
+<header class="tc-page-header">
+    <div>
+        <h1 class="tc-page-title">Recuperación de cuentas</h1>
+        <p class="tc-page-subtitle">Solicitudes con código de recuperación y revisión administrativa.</p>
+    </div>
+</header>
+
+<section class="tc-card p-4 mb-4">
+    <h2 class="font-editorial fw-bold h5 mb-3">Solicitudes pendientes (@Model.Pending.Count)</h2>
+    @if (Model.Pending.Count == 0)
+    {
+        <p class="small tc-muted-aa mb-0">No hay solicitudes pendientes.</p>
+    }
+    else
+    {
+        <div class="d-grid gap-2">
+            @foreach (var item in Model.Pending)
+            {
+                <article class="tc-surface-inset p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <p class="fw-semibold small mb-1">@item.AccountLabel</p>
+                        <p class="small tc-muted-aa mb-0">@item.MaskedPhone · @item.RequestedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+                    </div>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn tc-btn-outline btn-sm">Revisar</a>
+                </article>
+            }
+        </div>
+    }
+</section>
+
+<section class="tc-card p-4">
+    <h2 class="font-editorial fw-bold h5 mb-3">Historial reciente</h2>
+    @if (Model.History.Count == 0)
+    {
+        <p class="small tc-muted-aa mb-0">Todavía no hay solicitudes procesadas.</p>
+    }
+    else
+    {
+        <div class="d-grid gap-2">
+            @foreach (var item in Model.History)
+            {
+                <article class="tc-surface-inset p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <p class="fw-semibold small mb-1">@item.AccountLabel</p>
+                        <p class="small tc-muted-aa mb-0">@item.Status · @item.UpdatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+                    </div>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn tc-btn-outline btn-sm">Ver historial</a>
+                </article>
+            }
+        </div>
+    }
+</section>

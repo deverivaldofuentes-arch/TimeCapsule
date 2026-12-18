@@ -1,0 +1,53 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Visitante" as Visitor
+actor "Usuario autenticado" as User
+actor "Administrador (Admin)" as Admin
+Admin --|> User
+
+rectangle "TimeCapsule" {
+  usecase "Registrarse" as UC_Register
+  usecase "Iniciar sesión" as UC_Login
+  usecase "Solicitar recuperación\nde cuenta" as UC_Recovery
+  usecase "Consultar inicio y\nprivacidad" as UC_PublicInfo
+  usecase "Consultar perfil\npúblico" as UC_PublicProfile
+
+  usecase "Consultar dashboard" as UC_Dashboard
+  usecase "Gestionar perfil" as UC_Profile
+  usecase "Gestionar objetivos" as UC_Goals
+  usecase "Gestionar hitos" as UC_Milestones
+  usecase "Gestionar invitaciones\na objetivos" as UC_GoalInvites
+  usecase "Gestionar diario\ny etiquetas" as UC_Journal
+  usecase "Gestionar recorridos\ncompartidos" as UC_Journeys
+  usecase "Gestionar invitaciones\na recorridos" as UC_JourneyInvites
+  usecase "Gestionar libros\nde recuerdos" as UC_Books
+  usecase "Gestionar cápsulas\ntemporales" as UC_Capsules
+  usecase "Consultar medios" as UC_Media
+  usecase "Buscar usuarios" as UC_SearchUsers
+
+  usecase "Revisar solicitudes\nde recuperación" as UC_AdminRecovery
+}
+
+Visitor --> UC_Register
+Visitor --> UC_Login
+Visitor --> UC_Recovery
+Visitor --> UC_PublicInfo
+Visitor --> UC_PublicProfile
+
+User --> UC_Dashboard
+User --> UC_Profile
+User --> UC_Goals
+User --> UC_Milestones
+User --> UC_GoalInvites
+User --> UC_Journal
+User --> UC_Journeys
+User --> UC_JourneyInvites
+User --> UC_Books
+User --> UC_Capsules
+User --> UC_Media
+User --> UC_SearchUsers
+
+Admin --> UC_AdminRecovery
+@enduml

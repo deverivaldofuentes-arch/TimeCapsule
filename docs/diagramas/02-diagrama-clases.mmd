@@ -1,0 +1,85 @@
+classDiagram
+ direction LR
+
+ namespace Identity {
+   class IdentityUser~Guid~ {
+     <<ASP.NET Core Identity>>
+   }
+   class ApplicationUser {
+     <<Entity>>
+   }
+   ApplicationUser --|> IdentityUser~Guid~ : hereda
+ }
+
+ namespace AccountRecovery {
+   class AccountRecoveryRequest {
+     <<Entity>>
+   }
+   ApplicationUser "1" --> "0..*" AccountRecoveryRequest : solicita
+ }
+
+ namespace Goals {
+   class Goal {
+     <<Entity>>
+   }
+   class Milestone {
+     <<Entity>>
+   }
+   class GoalInvitation {
+     <<Entity>>
+   }
+   class GoalParticipant {
+     <<Entity>>
+   }
+   ApplicationUser "1" --> "0..*" Goal : propietario
+   Goal "1" --> "0..*" Milestone : contiene
+   Goal "1" --> "0..*" GoalInvitation : recibe
+   Goal "1" --> "0..*" GoalParticipant : tiene participantes
+   ApplicationUser "1" --> "0..*" GoalInvitation : invita / recibe
+   ApplicationUser "1" --> "0..*" GoalParticipant : participa
+   GoalInvitation ..> GoalParticipant : aceptación crea
+ }
+
+ namespace SharedJourneys {
+   class SharedJourney {
+     <<Entity>>
+   }
+   class SharedJourneyMember {
+     <<Entity>>
+   }
+   ApplicationUser "1" --> "0..*" SharedJourney : propietario
+   SharedJourney "1" --> "0..*" SharedJourneyMember : contiene
+   ApplicationUser "1" --> "0..*" SharedJourneyMember : pertenece
+ }
+
+ namespace Memories {
+   class JournalEntry {
+     <<Entity>>
+   }
+   class MemoryBook {
+     <<Entity>>
+   }
+   class ImageAsset {
+     <<Entity>>
+   }
+   ApplicationUser "1" --> "0..*" JournalEntry : autor
+   ApplicationUser "1" --> "0..*" MemoryBook : propietario
+   MemoryBook "0..1" --> "0..*" ImageAsset : imágenes asociadas
+ }
+
+ namespace TimeCapsules {
+   class TimeCapsule {
+     <<Entity>>
+   }
+   ApplicationUser "1" --> "0..*" TimeCapsule : creador
+ }
+
+ %% Asociaciones de contexto del dominio descritas en la especificación funcional.
+ Goal "0..1" <-- "0..*" JournalEntry : objetivo opcional
+ SharedJourney "0..1" <-- "0..*" JournalEntry : recorrido opcional
+ Goal "0..1" <-- "0..*" TimeCapsule : objetivo opcional
+ SharedJourney "0..1" <-- "0..*" TimeCapsule : recorrido opcional
+
+ note for ApplicationUser "Extiende IdentityUser<Guid>.\nEs la única herencia de entidad confirmada en el inventario consultado."
+ note for GoalInvitation "Al aceptar una invitación se registra un GoalParticipant."
+ note for TimeCapsule "El contenido permanece protegido hasta que se cumple OpeningDate."

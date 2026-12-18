@@ -1,0 +1,27 @@
+flowchart TB
+    Browser["Navegador / Vistas Razor"]
+    subgraph App["Aplicación ASP.NET Core MVC"]
+        Middleware["Middleware HTTP<br/>Autenticación · Autorización<br/>Antiforgery · Rate limiting · CSP"]
+        Routing["Rutas MVC / API"]
+        Controllers["15 Controladores"]
+        Views["51 Vistas Razor"]
+        Services["Servicios de aplicación<br/>Reglas de negocio"]
+        Identity["ASP.NET Core Identity"]
+        Context["ApplicationDbContext / EF Core"]
+        Media["MediaController"]
+        Image["ImageService"]
+    end
+    DB[("PostgreSQL<br/>26 tablas mapeadas")]
+    Browser -->|"HTTP · cookies · antiforgery"| Middleware
+    Middleware --> Routing
+    Routing --> Controllers
+    Controllers --> Views
+    Controllers --> Services
+    Controllers --> Identity
+    Services --> Identity
+    Services --> Context
+    Identity --> Context
+    Controllers --> Media
+    Media --> Image
+    Image --> Context
+    Context -->|"Npgsql"| DB
