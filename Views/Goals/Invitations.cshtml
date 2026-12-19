@@ -1,0 +1,128 @@
+@model IReadOnlyList<TimeCapsule.Models.ViewModels.Goals.GoalInvitationViewModel>
+@using TimeCapsule.Models.Enums
+@{
+    ViewData["Title"] = "Invitaciones recibidas";
+    ViewData["MobileHeaderTitle"] = "Invitaciones";
+
+    string RoleLabel(GoalParticipantRole role) => role switch
+    {
+        GoalParticipantRole.Editor => "Editor",
+        GoalParticipantRole.Reader => "Reader",
+        _ => role.ToString()
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/goals.css" asp-append-version="true" />
+}
+
+<header class="tc-page-header">
+    <div>
+        <h1 class="tc-page-title">Invitaciones recibidas</h1>
+        <p class="tc-page-subtitle">Solicitudes pendientes para colaborar en objetivos compartidos.</p>
+    </div>
+    <a asp-action="Index" class="btn tc-btn-outline">
+        <partial name="_TcIcon" model='"arrow-left"' />
+        <span>Volver a objetivos</span>
+    </a>
+</header>
+
+@Html.AntiForgeryToken()
+
+@{
+    var pending = Model.Where(i => i.Status == GoalInvitationStatus.Pending).ToList();
+}
+
+@if (pending.Count == 0)
+{
+    ViewData["EmptyStateTitle"] = "No tienes invitaciones pendientes";
+    ViewData["EmptyStateDescription"] = "Cuando alguien te invite a colaborar en un objetivo compartido, la solicitud aparecerá aquí.";
+    ViewData["EmptyStatePrimaryText"] = "Ver objetivos";
+    ViewData["EmptyStatePrimaryUrl"] = Url.Action("Index");
+    ViewData["EmptyStateIcon"] = "users";
+    <partial name="_EmptyStatePartial" />
+}
+else
+{
+    <div class="d-grid gap-3" role="list">
+        @foreach (var invitation in pending)
+        {
+            <article class="tc-card p-4" role="listitem">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                    <div class="flex-grow-1 min-width-0">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <span class="tc-pill tc-pill-shared">
+                                <partial name="_TcIcon" model='"target"' />
+                                <span>Objetivo compartido</span>
+                            </span>
+                            <span class="tc-pill @(invitation.Role == GoalParticipantRole.Editor ? "tc-pill-goals" : "tc-pill-neutral")">
+                                @RoleLabel(invitation.Role)
+                            </span>
+                            <span class="tc-pill tc-pill-unlocked">Pendiente</span>
+                        </div>
+                        <h2 class="font-editorial fw-bold h5 mb-1">@invitation.GoalTitle</h2>
+                        @if (!string.IsNullOrWhiteSpace(invitation.GoalDescription))
+                        {
+                            <p class="small tc-muted-aa mb-2">@invitation.GoalDescription</p>
+                        }
+                        <p class="small tc-muted-aa mb-0">
+                            Invitación de <strong>@invitation.InvitedByUserName</strong>
+                            <span aria-hidden="true">·</span>
+                            Recibida @invitation.CreatedAt.ToUniversalTime().ToString("dd/MM/yyyy HH:mm 'UTC'")
+                        </p>
+                        <p class="small tc-muted-aa mb-0">@invitation.InvitedByEmail</p>
+                        <p class="small tc-muted-aa mb-0">
+                            Permiso asignado: <strong>@RoleLabel(invitation.Role)</strong>
+                        </p>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn tc-btn-primary"
+                                data-accept-goal-invitation="@invitation.Id">
+                            Aceptar
+                        </button>
+                        <button type="button" class="btn tc-btn-outline"
+                                data-reject-goal-invitation="@invitation.Id"
+                                onclick="return confirm('¿Seguro que deseas rechazar esta invitación?');">
+                            Rechazar
+                        </button>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            var token = document.querySelector('input[name="__RequestVerificationToken"]');
+            var respond = async function (button, action) {
+                var attribute = action === 'accept'
+                    ? 'data-accept-goal-invitation'
+                    : 'data-reject-goal-invitation';
+                var invitationId = button.getAttribute(attribute);
+                button.disabled = true;
+                var response = await fetch('/api/invitations/' + invitationId + '/' + action, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': token ? token.value : ''
+                    }
+                });
+                if (response.ok) {
+                    window.location.reload();
+                } else {
+                    var payload = await response.json();
+                    alert(payload.error || 'No fue posible responder la invitación.');
+                    button.disabled = false;
+                }
+            };
+            document.querySelectorAll('[data-accept-goal-invitation]').forEach(function (button) {
+                button.addEventListener('click', function () { respond(button, 'accept'); });
+            });
+            document.querySelectorAll('[data-reject-goal-invitation]').forEach(function (button) {
+                button.addEventListener('click', function () { respond(button, 'reject'); });
+            });
+        })();
+    </script>
+}

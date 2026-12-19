@@ -25,6 +25,9 @@ public sealed class InviteSharedJourneyMemberViewModel
 {
     public int SharedJourneyId { get; set; }
 
+    [Required(ErrorMessage = "Selecciona una cuenta registrada.")]
+    public Guid? InvitedUserId { get; set; }
+
     [Required(ErrorMessage = "El correo electrónico es obligatorio.")]
     [EmailAddress(ErrorMessage = "Ingresa un correo electrónico válido.")]
     [StringLength(256)]
@@ -77,9 +80,17 @@ public sealed class PendingJourneyInvitationViewModel
 
     public string JourneyName { get; set; } = string.Empty;
 
+    public string? JourneyDescription { get; set; }
+
     public string InvitedByDisplayName { get; set; } = string.Empty;
 
+    public string InvitedByUserName { get; set; } = string.Empty;
+
+    public string InvitedByEmail { get; set; } = string.Empty;
+
     public SharedJourneyRole Role { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset ExpiresAt { get; set; }
 }
@@ -146,6 +157,8 @@ public sealed class SharedJourneyInvitationViewModel
     public int Id { get; set; }
 
     public string InvitedEmail { get; set; } = string.Empty;
+
+    public string? InvitedUserName { get; set; }
 
     public string InvitedByDisplayName { get; set; } = string.Empty;
 

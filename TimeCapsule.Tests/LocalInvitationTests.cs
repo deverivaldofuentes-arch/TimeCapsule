@@ -43,6 +43,7 @@ public sealed class LocalInvitationTests
         var invite = new InviteSharedJourneyMemberViewModel
         {
             SharedJourneyId = journey.Id,
+            InvitedUserId = recipient.Id,
             Email = recipient.Email!,
             Role = SharedJourneyRole.Reader
         };
@@ -57,6 +58,12 @@ public sealed class LocalInvitationTests
         Assert.Equal(recipient.Id, persistedInvitation.InvitedUserId);
         Assert.Single(inbox.Invitations);
         Assert.Equal(persistedInvitation.Id, inbox.Invitations[0].Id);
+        Assert.Equal(owner.UserName, inbox.Invitations[0].InvitedByUserName);
+        Assert.Equal(owner.Email, inbox.Invitations[0].InvitedByEmail);
+
+        var journeyDetails = await service.GetDetailsAsync(journey.Id, owner.Id);
+        Assert.Equal(recipient.UserName, journeyDetails.Data!.Invitations.Single().InvitedUserName);
+        Assert.Equal(recipient.Email, journeyDetails.Data.Invitations.Single().InvitedEmail);
 
         var accepted = await service.AcceptInvitationAsync(recipient.Id, persistedInvitation.Id);
         var repeated = await service.AcceptInvitationAsync(recipient.Id, persistedInvitation.Id);
@@ -102,6 +109,7 @@ public sealed class LocalInvitationTests
             new InviteSharedJourneyMemberViewModel
             {
                 SharedJourneyId = journey.Id,
+                InvitedUserId = recipient.Id,
                 Email = recipient.Email!,
                 Role = SharedJourneyRole.Editor
             });
@@ -112,6 +120,60 @@ public sealed class LocalInvitationTests
         Assert.Equal(InvitationStatus.Rejected, invitation.Status);
         Assert.DoesNotContain(await db.SharedJourneyMembers.ToListAsync(), member =>
             member.UserId == recipient.Id);
+    }
+
+    [Fact]
+    public async Task Invite_RequiresSelectedAccountIdToMatchEmail()
+    {
+        await using var db = CreateDb();
+        var owner = CreateUser("owner@example.test");
+        var recipient = CreateUser("recipient@example.test");
+        var other = CreateUser("other@example.test");
+        db.Users.AddRange(owner, recipient, other);
+        var journey = new SharedJourney
+        {
+            Name = "Local journey",
+            OwnerId = owner.Id,
+            CreatedAt = DateTimeOffset.UtcNow,
+            UpdatedAt = DateTimeOffset.UtcNow
+        };
+        db.SharedJourneys.Add(journey);
+        await db.SaveChangesAsync();
+        db.SharedJourneyMembers.Add(new SharedJourneyMember
+        {
+            SharedJourneyId = journey.Id,
+            UserId = owner.Id,
+            Role = SharedJourneyRole.Owner,
+            JoinedAt = DateTimeOffset.UtcNow
+        });
+        await db.SaveChangesAsync();
+
+        var result = await CreateService(db).InviteAsync(
+            journey.Id,
+            owner.Id,
+            new InviteSharedJourneyMemberViewModel
+            {
+                SharedJourneyId = journey.Id,
+                InvitedUserId = recipient.Id,
+                Email = other.Email!,
+                Role = SharedJourneyRole.Editor
+            });
+
+        Assert.Equal(SharedJourneyOperationStatus.ValidationFailed, result.Status);
+        Assert.Empty(db.Invitations);
+
+        var missingSelection = await CreateService(db).InviteAsync(
+            journey.Id,
+            owner.Id,
+            new InviteSharedJourneyMemberViewModel
+            {
+                SharedJourneyId = journey.Id,
+                Email = recipient.Email!,
+                Role = SharedJourneyRole.Editor
+            });
+
+        Assert.Equal(SharedJourneyOperationStatus.ValidationFailed, missingSelection.Status);
+        Assert.Empty(db.Invitations);
     }
 
     private static SharedJourneyService CreateService(ApplicationDbContext db)

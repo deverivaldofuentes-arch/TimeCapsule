@@ -116,11 +116,19 @@
                             <option value="2">Editor</option>
                         </select>
                     </div>
-                    <input id="goal-user-search" type="search" class="form-control tc-input"
-                           placeholder="Buscar por nombre o identificador público" autocomplete="off" />
-                    <div id="goal-user-results" class="d-grid gap-2 mt-2"></div>
+                    <div class="position-relative" data-email-autocomplete
+                         data-search-url="/api/users/search"
+                         data-selection-mode="multiple"
+                         data-hidden-name="InvitedUserIds">
+                        <input id="goal-user-search" type="search" class="form-control tc-input"
+                               placeholder="Escribe el correo electrónico del usuario que deseas invitar..."
+                               autocomplete="off" aria-autocomplete="list" aria-controls="goal-user-results" />
+                        <div id="goal-user-results" class="tc-card p-2 d-grid gap-2 position-absolute top-100 start-0 end-0 z-3 mt-1 shadow-sm d-none"
+                             role="listbox" aria-label="Coincidencias de correo electrónico" hidden></div>
+                        <div class="small tc-muted-aa mt-1" role="status" data-search-status></div>
+                    </div>
                     <div id="goal-user-selected" class="d-flex flex-wrap gap-2 mt-3"
-                         aria-label="Usuarios seleccionados"></div>
+                         aria-label="Cuentas seleccionadas" data-selected-users></div>
                 </div>
 
                 <div class="d-flex flex-wrap justify-content-end gap-2">
@@ -159,14 +167,11 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script src="~/js/goals.js" asp-append-version="true"></script>
+    <script src="~/js/user-email-autocomplete.js" asp-append-version="true"></script>
     <script>
         (function () {
             var scopeRadios = document.querySelectorAll('input[name="IsShared"]');
             var selector = document.getElementById('goal-user-selector');
-            var search = document.getElementById('goal-user-search');
-            var results = document.getElementById('goal-user-results');
-            var selected = document.getElementById('goal-user-selected');
-            var selectedIds = new Set();
 
             var syncSelector = function () {
                 var checked = Array.from(scopeRadios).find(function (radio) { return radio.checked; });
@@ -174,69 +179,6 @@
             };
             scopeRadios.forEach(function (radio) { radio.addEventListener('change', syncSelector); });
             syncSelector();
-
-            var renderSelected = function () {
-                if (!selected) return;
-                selected.innerHTML = '';
-                selected.querySelectorAll('[data-user-id]').forEach(function () {});
-                selectedIds.forEach(function (id) {
-                    var chip = document.createElement('span');
-                    chip.className = 'tc-pill tc-pill-shared';
-                    chip.textContent = selected.dataset.names && selected.dataset.names[id]
-                        ? selected.dataset.names[id]
-                        : 'Usuario seleccionado';
-                    var cancel = document.createElement('button');
-                    cancel.type = 'button';
-                    cancel.className = 'btn-close btn-close-sm ms-1';
-                    cancel.setAttribute('aria-label', 'Cancelar selección');
-                    cancel.addEventListener('click', function () {
-                        selectedIds.delete(id);
-                        var formInput = document.querySelector('input[name="InvitedUserIds"][value="' + id + '"]');
-                        if (formInput) formInput.remove();
-                        renderSelected();
-                    });
-                    chip.appendChild(cancel);
-                    selected.appendChild(chip);
-                });
-            };
-
-            var searchUsers = async function () {
-                if (!results || !search) return;
-                var response = await fetch('/api/users/search?q=' + encodeURIComponent(search.value));
-                if (!response.ok) return;
-                var users = await response.json();
-                results.innerHTML = '';
-                users.forEach(function (user) {
-                    if (selectedIds.has(user.id)) return;
-                    var button = document.createElement('button');
-                    button.type = 'button';
-                    button.className = 'btn tc-surface-inset text-start d-flex justify-content-between align-items-center';
-                    var copy = document.createElement('span');
-                    var name = document.createElement('strong');
-                    name.textContent = user.displayName || 'Usuario';
-                    var identifier = document.createElement('small');
-                    identifier.className = 'd-block tc-muted-aa';
-                    identifier.textContent = 'ID ' + user.publicIdentifier;
-                    copy.appendChild(name);
-                    copy.appendChild(identifier);
-                    var action = document.createElement('span');
-                    action.textContent = 'Seleccionar';
-                    button.appendChild(copy);
-                    button.appendChild(action);
-                    button.addEventListener('click', function () {
-                        selectedIds.add(user.id);
-                        var input = document.createElement('input');
-                        input.type = 'hidden';
-                        input.name = 'InvitedUserIds';
-                        input.value = user.id;
-                        document.querySelector('form[data-tc-goal-form]').appendChild(input);
-                        renderSelected();
-                    });
-                    results.appendChild(button);
-                });
-            };
-            if (search) search.addEventListener('input', searchUsers);
-            renderSelected();
         })();
     </script>
 }

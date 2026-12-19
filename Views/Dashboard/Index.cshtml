@@ -152,6 +152,13 @@ else
                                         <span class="small fw-bold tc-tabular" style="color: var(--tc-success-text);">@goal.Progress%</span>
                                     </div>
                                     <h3 class="font-editorial fw-bold mb-0" style="font-size: 1.0625rem;">@goal.Title</h3>
+                                    @if (goal.CollaboratorNames.Count > 0)
+                                    {
+                                        <p class="small tc-muted-aa mb-0 text-truncate"
+                                           title="Personas: @string.Join(", ", goal.CollaboratorNames)">
+                                            Con @string.Join(", ", goal.CollaboratorNames)
+                                        </p>
+                                    }
                                     <div class="tc-goal-progress-track mt-auto" role="progressbar" aria-label="@goal.Title" aria-valuenow="@goal.Progress" aria-valuemin="0" aria-valuemax="100">
                                         <div class="tc-goal-progress-fill" style="width: @goal.Progress%;"></div>
                                     </div>

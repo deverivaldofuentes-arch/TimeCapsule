@@ -31,6 +31,18 @@ public sealed class GoalInvitationServiceTests
         Assert.Equal(GoalOperationStatus.ValidationFailed, ownerRoleResult.Status);
         Assert.Empty(db.GoalInvitations);
 
+        var selfInviteResult = await service.InviteUsersAsync(
+            goalId,
+            ownerId,
+            new CreateGoalInvitationsViewModel
+            {
+                UserIds = [ownerId],
+                Role = GoalParticipantRole.Reader
+            });
+
+        Assert.False(selfInviteResult.Succeeded);
+        Assert.Equal(GoalOperationStatus.ValidationFailed, selfInviteResult.Status);
+
         var readerAttemptResult = await service.InviteUsersAsync(
             goalId,
             readerId,
@@ -153,6 +165,141 @@ public sealed class GoalInvitationServiceTests
         Assert.Equal(GoalOperationStatus.Forbidden, wrongUserResult.Status);
         Assert.Equal(GoalOperationStatus.ValidationFailed, revokedResult.Status);
         Assert.Empty(db.GoalParticipants);
+    }
+
+    [Fact]
+    public async Task GetMyInvitationsAsync_ReturnsOnlyRecipientPendingInvitationWithDetails()
+    {
+        await using var db = CreateDb();
+        var (ownerId, _, invitedUserId, goalId) = await SeedSharedGoalScenarioAsync(db);
+        var otherUserId = Guid.NewGuid();
+        var now = DateTimeOffset.UtcNow;
+
+        db.GoalInvitations.AddRange(
+            new GoalInvitation
+            {
+                Id = Guid.NewGuid(),
+                GoalId = goalId,
+                InvitedByUserId = ownerId,
+                InvitedUserId = invitedUserId,
+                Role = GoalParticipantRole.Reader,
+                Status = GoalInvitationStatus.Pending,
+                CreatedAt = now,
+                ExpiresAt = now.AddDays(7)
+            },
+            new GoalInvitation
+            {
+                Id = Guid.NewGuid(),
+                GoalId = goalId,
+                InvitedByUserId = ownerId,
+                InvitedUserId = otherUserId,
+                Role = GoalParticipantRole.Editor,
+                Status = GoalInvitationStatus.Pending,
+                CreatedAt = now,
+                ExpiresAt = now.AddDays(7)
+            });
+        await db.SaveChangesAsync();
+
+        var invitations = await CreateService(db).GetMyInvitationsAsync(invitedUserId);
+
+        var invitation = Assert.Single(invitations);
+        Assert.Equal("Objetivo compartido", invitation.GoalTitle);
+        Assert.Equal(GoalParticipantRole.Reader, invitation.Role);
+        Assert.Equal(GoalInvitationStatus.Pending, invitation.Status);
+    }
+
+    [Fact]
+    public async Task RejectAsync_ReaderInvitation_DoesNotCreateParticipantAndCannotBeRepeated()
+    {
+        await using var db = CreateDb();
+        var (ownerId, _, invitedUserId, goalId) = await SeedSharedGoalScenarioAsync(db);
+        var now = DateTimeOffset.UtcNow;
+        var invitation = new GoalInvitation
+        {
+            Id = Guid.NewGuid(),
+            GoalId = goalId,
+            InvitedByUserId = ownerId,
+            InvitedUserId = invitedUserId,
+            Role = GoalParticipantRole.Reader,
+            Status = GoalInvitationStatus.Pending,
+            CreatedAt = now,
+            ExpiresAt = now.AddDays(7)
+        };
+        db.GoalInvitations.Add(invitation);
+        await db.SaveChangesAsync();
+
+        var service = CreateService(db);
+        var rejected = await service.RejectAsync(invitation.Id, invitedUserId);
+        var repeated = await service.RejectAsync(invitation.Id, invitedUserId);
+
+        Assert.True(rejected.Succeeded);
+        Assert.False(repeated.Succeeded);
+        Assert.Equal(GoalInvitationStatus.Rejected, invitation.Status);
+        Assert.NotNull(invitation.RespondedAt);
+        Assert.Empty(db.GoalParticipants);
+    }
+
+    [Fact]
+    public async Task SearchUsersAsync_MatchesOnlyNormalizedEmailAndRequiresTwoCharacters()
+    {
+        await using var db = CreateDb();
+        var now = DateTimeOffset.UtcNow;
+        var current = CreateUser("current@example.test", now);
+        var matching = CreateUser("emanuel.perez@example.test", now);
+        var nameOnly = CreateUser("other@example.test", now);
+        matching.DisplayName = "Account";
+        nameOnly.DisplayName = "Emanuel Perez";
+        nameOnly.UserName = "emanuel.user";
+        db.Users.AddRange(current, matching, nameOnly);
+        await db.SaveChangesAsync();
+
+        var service = CreateService(db);
+        var shortQuery = await service.SearchUsersAsync(current.Id, "e");
+        var matches = await service.SearchUsersAsync(current.Id, "EMANUEL");
+
+        Assert.Empty(shortQuery);
+        var result = Assert.Single(matches);
+        Assert.Equal(matching.Id, result.Id);
+        Assert.Equal(matching.Email, result.Email);
+    }
+
+    [Fact]
+    public async Task GetAvailableUsersAsync_SearchesOnlyEmailAndReturnsEmailOnlyResult()
+    {
+        await using var db = CreateDb();
+        var (ownerId, _, candidateId, goalId) = await SeedSharedGoalScenarioAsync(db);
+        var candidate = await db.Users.SingleAsync(u => u.Id == candidateId);
+        candidate.Email = "available.person@example.test";
+        candidate.NormalizedEmail = "AVAILABLE.PERSON@EXAMPLE.TEST";
+        candidate.DisplayName = "SearchTerm Display Name";
+        await db.SaveChangesAsync();
+
+        var service = CreateService(db);
+        var available = await service.GetAvailableUsersAsync(goalId, ownerId, "searchterm");
+        var matches = await service.GetAvailableUsersAsync(goalId, ownerId, "available.person");
+
+        Assert.Empty(available.Data!);
+        var result = Assert.Single(matches.Data!);
+        Assert.Equal(candidateId, result.Id);
+        Assert.Equal(candidate.Email, result.Email);
+    }
+
+    [Fact]
+    public async Task SearchUsersAsync_LimitsResultsToTen()
+    {
+        await using var db = CreateDb();
+        var now = DateTimeOffset.UtcNow;
+        var current = CreateUser("current@example.test", now);
+        var matches = Enumerable.Range(0, 12)
+            .Select(index => CreateUser($"match{index}@example.test", now))
+            .ToList();
+        db.Users.AddRange([current, .. matches]);
+        await db.SaveChangesAsync();
+
+        var result = await CreateService(db).SearchUsersAsync(current.Id, "match");
+
+        Assert.Equal(10, result.Count);
+        Assert.All(result, item => Assert.Contains("match", item.Email, StringComparison.OrdinalIgnoreCase));
     }
 
     private static GoalInvitationService CreateService(ApplicationDbContext db) =>

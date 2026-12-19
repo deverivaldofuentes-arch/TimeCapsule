@@ -23,9 +23,17 @@ public sealed class GoalInvitationViewModel
 
     public string GoalTitle { get; set; } = string.Empty;
 
+    public string? GoalDescription { get; set; }
+
     public string InvitedByName { get; set; } = string.Empty;
 
+    public string InvitedByUserName { get; set; } = string.Empty;
+
+    public string InvitedByEmail { get; set; } = string.Empty;
+
     public string InvitedUserName { get; set; } = string.Empty;
+
+    public string InvitedUserEmail { get; set; } = string.Empty;
 
     public GoalParticipantRole Role { get; set; }
 

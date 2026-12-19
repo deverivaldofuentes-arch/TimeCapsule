@@ -44,24 +44,42 @@ public sealed class DashboardService : IDashboardService
             UserTimeZoneConverter.ToLocal(now, user.TimeZoneId).DateTime);
         var accessibleGoals = _db.Goals
             .AsNoTracking()
-            .Where(g => g.OwnerId == userId ||
-                (g.SharedJourneyId.HasValue &&
-                    g.SharedJourney!.Members.Any(m => m.UserId == userId)));
+            .Where(g =>
+                (g.SharedJourneyId == null && g.OwnerId == userId) ||
+                (g.SharedJourneyId != null &&
+                    (g.SharedJourney!.Members.Any(m => m.UserId == userId) ||
+                     g.Participants.Any(p => p.UserId == userId))));
 
         var goalRows = await accessibleGoals
             .Where(g => g.Status == GoalStatus.Active)
             .OrderBy(g => g.TargetDate)
             .ThenBy(g => g.Title)
             .Take(5)
-            .Select(g => new DashboardGoalViewModel
+            .Select(g => new
             {
-                Id = g.Id,
-                Title = g.Title,
-                Progress = g.Progress,
-                Status = g.Status,
-                SharedJourneyName = g.SharedJourney != null ? g.SharedJourney.Name : null
+                Goal = new DashboardGoalViewModel
+                {
+                    Id = g.Id,
+                    Title = g.Title,
+                    Progress = g.Progress,
+                    Status = g.Status,
+                    SharedJourneyName = g.SharedJourney != null ? g.SharedJourney.Name : null
+                },
+                JourneyMemberNames = g.SharedJourney == null
+                    ? new List<string>()
+                    : g.SharedJourney.Members.Select(m => m.User.DisplayName).ToList(),
+                GoalParticipantNames = g.Participants.Select(p => p.User.DisplayName).ToList()
             })
             .ToListAsync(cancellationToken);
+        var goals = goalRows.Select(row =>
+        {
+            row.Goal.CollaboratorNames = row.JourneyMemberNames
+                .Concat(row.GoalParticipantNames)
+                .Distinct()
+                .OrderBy(name => name)
+                .ToArray();
+            return row.Goal;
+        }).ToArray();
 
         var upcomingMilestones = await accessibleGoals
             .Where(g => g.Status == GoalStatus.Active)
@@ -114,7 +132,7 @@ public sealed class DashboardService : IDashboardService
                 g => g.Status == GoalStatus.Active,
                 cancellationToken),
             UpcomingMilestoneCount = upcomingMilestones.Count,
-            Goals = goalRows,
+            Goals = goals,
             UpcomingMilestones = upcomingMilestones,
             RecentEntries = journalRows.Select(e => new DashboardJournalEntryViewModel
             {

@@ -101,16 +101,30 @@
             @* Sección «Invitar participante»: organiza la información relacionada de este bloque. *@
             <section class="tc-card p-4" aria-labelledby="journey-invite-heading">
                 <h2 id="journey-invite-heading" class="font-editorial fw-bold h5 mb-1">Invitar participante</h2>
-                <p class="small tc-muted-aa mb-3">Solo se aceptan cuentas registradas. El enlace vence en 7 días y concede el rol seleccionado.</p>
+                <p class="small tc-muted-aa mb-3">Solo se aceptan cuentas registradas. La invitación queda en la bandeja local y vence en 7 días.</p>
                 @* Formulario de la acción Invite: envía los datos necesarios para completar esta operación. *@
                 <form asp-action="Invite" asp-route-id="@Model.Id" method="post">
                     @Html.AntiForgeryToken()
                     <input asp-for="Invite.SharedJourneyId" type="hidden" />
                     <div class="row g-3 align-items-end">
                         <div class="col-12 col-md-6">
-                            <label asp-for="Invite.Email" class="form-label fw-semibold small"></label>
-                            <input asp-for="Invite.Email" class="form-control tc-input" autocomplete="email" placeholder="correo@ejemplo.com" />
+                            <label for="journey-invite-email-search" class="form-label fw-semibold small">Correo electrónico</label>
+                            <div class="position-relative" data-email-autocomplete
+                                 data-search-url="/api/users/search"
+                                 data-id-input="#journey-invite-user-id"
+                                 data-email-input="#journey-invite-email">
+                                <input id="journey-invite-email-search" type="search" class="form-control tc-input"
+                                       placeholder="Escribe el correo electrónico del usuario que deseas invitar..."
+                                       autocomplete="off" aria-autocomplete="list" aria-controls="journey-invite-results" />
+                                <div id="journey-invite-results" class="tc-card p-2 d-grid gap-2 position-absolute top-100 start-0 end-0 z-3 mt-1 shadow-sm d-none"
+                                     role="listbox" aria-label="Coincidencias de correo electrónico" hidden></div>
+                                <div class="small tc-muted-aa mt-1" role="status" data-search-status></div>
+                                <div class="d-flex flex-wrap align-items-center gap-2 mt-2" data-selected-users aria-label="Cuenta seleccionada"></div>
+                                <input asp-for="Invite.InvitedUserId" id="journey-invite-user-id" type="hidden" />
+                                <input asp-for="Invite.Email" id="journey-invite-email" type="hidden" />
+                            </div>
                             <span asp-validation-for="Invite.Email"></span>
+                            <span asp-validation-for="Invite.InvitedUserId"></span>
                         </div>
                         <div class="col-12 col-md-3">
                             <label asp-for="Invite.Role" class="form-label fw-semibold small"></label>
@@ -129,6 +143,7 @@
                 </form>
             </section>
         }
+
     </div>
 
     <aside class="col-12 col-xl-5 d-grid gap-4 align-content-start">
@@ -146,6 +161,10 @@
                                 <p class="fw-semibold small mb-0 text-truncate">@member.DisplayName</p>
                                 <p class="small tc-muted-aa mb-0 text-truncate" style="font-size: 0.75rem;">@member.Email</p>
                             </div>
+
+                            @section Scripts {
+                                <script src="~/js/user-email-autocomplete.js" asp-append-version="true"></script>
+                            }
                         </div>
 
                         @* La condición «(Model.CanManage && member.Role != SharedJourneyRole.Owner)» determina si se presenta este bloque. *@
@@ -197,7 +216,8 @@
                         {
                             <div class="tc-surface-inset p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
                                 <div>
-                                    <p class="fw-semibold small mb-0">@invitation.InvitedEmail</p>
+                                    <p class="fw-semibold small mb-0">@(invitation.InvitedUserName ?? invitation.InvitedEmail)</p>
+                                    <p class="small tc-muted-aa mb-0">@invitation.InvitedEmail</p>
                                     <p class="small tc-muted-aa mb-0" style="font-size: 0.75rem;">
                                         @invitation.Role · vence @invitation.ExpiresAt.ToUniversalTime().ToString("dd/MM/yyyy HH:mm 'UTC'")
                                     </p>

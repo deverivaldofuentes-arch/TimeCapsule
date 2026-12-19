@@ -123,10 +123,23 @@
                                 <option value="2">Editor</option>
                             </select>
                         </div>
-                        <input id="goal-user-search" type="search" class="form-control tc-input"
-                               placeholder="Buscar por nombre o identificador público" autocomplete="off" />
-                        <div id="goal-user-results" class="d-grid gap-2 mt-2"></div>
-                        <div id="goal-invite-status" class="small tc-muted-aa mt-2" role="status"></div>
+                        <div class="position-relative" data-email-autocomplete
+                             data-search-url="/api/goals/@Model.Id/available-users"
+                             data-id-input="#goal-invite-user-id">
+                            <input id="goal-user-search" type="search" class="form-control tc-input"
+                                   placeholder="Escribe el correo electrónico del usuario que deseas invitar..."
+                                   autocomplete="off" aria-autocomplete="list" aria-controls="goal-user-results" />
+                            <div id="goal-user-results" class="tc-card p-2 d-grid gap-2 position-absolute top-100 start-0 end-0 z-3 mt-1 shadow-sm d-none"
+                                 role="listbox" aria-label="Coincidencias de correo electrónico" hidden></div>
+                            <div id="goal-invite-status" class="small tc-muted-aa mt-2" role="status" data-search-status></div>
+                            <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                                <div class="d-flex flex-wrap gap-2" data-selected-users aria-label="Cuenta seleccionada"></div>
+                                <input id="goal-invite-user-id" type="hidden" />
+                                <button id="goal-invite-submit" type="button" class="btn tc-btn-primary btn-sm" disabled>
+                                    Invitar cuenta seleccionada
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 }
 
@@ -155,67 +168,64 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script src="~/js/goals.js" asp-append-version="true"></script>
+    <script src="~/js/user-email-autocomplete.js" asp-append-version="true"></script>
     @* La condición «(Model.IsShared)» determina si se presenta este bloque. *@
     @if (Model.IsShared)
     {
         <script>
             (function () {
-                var search = document.getElementById('goal-user-search');
-                var results = document.getElementById('goal-user-results');
                 var status = document.getElementById('goal-invite-status');
                 var role = document.getElementById('goal-invite-role');
+                var selectedId = document.getElementById('goal-invite-user-id');
+                var inviteButton = document.getElementById('goal-invite-submit');
                 var goalId = @Model.Id;
 
-                var searchUsers = async function () {
-                    if (!search || !results) return;
-                    var response = await fetch('/api/goals/' + goalId + '/available-users?q=' +
-                        encodeURIComponent(search.value));
-                    if (!response.ok) {
-                        if (status) status.textContent = 'No fue posible consultar usuarios disponibles.';
+                if (!inviteButton || !selectedId) return;
+                inviteButton.addEventListener('click', async function () {
+                    if (!selectedId.value) {
+                        if (status) status.textContent = 'Selecciona un correo de la lista antes de invitar.';
                         return;
                     }
-                    var users = await response.json();
-                    results.innerHTML = '';
-                    users.forEach(function (user) {
-                        var button = document.createElement('button');
-                        button.type = 'button';
-                        button.className = 'btn tc-surface-inset text-start d-flex justify-content-between align-items-center';
-                        var copy = document.createElement('span');
-                        var name = document.createElement('strong');
-                        name.textContent = user.displayName || 'Usuario';
-                        var identifier = document.createElement('small');
-                        identifier.className = 'd-block tc-muted-aa';
-                        identifier.textContent = 'ID ' + user.publicIdentifier;
-                        copy.appendChild(name);
-                        copy.appendChild(identifier);
-                        var action = document.createElement('span');
-                        action.textContent = 'Invitar';
-                        button.appendChild(copy);
-                        button.appendChild(action);
-                        button.addEventListener('click', async function () {
-                            var token = document.querySelector('input[name="__RequestVerificationToken"]');
-                            var response = await fetch('/api/goals/' + goalId + '/invitations', {
-                                method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'RequestVerificationToken': token ? token.value : ''
-                                },
-                                body: JSON.stringify({
-                                    userIds: [user.id],
-                                    role: role ? parseInt(role.value, 10) : 3
-                                })
-                            });
-                            var payload = await response.json();
-                            if (status) status.textContent = response.ok
-                                ? 'Invitación enviada a ' + user.displayName + '.'
-                                : (payload.error || 'No fue posible enviar la invitación.');
-                            if (response.ok) searchUsers();
+                    var token = document.querySelector('input[name="__RequestVerificationToken"]');
+                    inviteButton.disabled = true;
+                    try {
+                        var response = await fetch('/api/goals/' + goalId + '/invitations', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'RequestVerificationToken': token ? token.value : ''
+                            },
+                            body: JSON.stringify({
+                                userIds: [selectedId.value],
+                                role: role ? parseInt(role.value, 10) : 3
+                            })
                         });
-                        results.appendChild(button);
-                    });
-                };
-                if (search) search.addEventListener('input', searchUsers);
-                searchUsers();
+                        var payload = await response.json();
+                        if (status) status.textContent = response.ok
+                            ? 'Invitación enviada a ' + document.querySelector('[data-selected-users]').textContent.trim() + '.'
+                            : (payload.error || 'No fue posible enviar la invitación.');
+                        if (response.ok) {
+                            document.querySelector('[data-email-autocomplete]').dispatchEvent(
+                                new CustomEvent('clear-selection'));
+                        }
+                    } catch {
+                        if (status) status.textContent = 'No fue posible enviar la invitación. Inténtalo nuevamente.';
+                    } finally {
+                        inviteButton.disabled = !selectedId.value;
+                    }
+                });
+                document.getElementById('goal-user-search').addEventListener('input', function () {
+                    inviteButton.disabled = !selectedId.value;
+                });
+                selectedId.addEventListener('change', function () {
+                    inviteButton.disabled = !selectedId.value;
+                });
+                document.querySelector('[data-selected-users]').addEventListener('click', function (event) {
+                    if (event.target.closest('button')) {
+                        selectedId.value = '';
+                        inviteButton.disabled = true;
+                    }
+                });
             })();
         </script>
     }

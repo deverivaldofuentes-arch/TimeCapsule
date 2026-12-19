@@ -57,6 +57,21 @@ public class GoalsController : Controller
     }
 
     [HttpGet]
+    public async Task<IActionResult> Invitations(CancellationToken cancellationToken)
+    {
+        if (!TryGetCurrentUserId(out var userId))
+        {
+            return Challenge();
+        }
+
+        var invitations = await _goalInvitationService.GetMyInvitationsAsync(
+            userId,
+            cancellationToken);
+
+        return View(invitations);
+    }
+
+    [HttpGet]
     /// <summary>
     /// Crea una entidad a partir de la entrada recibida o prepara el modelo de creación. Valida el estado del modelo o la identidad cuando corresponde y delega la operación a la dependencia del controlador.
     /// </summary>

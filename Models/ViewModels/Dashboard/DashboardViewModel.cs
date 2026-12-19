@@ -36,6 +36,8 @@ public sealed class DashboardGoalViewModel
     public GoalStatus Status { get; set; }
 
     public string? SharedJourneyName { get; set; }
+
+    public IReadOnlyList<string> CollaboratorNames { get; set; } = [];
 }
 
 /// <summary>

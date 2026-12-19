@@ -76,8 +76,12 @@ public sealed class SharedJourneyService : ISharedJourneyService
                 Id = i.Id,
                 SharedJourneyId = i.SharedJourneyId,
                 JourneyName = i.SharedJourney.Name,
+                JourneyDescription = i.SharedJourney.Description,
                 InvitedByDisplayName = i.InvitedByUser.DisplayName,
+                InvitedByUserName = i.InvitedByUser.UserName ?? string.Empty,
+                InvitedByEmail = i.InvitedByUser.Email ?? string.Empty,
                 Role = i.Role,
+                CreatedAt = i.CreatedAt,
                 ExpiresAt = i.ExpiresAt!.Value
             })
             .ToListAsync(cancellationToken);
@@ -191,6 +195,7 @@ public sealed class SharedJourneyService : ISharedJourneyService
                     {
                         Id = i.Id,
                         InvitedEmail = i.InvitedEmail,
+                        InvitedUserName = i.InvitedUser != null ? i.InvitedUser.UserName : null,
                         InvitedByDisplayName = i.InvitedByUser.DisplayName,
                         Role = i.Role,
                         ExpiresAt = i.ExpiresAt!.Value
@@ -259,13 +264,23 @@ public sealed class SharedJourneyService : ISharedJourneyService
             return SharedJourneyOperationResult.Invalid("No se pueden invitar participantes a un recorrido archivado.");
         }
 
-        var normalizedEmail = _userManager.NormalizeEmail(model.Email.Trim());
-        var invitedUser = await _db.Users
-            .SingleOrDefaultAsync(u => u.NormalizedEmail == normalizedEmail, cancellationToken);
+        var invitedUser = model.InvitedUserId.HasValue
+            ? await _db.Users.SingleOrDefaultAsync(
+                u => u.Id == model.InvitedUserId.Value,
+                cancellationToken)
+            : null;
         if (invitedUser is null || invitedUser.Email is null)
         {
             return SharedJourneyOperationResult.Invalid(
                 "Solo se puede invitar una cuenta ya registrada con un correo válido.");
+        }
+
+        var normalizedEmail = _userManager.NormalizeEmail(model.Email.Trim());
+        if (normalizedEmail is null ||
+            !string.Equals(invitedUser.NormalizedEmail, normalizedEmail, StringComparison.Ordinal))
+        {
+            return SharedJourneyOperationResult.Invalid(
+                "Selecciona una cuenta que coincida con el correo electrónico.");
         }
 
         if (invitedUser.Id == userId)

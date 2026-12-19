@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using TimeCapsule.Data;
 using TimeCapsule.Models.Entities;
 using TimeCapsule.Models.Enums;
@@ -46,33 +47,27 @@ public sealed class GoalInvitationService : IGoalInvitationService
         CancellationToken cancellationToken = default)
     {
         var term = query?.Trim() ?? string.Empty;
-        Guid? parsedId = Guid.TryParse(term, out var id) ? id : null;
-
-        var users = _db.Users
-            .AsNoTracking()
-            .Where(u => u.Id != currentUserId);
-
-        if (!string.IsNullOrWhiteSpace(term))
+        if (term.Length < 2)
         {
-            users = users.Where(u =>
-                EF.Functions.ILike(u.DisplayName, $"%{term}%") ||
-                (parsedId.HasValue && u.Id == parsedId.Value));
+            return [];
         }
 
-        var found = await users
-            .OrderBy(u => u.DisplayName)
+        var normalizedTerm = term.ToUpperInvariant();
+        return await _db.Users
+            .AsNoTracking()
+            .Where(u =>
+                u.Id != currentUserId &&
+                u.Email != null &&
+                u.NormalizedEmail != null &&
+                u.NormalizedEmail.Contains(normalizedTerm))
+            .OrderBy(u => u.NormalizedEmail)
             .Take(10)
-            .Select(u => new { u.Id, u.DisplayName })
-            .ToListAsync(cancellationToken);
-
-        return found
             .Select(u => new RegisteredUserSearchItemViewModel
             {
                 Id = u.Id,
-                DisplayName = u.DisplayName,
-                PublicIdentifier = u.Id.ToString("N")[..8]
+                Email = u.Email!
             })
-            .ToList();
+            .ToListAsync(cancellationToken);
     }
 
     /// <summary>
@@ -89,6 +84,14 @@ public sealed class GoalInvitationService : IGoalInvitationService
         string? query,
         CancellationToken cancellationToken = default)
     {
+        var term = query?.Trim() ?? string.Empty;
+        if (term.Length < 2)
+        {
+            return new GoalFetchResult<IReadOnlyList<RegisteredUserSearchItemViewModel>>(
+                GoalOperationStatus.Succeeded,
+                []);
+        }
+
         var goal = await _db.Goals
             .AsNoTracking()
             .Where(g => g.Id == goalId)
@@ -144,34 +147,23 @@ public sealed class GoalInvitationService : IGoalInvitationService
             .Distinct()
             .ToHashSet();
 
-        var term = query?.Trim() ?? string.Empty;
-        Guid? parsedId = Guid.TryParse(term, out var id) ? id : null;
+        var normalizedTerm = term.ToUpperInvariant();
 
-        var users = _db.Users
+        var result = await _db.Users
             .AsNoTracking()
-            .Where(u => !excludedIds.Contains(u.Id));
-
-        if (!string.IsNullOrWhiteSpace(term))
-        {
-            users = users.Where(u =>
-                EF.Functions.ILike(u.DisplayName, $"%{term}%") ||
-                (parsedId.HasValue && u.Id == parsedId.Value));
-        }
-
-        var found = await users
-            .OrderBy(u => u.DisplayName)
+            .Where(u =>
+                !excludedIds.Contains(u.Id) &&
+                u.Email != null &&
+                u.NormalizedEmail != null &&
+                u.NormalizedEmail.Contains(normalizedTerm))
+            .OrderBy(u => u.NormalizedEmail)
             .Take(10)
-            .Select(u => new { u.Id, u.DisplayName })
-            .ToListAsync(cancellationToken);
-
-        var result = found
             .Select(u => new RegisteredUserSearchItemViewModel
             {
                 Id = u.Id,
-                DisplayName = u.DisplayName,
-                PublicIdentifier = u.Id.ToString("N")[..8]
+                Email = u.Email!
             })
-            .ToList();
+            .ToListAsync(cancellationToken);
 
         return new GoalFetchResult<IReadOnlyList<RegisteredUserSearchItemViewModel>>(
             GoalOperationStatus.Succeeded,
@@ -256,10 +248,10 @@ public sealed class GoalInvitationService : IGoalInvitationService
                 "Uno o más usuarios seleccionados ya no existen.");
         }
 
-        if (userIds.Contains(goal.OwnerId))
+        if (userIds.Contains(goal.OwnerId) || userIds.Contains(currentUserId))
         {
             return GoalInvitationOperationResult.ValidationFailed(
-                "No puedes invitar al propietario del objetivo.");
+                "No puedes invitarte a ti mismo ni al propietario del objetivo.");
         }
 
         var participantIds = await _db.GoalParticipants
@@ -362,8 +354,12 @@ public sealed class GoalInvitationService : IGoalInvitationService
                 Id = i.Id,
                 GoalId = i.GoalId,
                 GoalTitle = goal.Title,
+                GoalDescription = i.Goal.Description,
                 InvitedByName = i.InvitedByUser.DisplayName,
-                InvitedUserName = i.InvitedUser.DisplayName,
+                InvitedByUserName = i.InvitedByUser.UserName ?? string.Empty,
+                InvitedByEmail = i.InvitedByUser.Email ?? string.Empty,
+                InvitedUserName = i.InvitedUser.UserName ?? string.Empty,
+                InvitedUserEmail = i.InvitedUser.Email ?? string.Empty,
                 Role = i.Role,
                 Status = i.Status,
                 CreatedAt = i.CreatedAt,
@@ -453,8 +449,12 @@ public sealed class GoalInvitationService : IGoalInvitationService
                 Id = i.Id,
                 GoalId = i.GoalId,
                 GoalTitle = i.Goal.Title,
+                GoalDescription = i.Goal.Description,
                 InvitedByName = i.InvitedByUser.DisplayName,
-                InvitedUserName = i.InvitedUser.DisplayName,
+                InvitedByUserName = i.InvitedByUser.UserName ?? string.Empty,
+                InvitedByEmail = i.InvitedByUser.Email ?? string.Empty,
+                InvitedUserName = i.InvitedUser.UserName ?? string.Empty,
+                InvitedUserEmail = i.InvitedUser.Email ?? string.Empty,
                 Role = i.Role,
                 Status = i.Status,
                 CreatedAt = i.CreatedAt,
@@ -532,8 +532,21 @@ public sealed class GoalInvitationService : IGoalInvitationService
 
         invitation.Status = GoalInvitationStatus.Accepted;
         invitation.RespondedAt = now;
-        await _db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
+        try
+        {
+            await _db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex) when (
+            ex.InnerException is PostgresException
+            {
+                SqlState: PostgresErrorCodes.UniqueViolation
+            })
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return GoalInvitationOperationResult.Conflict(
+                "La invitación ya fue procesada o ya participas en el objetivo.");
+        }
 
         _logger.LogInformation(
             "Usuario {UserId} aceptó la invitación {InvitationId} al objetivo {GoalId}.",

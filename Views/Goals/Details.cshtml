@@ -503,7 +503,7 @@
                                     <span class="small fw-semibold">@invitation.InvitedUserName</span>
                                     <span class="tc-pill tc-pill-neutral">@invitation.Status</span>
                                 </div>
-                                <span class="small tc-muted-aa">@invitation.Role · vence @invitation.ExpiresAt.ToLocalTime().ToString("dd/MM/yyyy")</span>
+                                <span class="small tc-muted-aa">@invitation.InvitedUserEmail · @invitation.Role · vence @invitation.ExpiresAt.ToLocalTime().ToString("dd/MM/yyyy")</span>
                                 @* La condición «(Model.CanEdit && invitation.Status == GoalInvitationStatus.Pending)» determina si se presenta este bloque. *@
                                 @if (Model.CanEdit && invitation.Status == GoalInvitationStatus.Pending)
                                 {
