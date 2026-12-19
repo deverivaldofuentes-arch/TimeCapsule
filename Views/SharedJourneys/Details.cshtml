@@ -161,10 +161,6 @@
                                 <p class="fw-semibold small mb-0 text-truncate">@member.DisplayName</p>
                                 <p class="small tc-muted-aa mb-0 text-truncate" style="font-size: 0.75rem;">@member.Email</p>
                             </div>
-
-                            @section Scripts {
-                                <script src="~/js/user-email-autocomplete.js" asp-append-version="true"></script>
-                            }
                         </div>
 
                         @* La condición «(Model.CanManage && member.Role != SharedJourneyRole.Owner)» determina si se presenta este bloque. *@
@@ -236,3 +232,8 @@
         }
     </aside>
 </div>
+
+@* Recursos de scripts para las interacciones complementarias de esta página. *@
+@section Scripts {
+    <script src="~/js/user-email-autocomplete.js" asp-append-version="true"></script>
+}
